@@ -25,6 +25,8 @@ interface CoutureControlsProps {
   onUpdateColor: (color: ColorId) => void;
   onUpdateEmbroidery: (embroidery: EmbroideryId) => void;
   onReset: () => void;
+  onCloseMobile?: () => void;
+  isMobileOpen?: boolean;
 }
 
 export const CoutureControls: React.FC<CoutureControlsProps> = ({
@@ -33,7 +35,8 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
   onUpdateFabric,
   onUpdateColor,
   onUpdateEmbroidery,
-  onReset
+  onReset,
+  onCloseMobile
 }) => {
   const [isSaved, setIsSaved] = useState(false);
 
@@ -82,14 +85,25 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
           </span>
         </div>
 
-        <button
-          onClick={onReset}
-          title="Reset to default design"
-          className="flex items-center gap-1 text-[11px] text-gray-400 hover:text-white transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>Reset</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={onReset}
+            title="Reset to default design"
+            className="flex items-center gap-1 text-[11px] text-gray-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
+
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="lg:hidden flex items-center gap-1 text-[11px] text-[#c5a880] px-2.5 py-0.5 rounded-md bg-[#c5a880]/15 border border-[#c5a880]/30 hover:bg-[#c5a880]/25 transition-colors cursor-pointer font-medium"
+            >
+              <span>Done ✕</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ================= 4 CUSTOMIZATION SECTIONS (SCROLLABLE IF NEEDED) ================= */}
@@ -113,11 +127,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                 <button
                   key={styleOpt.id}
                   onClick={() => onUpdateStyle(styleOpt.id)}
-                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between min-h-[58px] ${
-                    isSelected
+                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between min-h-[58px] ${isSelected
                       ? 'border-[#c5a880] bg-[#241f1a] ring-1 ring-[#c5a880] shadow-md'
                       : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
-                  }`}
+                    }`}
                 >
                   <span className="text-[11px] font-semibold text-white tracking-wide leading-tight">
                     {styleOpt.name}
@@ -149,11 +162,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                 <button
                   key={fabricOpt.id}
                   onClick={() => onUpdateFabric(fabricOpt.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[58px] ${
-                    isSelected
+                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[58px] ${isSelected
                       ? 'border-[#c5a880] bg-[#241f1a] ring-1 ring-[#c5a880] shadow-md'
                       : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-[11px] font-semibold text-white tracking-wide truncate">
@@ -189,25 +201,22 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                   key={colorOpt.id}
                   onClick={() => onUpdateColor(colorOpt.id)}
                   title={`${colorOpt.name} (${colorOpt.tone})`}
-                  className={`group p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
-                    isSelected
+                  className={`group p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 ${isSelected
                       ? 'border-[#c5a880] bg-[#241f1a] ring-1 ring-[#c5a880] shadow-md scale-102'
                       : 'border-white/10 bg-[#161412] hover:border-white/25'
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-full border shadow-sm transition-transform group-hover:scale-108 flex items-center justify-center ${
-                      isSelected ? 'border-white ring-2 ring-[#c5a880]' : 'border-white/20'
-                    }`}
+                    className={`w-6 h-6 rounded-full border shadow-sm transition-transform group-hover:scale-108 flex items-center justify-center ${isSelected ? 'border-white ring-2 ring-[#c5a880]' : 'border-white/20'
+                      }`}
                     style={{ backgroundColor: colorOpt.hex }}
                   >
                     {isSelected && (
                       <Check
-                        className={`w-3 h-3 stroke-[3] ${
-                          colorOpt.id === 'ivory' || colorOpt.id === 'pink'
+                        className={`w-3 h-3 stroke-[3] ${colorOpt.id === 'ivory' || colorOpt.id === 'pink'
                             ? 'text-black'
                             : 'text-white'
-                        }`}
+                          }`}
                       />
                     )}
                   </span>
@@ -238,11 +247,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                 <button
                   key={embOpt.id}
                   onClick={() => onUpdateEmbroidery(embOpt.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[58px] ${
-                    isSelected
+                  className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[58px] ${isSelected
                       ? 'border-[#c5a880] bg-[#241f1a] ring-1 ring-[#c5a880] shadow-md'
                       : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-[11px] font-semibold text-white tracking-wide truncate">
@@ -275,11 +283,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={handleSave}
-            className={`py-2 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              isSaved
+            className={`py-2 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${isSaved
                 ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-300'
                 : 'bg-[#221e1a] hover:bg-[#2c2621] text-[#c5a880] border border-[#c5a880]/35 shadow-sm'
-            }`}
+              }`}
           >
             <BookmarkCheck className="w-3.5 h-3.5 shrink-0" />
             <span>{isSaved ? 'Design Saved' : 'Save My Design'}</span>
@@ -298,3 +305,4 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
     </div>
   );
 };
+

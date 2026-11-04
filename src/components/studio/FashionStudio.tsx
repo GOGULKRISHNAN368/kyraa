@@ -14,6 +14,7 @@ const DEFAULT_DESIGN: CoutureDesignState = {
 
 export const FashionStudio: React.FC = () => {
   const [design, setDesign] = useState<CoutureDesignState>(DEFAULT_DESIGN);
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState<boolean>(false);
 
   const updateStyle = (style: DressStyleId) => setDesign((prev) => ({ ...prev, style, viewAngle: 'front' }));
   const updateFabric = (fabric: FabricId) => setDesign((prev) => ({ ...prev, fabric }));
@@ -50,18 +51,35 @@ export const FashionStudio: React.FC = () => {
 
           {/* ================= RIGHT PANEL: 60% (lg:col-span-7) ================= */}
           {/* Order 1 on mobile so user sees the photorealistic model first */}
-          <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col h-[360px] sm:h-[460px] lg:h-full">
-            <AvatarImagePreview
-              style={design.style}
-              color={design.color}
-              viewAngle={design.viewAngle}
-              onUpdateViewAngle={updateViewAngle}
-            />
+          <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col lg:h-full">
+            <div className="h-[390px] sm:h-[460px] lg:h-full">
+              <AvatarImagePreview
+                style={design.style}
+                color={design.color}
+                viewAngle={design.viewAngle}
+                onUpdateViewAngle={updateViewAngle}
+              />
+            </div>
+
+            {/* Mobile-Only "Design Now" Toggle Button */}
+            <div className="mt-3 lg:hidden">
+              <button
+                onClick={() => setIsMobileControlsOpen((prev) => !prev)}
+                className="w-full py-3 px-4 rounded-xl font-serif text-xs sm:text-sm tracking-widest uppercase font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl cursor-pointer bg-gradient-to-r from-[#c5a880] via-[#ebdcc6] to-[#c5a880] text-[#12100e] hover:brightness-105 active:scale-[0.98] border border-[#d8c3a5]"
+              >
+                <Sparkles className="w-4 h-4 text-[#12100e]" />
+                <span>{isMobileControlsOpen ? 'Done / Hide Controls ✕' : 'Design Now ✨'}</span>
+              </button>
+            </div>
           </div>
 
           {/* ================= LEFT PANEL: 40% (lg:col-span-5) ================= */}
-          {/* Order 2 on mobile directly below the model preview */}
-          <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col lg:h-full">
+          {/* Order 2 on mobile directly below the model preview & CTA */}
+          <div
+            className={`order-2 lg:order-1 lg:col-span-5 flex-col lg:h-full transition-all duration-300 ${
+              isMobileControlsOpen ? 'flex mt-3 lg:mt-0 animate-in fade-in duration-300' : 'hidden lg:flex'
+            }`}
+          >
             <CoutureControls
               design={design}
               onUpdateStyle={updateStyle}
@@ -69,6 +87,8 @@ export const FashionStudio: React.FC = () => {
               onUpdateColor={updateColor}
               onUpdateEmbroidery={updateEmbroidery}
               onReset={handleReset}
+              onCloseMobile={() => setIsMobileControlsOpen(false)}
+              isMobileOpen={isMobileControlsOpen}
             />
           </div>
 
