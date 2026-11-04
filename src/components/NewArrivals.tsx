@@ -110,6 +110,7 @@ export const NewArrivals: React.FC = () => {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const isAnimatingRef = useRef(false);
 
   // Hover 3D tilt tracking for cursor
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
@@ -162,12 +163,47 @@ export const NewArrivals: React.FC = () => {
     }
   }, [update3DTransforms]);
 
-  // Handle smooth 3D carousel scroll
+  // Gentle, cinematic smooth scroll animation (850ms duration with ease-out quintic easing)
+  const smoothScrollTo = (targetScrollLeft: number, duration: number = 850) => {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const start = container.scrollLeft;
+    const change = targetScrollLeft - start;
+    const startTime = performance.now();
+
+    // Ease-out quintic curve: starts with gentle momentum, glides softly to a stop
+    const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+
+    isAnimatingRef.current = true;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = easeOutQuint(progress);
+
+      container.scrollLeft = start + change * eased;
+      update3DTransforms();
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        isAnimatingRef.current = false;
+        update3DTransforms();
+      }
+    };
+
+    requestAnimationFrame(step);
+  };
+
+  // Handle smooth 3D carousel scroll with gentle pacing
   const handleScroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = 300 * (direction === 'left' ? -1 : 1);
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const cardStep = 275; // Advance smoothly by 1 card width + gap
+    const target = container.scrollLeft + (direction === 'left' ? -cardStep : cardStep);
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    const clampedTarget = Math.max(0, Math.min(maxScroll, target));
+    smoothScrollTo(clampedTarget, 850);
   };
 
   // 3D Tilt on mouse move
@@ -229,10 +265,10 @@ export const NewArrivals: React.FC = () => {
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Horizontally Scrollable 3D Track */}
+          {/* Horizontally Scrollable 3D Track with Gentle Easing */}
           <div
             ref={scrollRef}
-            className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth scrollbar-none py-6 px-3 snap-x snap-mandatory [transform-style:preserve-3d]"
+            className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {NEW_ARRIVALS_DATA.map((item, idx) => {
@@ -243,12 +279,13 @@ export const NewArrivals: React.FC = () => {
                 <div
                   key={item.id}
                   ref={(el) => { cardRefs.current[idx] = el; }}
-                  className="group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col snap-start cursor-pointer select-none transition-transform duration-300 ease-out will-change-transform"
+                  className="group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col cursor-pointer select-none transition-transform duration-700 cubic-bezier(0.16,1,0.3,1) will-change-transform"
                   style={
                     isHovered
                       ? {
                           transform: `perspective(1000px) rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg) translateZ(30px) scale(1.04)`,
-                          zIndex: 25
+                          zIndex: 25,
+                          transition: 'transform 0.25s ease-out'
                         }
                       : {}
                   }
