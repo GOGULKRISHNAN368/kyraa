@@ -1,0 +1,249 @@
+import React, { useState } from 'react';
+import { PRIMARY_NAV } from '../data';
+import { ChevronDown, MapPin, User, Heart, ShoppingBag } from 'lucide-react';
+
+export const HeaderDesktop: React.FC = () => {
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [currency, setCurrency] = useState('INR (₹)');
+
+  return (
+    <header className="sticky top-0 z-30 hidden lg:block bg-white border-b border-gray-100 shadow-xs">
+      {/* Main Bar */}
+      <div className="wrapperContainer flex items-center justify-between h-[64px]">
+        {/* Left: Brand Logo & Currency */}
+        <div className="flex items-center gap-x-5">
+          <a href="/" className="block">
+            {/* Elegant Terracotta Aza Logo */}
+            <span className="font-serif font-bold text-[34px] tracking-tight text-[#c04c36] leading-none select-none">
+              aza
+            </span>
+          </a>
+
+          {/* Currency Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setCurrencyOpen(!currencyOpen)}
+              className="flex items-center gap-1 text-[13px] font-normal text-gray-700 hover:text-black cursor-pointer transition-colors"
+            >
+              <span>{currency}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+            </button>
+            {currencyOpen && (
+              <div className="absolute left-0 mt-2 w-32 bg-white border border-gray-200 shadow-lg rounded-sm py-1 z-50 text-xs">
+                {['INR (₹)', 'USD ($)', 'GBP (£)', 'EUR (€)', 'AED (د.إ)', 'CAD ($)', 'AUD ($)'].map((curr) => (
+                  <button
+                    key={curr}
+                    onClick={() => {
+                      setCurrency(curr);
+                      setCurrencyOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 hover:bg-gray-100 transition-colors"
+                  >
+                    {curr}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Search input */}
+        <div className="flex-1 max-w-[560px] mx-6">
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="flex items-center border border-gray-200 rounded-sm hover:border-gray-400 focus-within:border-black transition-colors px-3 py-1.5 bg-white"
+          >
+            <span
+              className="bgImages w-[16px] h-[16px] mr-2.5 flex-shrink-0 opacity-60"
+              style={{ backgroundPosition: '-241px -268.5px' }}
+            />
+            <input
+              type="search"
+              placeholder="Search for products, brands and more"
+              className="w-full text-xs xl:text-[13px] placeholder:text-gray-400 font-light focus:outline-none bg-transparent"
+            />
+            {/* Image Search Button */}
+            <div className="flex items-center pl-2.5 gap-x-1.5 border-l border-gray-300 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
+              <span
+                className="bgImages w-4 h-3.5 flex-shrink-0"
+                style={{ backgroundPosition: '-216px -269px' }}
+              />
+              <span className="text-xs font-light text-gray-600 hidden xl:inline">Image Search</span>
+            </div>
+          </form>
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex items-center gap-x-5 text-[#222222]">
+          {/* Find a store */}
+          <a
+            href="/store-locator"
+            className="flex items-center gap-1.5 text-gray-700 hover:text-black transition-colors"
+          >
+            <MapPin className="w-4 h-4 text-gray-500" />
+            <span className="text-xs xl:text-[13px] font-normal">Find a store</span>
+          </a>
+
+          {/* User Account */}
+          <button
+            className="text-gray-700 hover:text-black transition-colors cursor-pointer"
+            title="Account"
+          >
+            <User className="w-[19px] h-[19px] stroke-[1.6]" />
+          </button>
+
+          {/* Wishlist */}
+          <a
+            href="/wishlist"
+            className="text-gray-700 hover:text-black transition-colors cursor-pointer relative"
+            title="Wishlist"
+          >
+            <Heart className="w-[19px] h-[19px] stroke-[1.6]" />
+          </a>
+
+          {/* Cart Bag */}
+          <a
+            href="/cart"
+            className="text-gray-700 hover:text-black transition-colors cursor-pointer relative"
+            title="Bag"
+          >
+            <ShoppingBag className="w-[19px] h-[19px] stroke-[1.6]" />
+            <span className="absolute -top-1.5 -right-2 bg-black text-white text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
+              0
+            </span>
+          </a>
+
+          {/* WhatsApp */}
+          <a
+            href="https://api.whatsapp.com/send?phone=918291990059"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center hover:scale-105 transition-transform"
+            title="WhatsApp Styling Assistance"
+          >
+            <span
+              className="bgImages w-6 h-6"
+              style={{ backgroundPosition: '-375px -199px' }}
+            />
+          </a>
+        </div>
+      </div>
+
+      {/* Primary Category Navigation Bar */}
+      <nav className="border-t border-gray-100 relative">
+        <div className="wrapperContainer flex items-center justify-center">
+          <ul className="flex items-center justify-center gap-x-5 xl:gap-x-6 h-9 text-xs xl:text-[13px] font-normal">
+            {PRIMARY_NAV.map((nav, idx) => (
+              <li
+                key={idx}
+                onMouseEnter={() => setActiveDropdown(nav.name)}
+                onMouseLeave={() => setActiveDropdown(null)}
+                className="relative h-full flex items-center cursor-pointer group"
+              >
+                <a
+                  href={nav.url}
+                  className={`flex items-center gap-1 transition-colors ${
+                    nav.isSale
+                      ? 'text-[#c04c36] font-medium'
+                      : 'text-gray-800 hover:text-black'
+                  }`}
+                >
+                  {nav.name}
+                </a>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-black group-hover:w-full transition-all duration-300" />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Mega Menu Dropdown */}
+        {activeDropdown && (
+          <div
+            onMouseEnter={() => setActiveDropdown(activeDropdown)}
+            onMouseLeave={() => setActiveDropdown(null)}
+            className="absolute top-full left-0 w-full bg-white border-t border-gray-200 shadow-2xl py-8 px-16 z-40 transition-all duration-200"
+          >
+            <div className="wrapperContainer grid grid-cols-5 gap-8 text-xs">
+              <div>
+                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                  Kurta Sets
+                </h4>
+                <ul className="space-y-2 text-gray-600 font-light">
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Anarkali Sets</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Sharara &amp; Gharara Sets</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Straight Kurta Sets</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Palazzo Sets</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Jacket Kurta Sets</li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                  Lehengas
+                </h4>
+                <ul className="space-y-2 text-gray-600 font-light">
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Bridal Lehengas</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Bridesmaid Lehengas</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Fusion &amp; Printed Lehengas</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Jacket Lehengas</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Kurta Lehengas</li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                  Sarees
+                </h4>
+                <ul className="space-y-2 text-gray-600 font-light">
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Pre-Draped Sarees</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Ruffle &amp; Concept Sarees</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Silk &amp; Banarasi Sarees</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Organza &amp; Chiffon Sarees</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Cocktail Sarees</li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                  Top Designers
+                </h4>
+                <ul className="space-y-2 text-gray-600 font-light">
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Paulmi &amp; Harsh</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Sheetal Batra</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Tarun Tahiliani</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Payal &amp; Zinal</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Ridhi Mehra</li>
+                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer font-medium text-black">
+                    View All 1500+ Designers &rarr;
+                  </li>
+                </ul>
+              </div>
+
+              {/* Spotlight Visual Card */}
+              <div className="bg-[#fcfaf7] p-4 rounded-sm border border-[#e8decb] flex flex-col justify-between">
+                <div>
+                  <span className="text-[10px] uppercase tracking-widest text-[#9c773a] font-semibold">
+                    Spotlight Collection
+                  </span>
+                  <h5 className="font-serif text-base text-gray-900 mt-1 mb-2">
+                    The Royal Wedding Edit
+                  </h5>
+                  <p className="text-gray-500 text-[11px] leading-relaxed mb-4">
+                    Handcrafted heirlooms, zari embroideries and timeless bridal couture.
+                  </p>
+                </div>
+                <a
+                  href="/wedding"
+                  className="inline-block text-center py-2 px-3 bg-black text-white text-[11px] uppercase tracking-wider font-medium hover:bg-[#b38e5d] transition-colors rounded-xs"
+                >
+                  Explore Edit
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+};

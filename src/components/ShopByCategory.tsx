@@ -1,0 +1,80 @@
+import React from 'react';
+import { SHOP_CATEGORIES } from '../data';
+
+export const ShopByCategory: React.FC = () => {
+  if (!SHOP_CATEGORIES.length) return null;
+
+  return (
+    <section className="py-8 lg:py-14 bg-white">
+      {/* ================= DESKTOP VIEW (Bigger, Centered 8-Arch Layout) ================= */}
+      <div className="hidden lg:block max-w-[1280px] xl:max-w-[1360px] mx-auto px-6 xl:px-8">
+        {/* Section Heading */}
+        <div className="text-center mb-8 xl:mb-10">
+          <h2 className="font-serif text-3xl xl:text-4xl text-[#1a1a1a] font-normal tracking-wide">
+            Shop By Category
+          </h2>
+          <div className="w-14 h-[2px] bg-[#c5a880] mx-auto mt-2.5" />
+        </div>
+
+        {/* 8-Card Centered Row with Larger Arched Proportions */}
+        <div className="grid grid-cols-8 gap-3.5 xl:gap-5 justify-center items-start">
+          {SHOP_CATEGORIES.map((cat, idx) => (
+            <a
+              key={idx}
+              href={cat.link}
+              className="flex flex-col items-center group cursor-pointer"
+            >
+              {/* Arched dome container with larger height */}
+              <div className="w-full aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
+                <img
+                  src={cat.image}
+                  alt={cat.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
+                />
+              </div>
+
+              {/* Category Label */}
+              <span className="mt-3 text-[12px] xl:text-[13px] text-center font-semibold text-gray-800 group-hover:text-[#c04c36] transition-colors leading-tight tracking-tight whitespace-nowrap">
+                {cat.title}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* ================= MOBILE VIEW (Unchanged Mobile UI) ================= */}
+      <div className="block lg:hidden px-3">
+        <div className="text-center mb-5">
+          <h2 className="font-serif text-2xl text-gray-900 tracking-wide font-normal">
+            Shop By Category
+          </h2>
+          <div className="w-10 h-[1.5px] bg-[#c5a880] mx-auto mt-2" />
+        </div>
+
+        {/* Mobile Grid */}
+        <div className="grid grid-cols-4 gap-2.5">
+          {SHOP_CATEGORIES.map((cat, idx) => (
+            <a
+              key={idx}
+              href={cat.link}
+              className="flex flex-col items-center group cursor-pointer"
+            >
+              <div className="w-full aspect-[1/1.3] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs">
+                <img
+                  src={cat.image}
+                  alt={cat.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="mt-1.5 text-[11px] text-center font-medium text-gray-800 leading-tight line-clamp-1">
+                {cat.title}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
