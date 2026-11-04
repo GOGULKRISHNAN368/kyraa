@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface NewArrivalItem {
@@ -105,38 +105,64 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
 ];
 
 export const NewArrivals: React.FC = () => {
-  // Track active touch/tap card on mobile/touch devices
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  // Toggle active card on touch/tap
-  const handleCardClick = (id: number) => {
-    setActiveCard((prev) => (prev === id ? null : id));
-  };
+  // Hover 3D tilt tracking for cursor
+  const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
+  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  const checkScrollState = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      setCanScrollLeft(scrollLeft > 15);
-      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
-    }
-  };
+  // Update 3D transforms for cards based on horizontal position in viewport
+  const update3DTransforms = useCallback(() => {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const containerRect = container.getBoundingClientRect();
+    const containerCenter = containerRect.left + containerRect.width / 2;
+
+    cardRefs.current.forEach((card, idx) => {
+      if (!card) return;
+
+      // Don't override tilt if actively hovered by cursor on desktop
+      if (hoveredCardId === NEW_ARRIVALS_DATA[idx]?.id) {
+        return;
+      }
+
+      const cardRect = card.getBoundingClientRect();
+      const cardCenter = cardRect.left + cardRect.width / 2;
+      const offset = (cardCenter - containerCenter) / (containerRect.width / 2);
+      const clampedOffset = Math.max(-1.4, Math.min(1.4, offset));
+
+      // 3D Coverflow math:
+      // Cards to left tilt right, cards to right tilt left
+      const rotateY = clampedOffset * -16; // -22.4deg to +22.4deg
+      const translateZ = (1 - Math.min(1, Math.abs(clampedOffset))) * 40 - 40; // -40px to 0px
+      const scale = 1 - Math.min(1, Math.abs(clampedOffset)) * 0.06; // 0.94 to 1.0
+
+      card.style.transform = `perspective(1000px) rotateY(${rotateY.toFixed(2)}deg) translateZ(${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+    });
+
+    const { scrollLeft, scrollWidth, clientWidth } = container;
+    setCanScrollLeft(scrollLeft > 15);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
+  }, [hoveredCardId]);
 
   useEffect(() => {
-    checkScrollState();
+    update3DTransforms();
     const current = scrollRef.current;
     if (current) {
-      current.addEventListener('scroll', checkScrollState, { passive: true });
-      window.addEventListener('resize', checkScrollState);
+      current.addEventListener('scroll', update3DTransforms, { passive: true });
+      window.addEventListener('resize', update3DTransforms);
       return () => {
-        current.removeEventListener('scroll', checkScrollState);
-        window.removeEventListener('resize', checkScrollState);
+        current.removeEventListener('scroll', update3DTransforms);
+        window.removeEventListener('resize', update3DTransforms);
       };
     }
-  }, []);
+  }, [update3DTransforms]);
 
+  // Handle smooth 3D carousel scroll
   const handleScroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
       const scrollAmount = 300 * (direction === 'left' ? -1 : 1);
@@ -144,8 +170,25 @@ export const NewArrivals: React.FC = () => {
     }
   };
 
+  // 3D Tilt on mouse move
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, id: number) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rotateX = -((y - rect.height / 2) / (rect.height / 2)) * 8;
+    const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 8;
+    setTilt({ x: rotateX, y: rotateY });
+    setHoveredCardId(id);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredCardId(null);
+    setTilt({ x: 0, y: 0 });
+    update3DTransforms();
+  };
+
   return (
-    <section className="py-8 lg:py-14 bg-white relative">
+    <section className="py-8 lg:py-14 bg-white relative overflow-hidden">
       <div className="wrapperContainer">
         {/* Section Heading with Centered Diamond Accent Line */}
         <div className="text-center mb-7 lg:mb-10">
@@ -160,54 +203,65 @@ export const NewArrivals: React.FC = () => {
           </div>
         </div>
 
-        {/* Carousel Slider Container */}
-        <div className="relative group/carousel max-w-[1360px] mx-auto px-1">
-          {/* Left Arrow Button */}
+        {/* 3D Motion Carousel Container */}
+        <div className="relative group/carousel max-w-[1360px] mx-auto px-1 [perspective:1200px]">
+          {/* Left 3D Arrow Navigation Button */}
           <button
             onClick={() => handleScroll('left')}
             aria-label="Previous dresses"
             disabled={!canScrollLeft}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-lg text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -left-2 sm:-left-4 top-[35%] -translate-y-1/2 z-20 transition-all cursor-pointer border border-gray-200 ${
+            className={`w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -left-2 sm:-left-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollLeft ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {/* Right Arrow Button */}
+          {/* Right 3D Arrow Navigation Button */}
           <button
             onClick={() => handleScroll('right')}
             aria-label="Next dresses"
             disabled={!canScrollRight}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-lg text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -right-2 sm:-right-4 top-[35%] -translate-y-1/2 z-20 transition-all cursor-pointer border border-gray-200 ${
+            className={`w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -right-2 sm:-right-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollRight ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Horizontally Scrollable Track */}
+          {/* Horizontally Scrollable 3D Track */}
           <div
             ref={scrollRef}
-            className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth scrollbar-none pb-4 pt-1 snap-x snap-mandatory"
+            className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth scrollbar-none py-6 px-3 snap-x snap-mandatory [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {NEW_ARRIVALS_DATA.map((item) => {
+            {NEW_ARRIVALS_DATA.map((item, idx) => {
               const isActive = activeCard === item.id;
+              const isHovered = hoveredCardId === item.id;
 
               return (
                 <div
                   key={item.id}
-                  className="group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col snap-start cursor-pointer select-none"
-                  onClick={() => handleCardClick(item.id)}
+                  ref={(el) => { cardRefs.current[idx] = el; }}
+                  className="group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col snap-start cursor-pointer select-none transition-transform duration-300 ease-out will-change-transform"
+                  style={
+                    isHovered
+                      ? {
+                          transform: `perspective(1000px) rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg) translateZ(30px) scale(1.04)`,
+                          zIndex: 25
+                        }
+                      : {}
+                  }
+                  onClick={() => setActiveCard((prev) => (prev === item.id ? null : item.id))}
+                  onMouseMove={(e) => handleMouseMove(e, item.id)}
                   onMouseLeave={() => {
-                    // When mouse leaves card, deactivate touch state
+                    handleMouseLeave();
                     if (isActive) setActiveCard(null);
                   }}
                 >
-                  {/* ================= 1. Image Container (Clean, no text inside) ================= */}
-                  <div className="relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-lg transition-all duration-300">
-                    {/* Model Image: High-res AI Editorial Portrait (Visible by default) */}
+                  {/* ================= 1. Image Container (Clean 3D Card with Zero Text) ================= */}
+                  <div className="relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
+                    {/* Model Image (Visible by default) */}
                     <img
                       src={item.modelImage}
                       alt={`${item.designer} Model`}
@@ -219,7 +273,7 @@ export const NewArrivals: React.FC = () => {
                       loading="lazy"
                     />
 
-                    {/* Dress Image: Isolated Cloth View (Visible on Hover or Touch) */}
+                    {/* Dress Image (Visible on Hover / Touch) */}
                     <img
                       src={item.dressImage}
                       alt={`${item.designer} Cloth`}
@@ -231,8 +285,17 @@ export const NewArrivals: React.FC = () => {
                       loading="lazy"
                     />
 
-                    {/* Quick View / Shop Now Button Inside Image at the Bottom (Matches Reference) */}
-                    {/* Only displayed on hover or when touched; hides when touch/hover leaves */}
+                    {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
+                    <div
+                      className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+                        isHovered ? 'opacity-25' : 'opacity-0'
+                      }`}
+                      style={{
+                        background: `radial-gradient(circle at ${(tilt.y * 5 + 50).toFixed(0)}% ${(tilt.x * -5 + 50).toFixed(0)}%, rgba(255,255,255,0.8) 0%, transparent 60%)`
+                      }}
+                    />
+
+                    {/* Shop Now Button (Appears on Hover / Touch at Bottom of Photo) */}
                     <div
                       className={`absolute bottom-3 inset-x-3 transition-all duration-300 ease-in-out ${
                         isActive
@@ -245,14 +308,14 @@ export const NewArrivals: React.FC = () => {
                           e.stopPropagation();
                           window.location.href = item.link;
                         }}
-                        className="w-full py-2.5 px-3 bg-white text-[#1a1a1a] hover:bg-black hover:text-white transition-colors duration-200 text-xs font-semibold uppercase tracking-wider text-center shadow-md cursor-pointer border border-gray-100"
+                        className="w-full py-2.5 px-3 bg-white text-[#1a1a1a] hover:bg-black hover:text-white transition-colors duration-200 text-xs font-semibold uppercase tracking-wider text-center shadow-lg cursor-pointer border border-gray-100 active:scale-95"
                       >
                         Shop Now
                       </button>
                     </div>
                   </div>
 
-                  {/* ================= 2. Details Below Image (Matches User Screenshot) ================= */}
+                  {/* ================= 2. Details Below Image (Matches User Reference) ================= */}
                   <div className="mt-3 flex flex-col items-start text-left">
                     {/* Designer Name (Bold Uppercase Sans-Serif) */}
                     <span className="text-[12px] sm:text-[13px] font-bold text-[#1a1a1a] uppercase tracking-wider leading-tight">
