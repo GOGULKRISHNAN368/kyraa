@@ -5,7 +5,7 @@ import { HeaderMobile } from './components/HeaderMobile';
 import { BulletMenu } from './components/BulletMenu';
 import { HeroBanner } from './components/HeroBanner';
 import { ShopByCategory } from './components/ShopByCategory';
-import { DesignersSpotlight } from './components/DesignersSpotlight';
+import { NewArrivals } from './components/NewArrivals';
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { ShopByOccasion } from './components/ShopByOccasion';
 import { CuratedSection } from './components/CuratedSection';
@@ -37,11 +37,11 @@ export const App: React.FC = () => {
         {/* 5. Spotlight Hero Banner */}
         <HeroBanner />
 
-        {/* 6. Shop By Category */}
+        {/* 6. Shop By Category (Centered 8-Arch Layout) */}
         <ShopByCategory />
 
-        {/* 7. Designers in the Spotlight */}
-        <DesignersSpotlight />
+        {/* 7. New Arrivals (Interactive Touch/Hover Model to Dress Swap) */}
+        <NewArrivals />
 
         {/* 8. Featured Designers & Bestsellers */}
         <FeaturedProducts />
@@ -78,4 +78,3 @@ export const App: React.FC = () => {
 };
 
 export default App;
-
