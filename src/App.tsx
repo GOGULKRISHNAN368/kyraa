@@ -47,7 +47,7 @@ export const App: React.FC = () => {
         {/* 8. KYRAA Bespoke Atelier: 3D Virtual Dress Designing Studio */}
         <FashionStudio />
 
-        {/* 9. Featured Designers & Bestsellers */}
+        {/* 9. Featured Designs & Bestsellers */}
         <FeaturedProducts />
 
         {/* 9. Shop By Occasion */}

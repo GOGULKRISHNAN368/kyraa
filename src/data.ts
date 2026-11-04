@@ -143,10 +143,78 @@ export const SPOTLIGHT_DESIGNERS = [
 ];
 
 export const FEATURED_PRODUCTS: ProductItem[] = [
-  { name: "Embroidered Silk Anarkali Set", designer: "PAULMI & HARSH", price: "₹42,500", originalPrice: "₹48,000", discount: "11% off", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg", link: "#" },
-  { name: "Zardozi Handcrafted Lehenga", designer: "TARUN TAHILIANI", price: "₹1,85,000", originalPrice: "₹2,10,000", discount: "12% off", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "#" },
-  { name: "Printed Organza Saree Set", designer: "SHEETAL BATRA", price: "₹36,000", originalPrice: "₹40,000", discount: "10% off", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "#" },
-  { name: "Sequin Embroidered Kurta Set", designer: "PAYAL & ZINAL", price: "₹28,900", originalPrice: "₹34,000", discount: "15% off", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793198787642shades-of-monochrome.jpg", link: "#" }
+  {
+    name: "Crimson Heritage Zardozi Lehenga",
+    designer: "TARUN TAHILIANI",
+    price: "₹1,85,000",
+    originalPrice: "₹2,10,000",
+    discount: "12% off",
+    image: "/images/featured_designs/design_01_crimson_lehenga.jpg",
+    link: "#"
+  },
+  {
+    name: "Champagne Gold Tissue Bridal Gown",
+    designer: "VARUN CHAKKILAM",
+    price: "₹1,25,000",
+    originalPrice: "₹1,40,000",
+    discount: "11% off",
+    image: "/images/featured_designs/design_02_champagne_gown.jpg",
+    link: "#"
+  },
+  {
+    name: "Forest Emerald Hand-Embroidered Anarkali",
+    designer: "PAULMI & HARSH",
+    price: "₹46,500",
+    originalPrice: "₹52,000",
+    discount: "11% off",
+    image: "/images/featured_designs/design_03_emerald_anarkali.jpg",
+    link: "#"
+  },
+  {
+    name: "Lilac Whisper Cascading Organza Gown",
+    designer: "MAHIMA MAHAJAN",
+    price: "₹48,000",
+    originalPrice: "₹54,000",
+    discount: "11% off",
+    image: "/images/featured_designs/design_04_lilac_organza.jpg",
+    link: "#"
+  },
+  {
+    name: "Sunset Ochre Pleated Corset Gown",
+    designer: "CONTRAST BY PARTH",
+    price: "₹52,900",
+    originalPrice: "₹60,000",
+    discount: "12% off",
+    image: "/images/featured_designs/design_05_sunset_ochre.jpg",
+    link: "#"
+  },
+  {
+    name: "Blush Rose Ruffled Chiffon Silhouette",
+    designer: "RIDHI MEHRA",
+    price: "₹54,000",
+    originalPrice: "₹60,000",
+    discount: "10% off",
+    image: "/images/featured_designs/design_06_blush_rose.jpg",
+    link: "#"
+  },
+  {
+    name: "Midnight Sapphire Corset Couture Gown",
+    designer: "SEEMA GUJRAL",
+    price: "₹1,45,000",
+    originalPrice: "₹1,65,000",
+    discount: "12% off",
+    image: "/images/featured_designs/design_07_midnight_sapphire.jpg",
+    link: "#"
+  },
+  {
+    name: "Royal Plum Velvet Embroidered Gown",
+    designer: "DEVNAAGRI",
+    price: "₹64,500",
+    originalPrice: "₹72,000",
+    discount: "10% off",
+    image: "/images/featured_designs/design_08_plum_velvet.jpg",
+    link: "#"
+  }
 ];
 
 export const SHOP_OCCASIONS = [
