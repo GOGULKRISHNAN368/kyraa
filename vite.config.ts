@@ -7,7 +7,17 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    host: true
+    host: true,
+    proxy: {
+      '/aza-cdn': {
+        target: 'https://static3.azafashions.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/aza-cdn/, ''),
+        headers: {
+          Referer: 'https://www.azafashions.com/'
+        }
+      }
+    }
   }
 });
 

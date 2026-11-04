@@ -95,42 +95,42 @@ export const BULLET_MENU: BulletMenuItem[] = [
 export const SHOP_CATEGORIES = [
   {
     title: "Kurta Sets",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1786452441981kurta-sets.jpg",
+    image: "/images/categories/kurta_sets.jpg",
     link: "/collection/women/kurta-sets"
   },
   {
     title: "Lehengas",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1771232300342lehnagas.jpg",
+    image: "/images/categories/lehengas.jpg",
     link: "/collection/women/lehengas"
   },
   {
     title: "Sarees",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1786452465206sarees.jpg",
+    image: "/images/categories/sarees.jpg",
     link: "/collection/women/sarees"
   },
   {
     title: "Gowns",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1771232450808gowns.jpg",
+    image: "/images/categories/gowns.jpg",
     link: "/collection/women/gowns"
   },
   {
     title: "Dresses",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1786452488269dresses.jpg",
+    image: "/images/categories/dresses.jpg",
     link: "/collection/women/dresses"
   },
   {
     title: "Sharara Sets",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1771232353285sharara-ghagra.jpg",
+    image: "/images/categories/sharara_sets.jpg",
     link: "/collection/women/kurta-sets?sub_category_id=63"
   },
   {
     title: "Anarkalis",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1771232375767anarkalis.jpg",
+    image: "/images/categories/anarkalis.jpg",
     link: "/collection/women/kurta-sets/anarkali-sets"
   },
   {
     title: "Indo-Western",
-    image: "https://static3.azafashions.com/tr:w-375/uploads/landing_page_section_content_image/1786452521185kaftans.jpg",
+    image: "/images/categories/indo_western.jpg",
     link: "/women/indo-western"
   }
 ];
