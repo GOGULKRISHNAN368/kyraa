@@ -6,6 +6,7 @@ import { BulletMenu } from './components/BulletMenu';
 import { HeroBanner } from './components/HeroBanner';
 import { ShopByCategory } from './components/ShopByCategory';
 import { NewArrivals } from './components/NewArrivals';
+import { BespokeAtelier } from './components/BespokeAtelier';
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { ShopByOccasion } from './components/ShopByOccasion';
 import { CuratedSection } from './components/CuratedSection';
@@ -43,7 +44,10 @@ export const App: React.FC = () => {
         {/* 7. New Arrivals (Interactive Touch/Hover Model to Dress Swap) */}
         <NewArrivals />
 
-        {/* 8. Featured Designers & Bestsellers */}
+        {/* 8. Bespoke Atelier Custom Design Banner from Unstitched Cloths with AI Cinematic Video */}
+        <BespokeAtelier />
+
+        {/* 9. Featured Designers & Bestsellers */}
         <FeaturedProducts />
 
         {/* 9. Shop By Occasion */}
