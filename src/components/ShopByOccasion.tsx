@@ -1,49 +1,227 @@
 import React from 'react';
-import { SHOP_OCCASIONS } from '../data';
+
+interface OccasionCard {
+  title: string;
+  image: string;
+  link: string;
+}
+
+const OCCASIONS: Record<string, OccasionCard> = {
+  suits: {
+    title: 'Celebration Suits',
+    image: '/images/occasions/celebration_suits.jpg',
+    link: '/collection/women/kurta-sets'
+  },
+  bridesmaid: {
+    title: 'The Bridesmaid Collective',
+    image: '/images/occasions/bridesmaid_collective.jpg',
+    link: '/wedding'
+  },
+  shades: {
+    title: 'The Shades of Celebration',
+    image: '/images/occasions/shades_of_celebration.jpg',
+    link: '/the-festive-shop'
+  },
+  wedding: {
+    title: 'Wedding',
+    image: '/images/occasions/wedding.jpg',
+    link: '/wedding'
+  },
+  reception: {
+    title: 'Reception',
+    image: '/images/occasions/reception.jpg',
+    link: '/collection/women/lehengas'
+  },
+  sangeet: {
+    title: 'Sangeet',
+    image: '/images/occasions/sangeet.jpg',
+    link: '/collection/women/lehengas'
+  }
+};
 
 export const ShopByOccasion: React.FC = () => {
-  if (!SHOP_OCCASIONS.length) return null;
-
   return (
-    <section className="py-8 lg:py-14 bg-[#fbfbfb]">
+    <section className="py-7 sm:py-10 lg:py-14 bg-white relative overflow-hidden" id="shop-by-occasion">
       <div className="wrapperContainer">
-        <div className="text-center mb-6 lg:mb-10">
-          <h2 className="font-serif text-2xl lg:text-3xl text-gray-900 tracking-wide">
+        
+        {/* ================= SECTION HEADER ================= */}
+        <div className="mb-4 sm:mb-6">
+          <h2 className="font-serif text-2xl sm:text-3xl text-gray-900 tracking-wide">
             Shop By Occasion
           </h2>
-          <p className="text-xs lg:text-sm text-gray-500 font-light mt-1">
-            Curated ensembles for life's most memorable moments
-          </p>
-          <div className="w-12 h-0.5 bg-[#b38e5d] mx-auto mt-2" />
         </div>
 
-        {/* Occasion Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-4">
-          {SHOP_OCCASIONS.map((occ, idx) => (
+        {/* ================= DESKTOP LAYOUT (lg:block) ================= */}
+        <div className="hidden lg:grid grid-cols-12 gap-3 h-[420px] xl:h-[450px]">
+          {/* Column 1: Celebration Suits (Tall - Full Height of Both Rows) */}
+          <div className="col-span-4 h-full">
             <a
-              key={idx}
-              href={occ.link}
-              className="group relative aspect-[3/4] overflow-hidden rounded-xs bg-gray-100 border border-gray-200 block shadow-xs hover:shadow-md transition-all"
+              href={OCCASIONS.suits.link}
+              className="group relative w-full h-full block rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={occ.image}
-                alt={occ.title}
-                loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                src={OCCASIONS.suits.image}
+                alt={OCCASIONS.suits.title}
+                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3 text-center">
-                <h3 className="font-serif text-sm lg:text-base text-white tracking-wide font-medium">
-                  {occ.title}
-                </h3>
-                <span className="text-[10px] text-gray-300 uppercase tracking-widest mt-0.5 group-hover:text-[#e4cfb3] transition-colors">
-                  Shop Now &rarr;
-                </span>
-              </div>
             </a>
-          ))}
+          </div>
+
+          {/* Column 2: The Bridesmaid Collective (Top) & Wedding (Bottom) */}
+          <div className="col-span-4 flex flex-col gap-3 h-full">
+            <a
+              href={OCCASIONS.bridesmaid.link}
+              className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
+            >
+              <img
+                src={OCCASIONS.bridesmaid.image}
+                alt={OCCASIONS.bridesmaid.title}
+                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+              />
+            </a>
+
+            <a
+              href={OCCASIONS.wedding.link}
+              className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
+            >
+              <img
+                src={OCCASIONS.wedding.image}
+                alt={OCCASIONS.wedding.title}
+                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+              />
+            </a>
+          </div>
+
+          {/* Column 3: The Shades of Celebration (Top) & [Reception + Sangeet] (Bottom) */}
+          <div className="col-span-4 flex flex-col gap-3 h-full">
+            <a
+              href={OCCASIONS.shades.link}
+              className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
+            >
+              <img
+                src={OCCASIONS.shades.image}
+                alt={OCCASIONS.shades.title}
+                className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+              />
+            </a>
+
+            <div className="flex gap-3 flex-1">
+              <a
+                href={OCCASIONS.reception.link}
+                className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.reception.image}
+                  alt={OCCASIONS.reception.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+
+              <a
+                href={OCCASIONS.sangeet.link}
+                className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.sangeet.image}
+                  alt={OCCASIONS.sangeet.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+          </div>
         </div>
+
+        {/* ================= MOBILE LAYOUT (lg:hidden) ================= */}
+        <div className="lg:hidden flex flex-col gap-2.5 sm:gap-3">
+          {/* Top Block: Celebration Suits (Left) + Stacked [Bridesmaid & Shades] (Right) */}
+          <div className="grid grid-cols-12 gap-2.5 sm:gap-3 h-[290px] sm:h-[350px]">
+            {/* Left: Celebration Suits (Tall Card) */}
+            <div className="col-span-6 h-full">
+              <a
+                href={OCCASIONS.suits.link}
+                className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.suits.image}
+                  alt={OCCASIONS.suits.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+
+            {/* Right: The Bridesmaid Collective (Top) & The Shades of Celebration (Bottom) */}
+            <div className="col-span-6 flex flex-col gap-2.5 sm:gap-3 h-full">
+              <a
+                href={OCCASIONS.bridesmaid.link}
+                className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.bridesmaid.image}
+                  alt={OCCASIONS.bridesmaid.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+
+              <a
+                href={OCCASIONS.shades.link}
+                className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.shades.image}
+                  alt={OCCASIONS.shades.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+          </div>
+
+          {/* Bottom Block: Wedding (Left) + Reception (Middle) + Sangeet (Right) */}
+          <div className="grid grid-cols-12 gap-2.5 sm:gap-3 h-[145px] sm:h-[175px]">
+            {/* Wedding: Takes 6 columns */}
+            <div className="col-span-6 h-full">
+              <a
+                href={OCCASIONS.wedding.link}
+                className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.wedding.image}
+                  alt={OCCASIONS.wedding.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+
+            {/* Reception: Takes 3 columns */}
+            <div className="col-span-3 h-full">
+              <a
+                href={OCCASIONS.reception.link}
+                className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.reception.image}
+                  alt={OCCASIONS.reception.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+
+            {/* Sangeet: Takes 3 columns */}
+            <div className="col-span-3 h-full">
+              <a
+                href={OCCASIONS.sangeet.link}
+                className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
+              >
+                <img
+                  src={OCCASIONS.sangeet.image}
+                  alt={OCCASIONS.sangeet.title}
+                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
+                />
+              </a>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
   );
 };
-

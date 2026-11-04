@@ -218,10 +218,12 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
 ];
 
 export const SHOP_OCCASIONS = [
-  { title: "Bridal", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "/wedding" },
-  { title: "Cocktail & Reception", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg", link: "/cocktail" },
-  { title: "Mehendi & Haldi", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "/mehendi" },
-  { title: "Sangeet", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793198787642shades-of-monochrome.jpg", link: "/sangeet" }
+  { title: "Celebration Suits", image: "/images/occasions/celebration_suits.jpg", link: "/collection/women/kurta-sets" },
+  { title: "The Bridesmaid Collective", image: "/images/occasions/bridesmaid_collective.jpg", link: "/wedding" },
+  { title: "The Shades of Celebration", image: "/images/occasions/shades_of_celebration.jpg", link: "/the-festive-shop" },
+  { title: "Wedding", image: "/images/occasions/wedding.jpg", link: "/wedding" },
+  { title: "Reception", image: "/images/occasions/reception.jpg", link: "/collection/women/lehengas" },
+  { title: "Sangeet", image: "/images/occasions/sangeet.jpg", link: "/collection/women/lehengas" }
 ];
 
 export const CURATED_AZA = [
