@@ -33,7 +33,22 @@
   scrollbar-width: none;  /* Firefox */
 }
 
-/* Wrapper container */
+/* Custom Studio Scrollbar */
+.custom-studio-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-studio-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+.custom-studio-scroll::-webkit-scrollbar-thumb {
+  background: #c5a880;
+  border-radius: 4px;
+}
+.custom-studio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c5a880 rgba(255, 255, 255, 0.05);
+}
 .wrapperContainer {
   width: 100%;
   max-width: 1440px;
