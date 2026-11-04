@@ -46,7 +46,9 @@ export const FeaturedProducts: React.FC = () => {
               <div
                 key={idx}
                 onClick={() => setSelectedProduct(product)}
-                className="group flex flex-col cursor-pointer select-none"
+                className={`group flex-col cursor-pointer select-none ${
+                  idx >= 4 ? 'hidden md:flex' : 'flex'
+                }`}
               >
                 {/* Product Image Container (Consistent 3:4 Aspect Ratio) */}
                 <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
@@ -70,15 +72,14 @@ export const FeaturedProducts: React.FC = () => {
                     />
                   </button>
 
-                  {/* Quick View Bar - Unified Design on Mobile and Desktop */}
-                  {/* On desktop, glides in smoothly on hover; on mobile, cleanly visible as a bottom bar */}
-                  <div className="absolute bottom-2 sm:bottom-2.5 inset-x-2 sm:inset-x-2.5 transition-all duration-300 ease-out lg:opacity-0 lg:group-hover:opacity-100 lg:translate-y-2 lg:group-hover:translate-y-0 z-10">
+                  {/* Quick View Button - Compact & Refined */}
+                  <div className="absolute bottom-2 sm:bottom-2.5 inset-x-3 sm:inset-x-5 flex justify-center transition-all duration-300 ease-out lg:opacity-0 lg:group-hover:opacity-100 lg:translate-y-1.5 lg:group-hover:translate-y-0 z-10">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedProduct(product);
                       }}
-                      className="w-full py-2 bg-white/95 hover:bg-black hover:text-white text-gray-900 text-[10px] sm:text-xs font-semibold uppercase tracking-wider shadow-md hover:shadow-lg transition-all rounded-md border border-gray-100 cursor-pointer text-center"
+                      className="w-full max-w-[124px] sm:max-w-[140px] py-1 sm:py-1.5 bg-white/95 hover:bg-black hover:text-white text-gray-900 text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest shadow-xs hover:shadow-md transition-all rounded-xs border border-gray-200/80 cursor-pointer text-center"
                     >
                       Quick View
                     </button>
