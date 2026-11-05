@@ -226,29 +226,6 @@ export const SHOP_OCCASIONS = [
   { title: "Sangeet", image: "/images/occasions/sangeet.jpg", link: "/collection/women/lehengas" }
 ];
 
-export const CURATED_AZA = [
-  { title: "The Royal Heritage", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "#" },
-  { title: "Cocktail Glamour", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg", link: "#" },
-  { title: "Pastel Dreams", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "#" }
-];
-
-export const WEDDING_EDIT = [
-  { title: "Bridal Couture 2026", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "#" },
-  { title: "Groom's Regalia", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793198787642shades-of-monochrome.jpg", link: "#" }
-];
-
-export const CELEBRITY_CLOSET = [
-  { title: "Kiara Advani in Tarun Tahiliani", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg", link: "#" },
-  { title: "Alia Bhatt in Anita Dongre", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "#" }
-];
-
-export const INSTAGRAM_POSTS = [
-  { image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg", link: "#" },
-  { image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "#" },
-  { image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "#" },
-  { image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793198787642shades-of-monochrome.jpg", link: "#" }
-];
-
 export const REVIEWS = [
   { rating: 5, text: "Exceptional quality and exquisite craftsmanship. The outfit arrived impeccably packaged and tailored to perfection.", author: "Ananya Sharma", location: "Mumbai" },
   { rating: 5, text: "Aza Fashions made my wedding shopping seamless from London! Customer service on WhatsApp was outstanding.", author: "Pooja Patel", location: "London, UK" },

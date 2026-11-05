@@ -9,7 +9,8 @@ import { NewArrivals } from './components/NewArrivals';
 import { FashionStudio } from './components/studio/FashionStudio';
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { ShopByOccasion } from './components/ShopByOccasion';
-import { CuratedSection } from './components/CuratedSection';
+import { KryaaDiaries } from './components/KryaaDiaries';
+import { BestSellers } from './components/BestSellers';
 import { TrustRibbon } from './components/TrustRibbon';
 import { ReviewsSection } from './components/ReviewsSection';
 import { InsiderAccess } from './components/InsiderAccess';
@@ -50,8 +51,11 @@ export const App: React.FC = () => {
         {/* 10. Shop By Occasion */}
         <ShopByOccasion />
 
-        {/* 11. Curated Collections, Kryaa Diaries & Celebrity Closet */}
-        <CuratedSection />
+        {/* 11. Kryaa Diaries (Instagram 3D Coverflow Lookbook) */}
+        <KryaaDiaries />
+
+        {/* 12. Best Sellers Carousel */}
+        <BestSellers />
 
         {/* 12. Reasons to Buy (RTB) Trust Ribbon */}
         <TrustRibbon />
