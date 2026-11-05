@@ -111,3 +111,4 @@ export const AtelierWelcomeCard: React.FC<AtelierWelcomeCardProps> = ({ design, 
     </div>
   );
 };
+
