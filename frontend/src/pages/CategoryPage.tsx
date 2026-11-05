@@ -616,7 +616,7 @@ export const CategoryPage: React.FC = () => {
 
                             {/* Secondary Image on Hover */}
                             <img
-                              src={product.images[1] || product.images[0]}
+                              src={product.clothImage || product.images[1] || product.images[0]}
                               alt={`${product.name} alternate view`}
                               loading="lazy"
                               className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"

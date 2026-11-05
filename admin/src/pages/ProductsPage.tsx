@@ -396,11 +396,10 @@ export const ProductsPage: React.FC = () => {
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         <button
                           onClick={() => handleToggleStatus(item)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                            item.status === 'active'
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${item.status === 'active'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                               : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200'
-                          }`}
+                            }`}
                         >
                           {item.status === 'active' ? (
                             <>
@@ -551,3 +550,4 @@ export const ProductsPage: React.FC = () => {
     </div>
   );
 };
+

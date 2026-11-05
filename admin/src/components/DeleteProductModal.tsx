@@ -123,3 +123,4 @@ export const DeleteProductModal: React.FC<DeleteProductModalProps> = ({
     </div>
   );
 };
+

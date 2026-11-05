@@ -218,7 +218,7 @@ export const BestSellers: React.FC = () => {
             reviewsCount: p.reviewsCount,
             tag: (p.tag as any) || 'BESTSELLER',
             image: p.images[0] || '',
-            hoverImage: p.images[1] || p.images[0] || '',
+            hoverImage: p.clothImage || p.hoverImage || p.images[1] || p.images[0] || '',
             description: p.description
           };
         });

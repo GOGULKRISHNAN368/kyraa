@@ -76,6 +76,22 @@ export function normalizeProduct(doc: any): Product {
       ? doc.details
       : [];
 
+  // Find designated cloth/hover image
+  let clothImg = doc.clothImage || doc.hoverImage || '';
+  if (!clothImg && Array.isArray(rawImages)) {
+    const designatedCloth = rawImages.find((img: any) => img?.isClothImage);
+    if (designatedCloth) {
+      clothImg = typeof designatedCloth === 'string' ? designatedCloth : designatedCloth.url;
+    } else if (imageUrls.length > 1) {
+      clothImg = imageUrls[1];
+    } else {
+      clothImg = imageUrls[0] || '';
+    }
+  }
+  if (!clothImg) {
+    clothImg = imageUrls[1] || imageUrls[0] || '';
+  }
+
   const selling = Number(doc.price || doc.pricing?.sellingPrice || 0);
   const original = Number(doc.originalPrice || doc.pricing?.originalPrice || selling);
   const discount =
@@ -98,6 +114,8 @@ export function normalizeProduct(doc: any): Product {
     rating: Number(doc.rating || 5.0),
     reviewsCount: Number(doc.reviewsCount || 42),
     images: imageUrls,
+    clothImage: clothImg,
+    hoverImage: clothImg,
     sizes: Array.isArray(doc.sizes) && doc.sizes.length > 0 ? doc.sizes : ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     colours,
     fabric: doc.fabric || specs.find((s: any) => s.label.toLowerCase().includes('fabric'))?.value || 'Handloom Silk',

@@ -127,7 +127,7 @@ export const NewArrivals: React.FC = () => {
           originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
           discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
           modelImage: p.images[0] || '',
-          dressImage: p.images[1] || p.images[0] || '',
+          dressImage: p.clothImage || p.hoverImage || p.images[1] || p.images[0] || '',
           link: `/product/${p.slug}`
         }));
         setItems(mapped);

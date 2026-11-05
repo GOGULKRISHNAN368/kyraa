@@ -110,6 +110,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [images, setImages] = useState<AdminProductImage[]>([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [manualImageUrl, setManualImageUrl] = useState('');
+  const [clothImage, setClothImage] = useState<string>('');
+  const [isUploadingClothImage, setIsUploadingClothImage] = useState(false);
+  const [previewHovered, setPreviewHovered] = useState(false);
 
   // Colors & Sizes
   const [colours, setColours] = useState<AdminProductColor[]>([
@@ -185,6 +188,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setReviewsCount(Number(product.reviewsCount) || 0);
 
       setImages(product.images || []);
+      setClothImage(product.clothImage || product.hoverImage || (product.images && product.images[1]?.url) || '');
       setColours(
         product.colours && product.colours.length > 0
           ? product.colours.map(c => ({ name: c.name, hex: c.hex || c.hexCode || '#000000', image: c.image }))
@@ -236,6 +240,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setReviewsCount(42);
 
       setImages([]);
+      setClothImage('');
       setColours([{ name: 'Emerald Green', hex: '#075A3D' }]);
       setSizes(DEFAULT_SIZES);
       setSpecifications(DEFAULT_SPECS);
@@ -322,6 +327,56 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       prev.map((img, i) => ({
         ...img,
         isPrimary: i === index
+      }))
+    );
+  };
+
+  const handleClothFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setIsUploadingClothImage(true);
+    setErrorMessage('');
+    try {
+      const catSlug = category || 'general';
+      const prodSlug = slug || slugify(name) || 'new-dress';
+      const uploaded = await adminProductService.uploadImages([files[0]], catSlug, `${prodSlug}-cloth`);
+      if (uploaded.length > 0) {
+        const clothUrl = uploaded[0].url;
+        setClothImage(clothUrl);
+        setImages((prev) => {
+          if (prev.some((img) => img.url === clothUrl)) {
+            return prev.map((img) => ({
+              ...img,
+              isClothImage: img.url === clothUrl
+            }));
+          }
+          return [
+            ...prev,
+            {
+              url: clothUrl,
+              alt: `${name} cloth detail`,
+              position: prev.length + 1,
+              isPrimary: false,
+              isClothImage: true
+            }
+          ];
+        });
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Cloth image upload failed.');
+    } finally {
+      setIsUploadingClothImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const setClothImageFromGallery = (url: string) => {
+    setClothImage(url);
+    setImages((prev) =>
+      prev.map((img) => ({
+        ...img,
+        isClothImage: img.url === url
       }))
     );
   };
@@ -502,6 +557,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
         images,
         thumbnail: images.find((i) => i.isPrimary)?.url || images[0]?.url || '',
+        clothImage: clothImage || images.find((i) => i.isClothImage)?.url || images[1]?.url || '',
+        hoverImage: clothImage || images.find((i) => i.isClothImage)?.url || images[1]?.url || '',
 
         colours,
         sizes,
@@ -859,6 +916,84 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           {/* TAB 2: GALLERY */}
           {activeTab === 'images' && (
             <div className="space-y-6 animate-in fade-in">
+              {/* Dedicated Cloth / Hover Image Section */}
+              <div className="p-4 bg-amber-50/70 rounded-2xl border border-amber-200/90 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-[#8c6b3e]" />
+                      Cloth / Fabric Detail Image (Displayed on Hover & Touch)
+                    </h4>
+                    <p className="text-[11px] text-gray-600 mt-0.5">
+                      Whenever a customer hovers or touches this dress anywhere on the website, this cloth photo seamlessly swaps in.
+                    </p>
+                  </div>
+                  {clothImage && (
+                    <button
+                      type="button"
+                      onClick={() => setClothImage('')}
+                      className="text-xs text-rose-600 hover:text-rose-800 font-semibold"
+                    >
+                      Clear Cloth Image
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  {/* Cloth Image Preview */}
+                  <div className="relative w-24 h-32 rounded-xl overflow-hidden bg-white border-2 border-dashed border-amber-300 flex items-center justify-center shrink-0 shadow-xs">
+                    {clothImage ? (
+                      <>
+                        <img src={clothImage} alt="Cloth view" className="w-full h-full object-cover object-top" />
+                        <span className="absolute bottom-1 right-1 bg-amber-700 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-xs">
+                          HOVER
+                        </span>
+                      </>
+                    ) : (
+                      <div className="text-center p-2">
+                        <Palette className="w-5 h-5 text-amber-500 mx-auto mb-1" />
+                        <span className="text-[9px] text-gray-400 block leading-tight">No Cloth Photo</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Upload or input URL */}
+                  <div className="flex-1 space-y-2 w-full">
+                    <div className="flex gap-2">
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        id="cloth-image-upload"
+                        className="hidden"
+                        onChange={handleClothFileUpload}
+                        disabled={isUploadingClothImage}
+                      />
+                      <label
+                        htmlFor="cloth-image-upload"
+                        className="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors shrink-0"
+                      >
+                        {isUploadingClothImage ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5 text-[#6B1D2F]" />
+                        )}
+                        <span>{isUploadingClothImage ? 'Uploading Cloth...' : 'Upload Cloth Photo'}</span>
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="Or enter direct Cloudinary cloth image URL..."
+                        value={clothImage}
+                        onChange={(e) => setClothImage(e.target.value.trim())}
+                        className="flex-1 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs"
+                      />
+                    </div>
+                    <span className="text-[10px] text-gray-500 block">
+                      Tip: You can also click <em>"Set Cloth Photo"</em> on any photo in the gallery below.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {/* Upload Box */}
               <div className="p-6 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50/60 text-center hover:bg-gray-50 transition-colors">
                 <input
@@ -949,6 +1084,11 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                               <Check className="w-2.5 h-2.5" /> PRIMARY
                             </span>
                           )}
+                          {(img.url === clothImage || img.isClothImage) && (
+                            <span className="absolute top-1.5 right-1.5 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-sm shadow-xs">
+                              CLOTH
+                            </span>
+                          )}
                           <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] font-mono px-1.5 py-0.5 rounded-sm">
                             #{idx + 1}
                           </span>
@@ -972,22 +1112,39 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                         />
 
                         {/* Controls */}
-                        <div className="flex items-center justify-between text-xs gap-1 mt-auto">
-                          {!img.isPrimary && (
-                            <button
-                              type="button"
-                              onClick={() => setPrimaryImage(idx)}
-                              className="text-[10px] font-semibold text-[#8c6b3e] hover:underline"
-                            >
-                              Make Main
-                            </button>
-                          )}
-                          <div className="flex items-center gap-1 ml-auto">
+                        <div className="flex flex-col gap-1 mt-auto pt-1 border-t border-gray-100">
+                          <div className="flex items-center justify-between text-[10px]">
+                            {!img.isPrimary ? (
+                              <button
+                                type="button"
+                                onClick={() => setPrimaryImage(idx)}
+                                className="font-semibold text-emerald-700 hover:underline cursor-pointer"
+                              >
+                                Set Model
+                              </button>
+                            ) : (
+                              <span className="text-emerald-700 font-bold">Model Main</span>
+                            )}
+
+                            {img.url !== clothImage && !img.isClothImage ? (
+                              <button
+                                type="button"
+                                onClick={() => setClothImageFromGallery(img.url)}
+                                className="font-semibold text-amber-700 hover:underline cursor-pointer"
+                              >
+                                Set Cloth
+                              </button>
+                            ) : (
+                              <span className="text-amber-700 font-bold">Cloth Hover</span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-end gap-1 pt-1">
                             <button
                               type="button"
                               disabled={idx === 0}
                               onClick={() => moveImage(idx, 'left')}
-                              className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-20"
+                              className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-20 cursor-pointer"
                             >
                               <MoveLeft className="w-3.5 h-3.5" />
                             </button>
@@ -995,14 +1152,14 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                               type="button"
                               disabled={idx === images.length - 1}
                               onClick={() => moveImage(idx, 'right')}
-                              className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-20"
+                              className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-20 cursor-pointer"
                             >
                               <MoveRight className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => removeImage(idx)}
-                              className="p-1 text-rose-500 hover:text-rose-700 ml-1"
+                              className="p-1 text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1517,15 +1674,26 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 </h4>
 
                 <div className="flex flex-col sm:flex-row gap-6 p-6 bg-gray-50 rounded-2xl border border-gray-200">
-                  {/* Mimic Customer Product Card */}
-                  <div className="w-[220px] bg-white rounded-xl border border-gray-200/80 p-2 shadow-xs shrink-0 select-none">
+                  {/* Mimic Customer Product Card with Live Hover Swap */}
+                  <div
+                    onMouseEnter={() => setPreviewHovered(true)}
+                    onMouseLeave={() => setPreviewHovered(false)}
+                    className="w-[220px] bg-white rounded-xl border border-gray-200/80 p-2 shadow-xs shrink-0 select-none group cursor-pointer transition-transform hover:-translate-y-1"
+                  >
                     <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-neutral-100 mb-2.5">
                       {primaryImage ? (
-                        <img
-                          src={primaryImage}
-                          alt={name}
-                          className="w-full h-full object-cover object-top"
-                        />
+                        <>
+                          <img
+                            src={previewHovered && (clothImage || images[1]?.url) ? (clothImage || images[1]?.url) : primaryImage}
+                            alt={name}
+                            className="w-full h-full object-cover object-top transition-all duration-500"
+                          />
+                          {(clothImage || images[1]?.url) && (
+                            <span className="absolute bottom-2 inset-x-2 bg-black/75 text-white text-[9px] py-1 text-center rounded-xs backdrop-blur-xs font-semibold">
+                              {previewHovered ? '✨ Cloth Photo Swapped!' : 'Touch / Hover to see Cloth Photo'}
+                            </span>
+                          )}
+                        </>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
                           Upload image
@@ -1570,6 +1738,16 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       </div>
                       <div>
                         <span className="font-semibold text-gray-800">Images Uploaded:</span> {images.length}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-gray-800">Cloth Photo:</span>{' '}
+                        {clothImage ? (
+                          <span className="text-amber-700 font-bold">✓ Configured</span>
+                        ) : images.length > 1 ? (
+                          <span className="text-gray-500">Auto (Image #2)</span>
+                        ) : (
+                          <span className="text-rose-500">Not set</span>
+                        )}
                       </div>
                       <div>
                         <span className="font-semibold text-gray-800">Enabled Sizes:</span> {sizes.join(', ')}

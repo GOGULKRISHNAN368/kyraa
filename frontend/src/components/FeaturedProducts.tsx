@@ -19,6 +19,7 @@ export const FeaturedProducts: React.FC = () => {
           originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
           discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
           image: p.images[0] || '',
+          clothImage: p.clothImage || p.hoverImage || p.images[1] || '',
           link: `/product/${p.slug}`
         }));
         setItems(mapped);
@@ -80,8 +81,19 @@ export const FeaturedProducts: React.FC = () => {
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
-                    className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-700 ease-out"
+                    className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                      product.clothImage ? 'group-hover:opacity-0' : 'group-hover:scale-104'
+                    }`}
                   />
+
+                  {product.clothImage && (
+                    <img
+                      src={product.clothImage}
+                      alt={`${product.name} cloth detail`}
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
+                    />
+                  )}
 
                   {/* Wishlist Heart Icon */}
                   <button

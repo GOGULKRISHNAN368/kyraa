@@ -52,6 +52,7 @@ export interface AdminProductImage {
   alt?: string;
   position?: number;
   isPrimary?: boolean;
+  isClothImage?: boolean;
 }
 
 export interface AdminProductColor {
@@ -113,6 +114,8 @@ export interface AdminProduct {
   reviewsCount: number;
   images: AdminProductImage[];
   thumbnail?: string;
+  clothImage?: string;
+  hoverImage?: string;
   sizes: string[];
   colours: AdminProductColor[];
   fabric?: string;

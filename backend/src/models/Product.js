@@ -21,6 +21,10 @@ const ProductImageSchema = new mongoose.Schema(
     isPrimary: {
       type: Boolean,
       default: false
+    },
+    isClothImage: {
+      type: Boolean,
+      default: false
     }
   },
   { _id: false }
@@ -155,6 +159,14 @@ const ProductSchema = new mongoose.Schema(
     // Images Gallery
     images: [ProductImageSchema],
     thumbnail: {
+      type: String,
+      default: ''
+    },
+    clothImage: {
+      type: String,
+      default: ''
+    },
+    hoverImage: {
       type: String,
       default: ''
     },
@@ -318,6 +330,20 @@ ProductSchema.pre('save', function (next) {
     if (primaryImg && primaryImg.url) {
       this.thumbnail = primaryImg.url;
     }
+
+    // Sync clothImage from designated cloth image or explicit field
+    const clothImg = this.images.find((img) => img.isClothImage);
+    if (clothImg && clothImg.url) {
+      this.clothImage = clothImg.url;
+      this.hoverImage = clothImg.url;
+    } else if (this.clothImage) {
+      this.hoverImage = this.clothImage;
+    } else if (this.images.length > 1 && this.images[1].url) {
+      this.clothImage = this.images[1].url;
+      this.hoverImage = this.images[1].url;
+    }
+  } else if (this.clothImage) {
+    this.hoverImage = this.clothImage;
   }
 
   // Sync details with productStory.highlights
