@@ -21,6 +21,7 @@ import {
   getCategoryMeta,
   CATEGORIES
 } from '../data/productsData';
+import { productService } from '../services/productService';
 import { Product, ProductCategory, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { TopStrip } from '../components/TopStrip';
@@ -40,9 +41,22 @@ export const CategoryPage: React.FC = () => {
     return getCategoryMeta(category) || CATEGORIES[1];
   }, [category]);
 
-  const rawProducts = useMemo(() => {
-    return getProductsByCategory(currentCategory.slug);
-  }, [currentCategory]);
+  const [rawProducts, setRawProducts] = useState<Product[]>(() =>
+    getProductsByCategory(currentCategory.slug)
+  );
+
+  // Sync with MongoDB backend API
+  React.useEffect(() => {
+    let isMounted = true;
+    productService.getProducts({ category: currentCategory.slug }).then((items) => {
+      if (isMounted && items && items.length > 0) {
+        setRawProducts(items);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [currentCategory.slug]);
 
   // Filters State
   const [selectedSizes, setSelectedSizes] = useState<ProductSize[]>([]);

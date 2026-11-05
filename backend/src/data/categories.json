@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "kurtas-sets",
+    "title": "Kurta Sets",
+    "heroImage": "/images/categories/kurta_sets.jpg",
+    "description": "Tailored silk kurta sets, hand-embroidered yokes, and fluid palazzos crafted for effortless festive elegance.",
+    "itemCount": 10
+  },
+  {
+    "slug": "lehengas",
+    "title": "Lehengas",
+    "heroImage": "/images/categories/lehengas.jpg",
+    "description": "Regal bridal lehengas, hand-guided zardozi embroidery, and grand kalidar flares designed for wedding celebrations.",
+    "itemCount": 10
+  },
+  {
+    "slug": "sarees",
+    "title": "Sarees",
+    "heroImage": "/images/categories/sarees.jpg",
+    "description": "Six yards of pure handloom grace, featuring Banarasi katan brocades, sheer organza drapes, and pre-stitched cocktail sarees.",
+    "itemCount": 10
+  },
+  {
+    "slug": "gowns",
+    "title": "Gowns",
+    "heroImage": "/images/categories/gowns.jpg",
+    "description": "Sweeping imperial couture gowns, structured corsetry, and cascading multi-tiered flares for grand receptions.",
+    "itemCount": 10
+  },
+  {
+    "slug": "dresses",
+    "title": "Dresses",
+    "heroImage": "/images/categories/dresses.jpg",
+    "description": "Contemporary occasion dresses blending traditional Indian craftsmanship with modern, flattering silhouettes.",
+    "itemCount": 10
+  },
+  {
+    "slug": "sharara-sets",
+    "title": "Sharara Sets",
+    "heroImage": "/images/categories/sharara_sets.jpg",
+    "description": "Voluminous ruffled shararas, embellished peplum kurtis, and gossamer dupattas tailored for sangeet and festive nights.",
+    "itemCount": 10
+  },
+  {
+    "slug": "anarkalis",
+    "title": "Anarkalis",
+    "heroImage": "/images/categories/anarkalis.jpg",
+    "description": "Floor-sweeping flared Anarkalis woven from pure chanderi and raw silk, rich with dabka and marodi embroidery.",
+    "itemCount": 10
+  },
+  {
+    "slug": "indo-western",
+    "title": "Indo-Western",
+    "heroImage": "/images/categories/indo_western.jpg",
+    "description": "Daring cape sets, asymmetrical draped skirts, and fusion pant suits bridging heritage artistry with modern runway flair.",
+    "itemCount": 10
+  }
+]

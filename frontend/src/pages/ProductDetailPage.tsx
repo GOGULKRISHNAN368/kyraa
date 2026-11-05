@@ -26,6 +26,7 @@ import {
   getRelatedProducts,
   getAllProducts
 } from '../data/productsData';
+import { productService } from '../services/productService';
 import { Product, ProductSize, ProductColor } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { SizeGuideModal } from '../components/common/SizeGuideModal';
@@ -41,8 +42,29 @@ export const ProductDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
 
-  const product = useMemo(() => {
-    return getProductBySlug(slug || '') || getAllProducts()[0];
+  const [product, setProduct] = useState<Product>(() =>
+    getProductBySlug(slug || '') || getAllProducts()[0]
+  );
+  const [apiRelated, setApiRelated] = useState<Product[] | null>(null);
+
+  // Sync with MongoDB backend API
+  useEffect(() => {
+    let isMounted = true;
+    if (slug) {
+      productService.getProductBySlug(slug).then((fetched) => {
+        if (isMounted && fetched) {
+          setProduct(fetched);
+          productService.getRelatedProducts(fetched.id, 8).then((rel) => {
+            if (isMounted && rel && rel.length > 0) {
+              setApiRelated(rel);
+            }
+          });
+        }
+      });
+    }
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   // Gallery State
@@ -101,10 +123,11 @@ export const ProductDetailPage: React.FC = () => {
     }
   }, [product]);
 
-  // Related products
+  // Related products (from MongoDB backend API with local fallback)
   const relatedProducts = useMemo(() => {
-    return getRelatedProducts(product, 4);
-  }, [product]);
+    if (apiRelated && apiRelated.length > 0) return apiRelated;
+    return getRelatedProducts(product, 8);
+  }, [apiRelated, product]);
 
   // Image zoom tracking
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

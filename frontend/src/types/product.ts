@@ -45,6 +45,7 @@ export interface Product {
   availability: 'In Stock' | 'Ready to Ship' | 'Made to Order';
   occasion: 'Wedding' | 'Reception' | 'Sangeet' | 'Festive' | 'Evening' | 'Cocktail' | 'Casual';
   tag?: 'BESTSELLER' | 'NEW ARRIVAL' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION';
+  stock?: number;
 }
 
 export interface CategoryMeta {
