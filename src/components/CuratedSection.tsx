@@ -1,5 +1,6 @@
 import React from 'react';
-import { WEDDING_EDIT, CELEBRITY_CLOSET, CURATED_AZA } from '../data';
+import { CELEBRITY_CLOSET, CURATED_AZA } from '../data';
+import { KryaaDiaries } from './KryaaDiaries';
 
 export const CuratedSection: React.FC = () => {
   return (
@@ -41,41 +42,8 @@ export const CuratedSection: React.FC = () => {
           </div>
         )}
 
-        {/* The Wedding Edit */}
-        {WEDDING_EDIT.length > 0 && (
-          <div>
-            <div className="text-center mb-6 lg:mb-8">
-              <h2 className="font-serif text-2xl lg:text-3xl text-gray-900 tracking-wide">
-                The Wedding Edit
-              </h2>
-              <p className="text-xs lg:text-sm text-gray-500 font-light mt-1">
-                Bridal, groom and destination wedding splendour
-              </p>
-              <div className="w-12 h-0.5 bg-[#b38e5d] mx-auto mt-2" />
-            </div>
-            <div className="flex gap-4 overflow-x-auto scrollbar-none pb-4">
-              {WEDDING_EDIT.map((item, idx) => (
-                <a
-                  key={idx}
-                  href={item.link}
-                  className="flex-shrink-0 w-[200px] sm:w-[240px] lg:w-[280px] group"
-                >
-                  <div className="aspect-[3/4] overflow-hidden rounded-xs bg-gray-100 border border-gray-200">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <h3 className="mt-2 text-xs lg:text-sm font-medium text-gray-900 text-center group-hover:text-[#b38e5d] transition-colors">
-                    {item.title}
-                  </h3>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* Kryaa Diaries (In place of The Wedding Edit) */}
+        <KryaaDiaries />
 
         {/* Celebrity Closet */}
         {CELEBRITY_CLOSET.length > 0 && (
@@ -104,7 +72,7 @@ export const CuratedSection: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <h3 className="mt-2 text-xs font-semibold uppercase tracking-wider text-gray-900 text-center group-hover:text-[#b38e5d] transition-colors line-clamp-1">
+                  <h3 className="mt-2 text-xs lg:text-sm font-medium text-gray-900 text-center group-hover:text-[#b38e5d] transition-colors">
                     {item.title}
                   </h3>
                 </a>
@@ -116,4 +84,3 @@ export const CuratedSection: React.FC = () => {
     </section>
   );
 };
-
