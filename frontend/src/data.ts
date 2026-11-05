@@ -147,7 +147,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹2,10,000",
     discount: "12% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869879/kyraastyle/featured_designs/design_01_crimson_lehenga.jpg",
-    link: "#"
+    link: "/collection/women/lehengas/crimson-heritage-zardozi-bridal-lehenga"
   },
   {
     name: "Champagne Gold Tissue Bridal Gown",
@@ -156,7 +156,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹1,40,000",
     discount: "11% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg",
-    link: "#"
+    link: "/collection/women/gowns/champagne-gold-tissue-flared-gown"
   },
   {
     name: "Forest Emerald Hand-Embroidered Anarkali",
@@ -165,7 +165,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹52,000",
     discount: "11% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869881/kyraastyle/featured_designs/design_03_emerald_anarkali.jpg",
-    link: "#"
+    link: "/collection/women/anarkalis/emerald-garden-hand-embroidered-anarkali"
   },
   {
     name: "Lilac Whisper Cascading Organza Gown",
@@ -174,7 +174,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹54,000",
     discount: "11% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869882/kyraastyle/featured_designs/design_04_lilac_organza.jpg",
-    link: "#"
+    link: "/collection/women/gowns/lilac-whisper-cascading-organza-gown"
   },
   {
     name: "Sunset Ochre Pleated Corset Gown",
@@ -183,7 +183,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹60,000",
     discount: "12% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869883/kyraastyle/featured_designs/design_05_sunset_ochre.jpg",
-    link: "#"
+    link: "/collection/women/gowns/sunset-ochre-pleated-corset-gown"
   },
   {
     name: "Blush Rose Ruffled Chiffon Silhouette",
@@ -192,7 +192,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹60,000",
     discount: "10% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869884/kyraastyle/featured_designs/design_06_blush_rose.jpg",
-    link: "#"
+    link: "/collection/women/gowns/blush-rose-ruffled-chiffon-gown"
   },
   {
     name: "Midnight Sapphire Corset Couture Gown",
@@ -201,7 +201,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹1,65,000",
     discount: "12% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869885/kyraastyle/featured_designs/design_07_midnight_sapphire.jpg",
-    link: "#"
+    link: "/collection/women/gowns/midnight-sapphire-corset-couture-gown"
   },
   {
     name: "Royal Plum Velvet Embroidered Gown",
@@ -210,7 +210,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     originalPrice: "₹72,000",
     discount: "10% off",
     image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869886/kyraastyle/featured_designs/design_08_plum_velvet.jpg",
-    link: "#"
+    link: "/collection/women/gowns/royal-plum-velvet-embroidered-gown"
   }
 ];
 
