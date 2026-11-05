@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useRef } from 'react';
 
 export interface LookbookPost {
   id: string;
@@ -18,44 +17,6 @@ export interface LookbookPost {
 }
 
 const LOOKBOOK_POSTS: LookbookPost[] = [
-  {
-    id: 'thenmozhi',
-    name: 'Thenmozhi Rajan',
-    initials: 'TR',
-    followers: '4,152 followers',
-    mainImage: '/images/Insta_Img/Ethnic1.avif',
-    thumbnails: [
-      '/images/Insta_Img/Ethnic1.avif',
-      '/images/Insta_Img/Ethnic2.avif',
-      '/images/Insta_Img/Ethnic3.avif'
-    ],
-    plusCount: 25,
-    likes: 2031,
-    category: 'Evening Elegance',
-    subtitle: 'Salwar Suits',
-    description: 'Statement sets for receptions and festive nights.',
-    commentsCount: 72,
-    timestamp: '1 DAY AGO'
-  },
-  {
-    id: 'aarthi',
-    name: 'Aarthi Karthik',
-    initials: 'AK',
-    followers: '1,978 followers',
-    mainImage: '/images/Insta_Img/Saree_Img1.avif',
-    thumbnails: [
-      '/images/Insta_Img/Saree_Img1.avif',
-      '/images/Insta_Img/Saree_Img2.avif',
-      '/images/Insta_Img/Saree_Img3.avif'
-    ],
-    plusCount: 27,
-    likes: 1574,
-    category: 'Sparkle in Style',
-    subtitle: 'Saree',
-    description: 'Rich drapes for weddings, cocktails and evening receptions.',
-    commentsCount: 56,
-    timestamp: '2 DAYS AGO'
-  },
   {
     id: 'priya',
     name: 'Priya Dharshini',
@@ -112,18 +73,56 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     description: 'Light, easy outfits for office and casual days.',
     commentsCount: 31,
     timestamp: '5 HOURS AGO'
+  },
+  {
+    id: 'thenmozhi',
+    name: 'Thenmozhi Rajan',
+    initials: 'TR',
+    followers: '4,152 followers',
+    mainImage: '/images/Insta_Img/Ethnic1.avif',
+    thumbnails: [
+      '/images/Insta_Img/Ethnic1.avif',
+      '/images/Insta_Img/Ethnic2.avif',
+      '/images/Insta_Img/Ethnic3.avif'
+    ],
+    plusCount: 25,
+    likes: 2031,
+    category: 'Evening Elegance',
+    subtitle: 'Salwar Suits',
+    description: 'Statement sets for receptions and festive nights.',
+    commentsCount: 72,
+    timestamp: '1 DAY AGO'
+  },
+  {
+    id: 'aarthi',
+    name: 'Aarthi Karthik',
+    initials: 'AK',
+    followers: '1,978 followers',
+    mainImage: '/images/Insta_Img/Saree_Img1.avif',
+    thumbnails: [
+      '/images/Insta_Img/Saree_Img1.avif',
+      '/images/Insta_Img/Saree_Img2.avif',
+      '/images/Insta_Img/Saree_Img3.avif'
+    ],
+    plusCount: 27,
+    likes: 1574,
+    category: 'Sparkle in Style',
+    subtitle: 'Saree',
+    description: 'Rich drapes for weddings, cocktails and evening receptions.',
+    commentsCount: 56,
+    timestamp: '2 DAYS AGO'
   }
 ];
 
 export const KryaaDiaries: React.FC = () => {
-  // Default active index is 2 (Priya Dharshini) matching the screenshot!
+  // Active index 2 corresponds to Meenakshi Sundaram as shown in user's screenshot!
   const [activeIndex, setActiveIndex] = useState(2);
   const [selectedImages, setSelectedImages] = useState<Record<string, string>>({
-    thenmozhi: '/images/Insta_Img/Ethnic1.avif',
-    aarthi: '/images/Insta_Img/Saree_Img1.avif',
     priya: '/images/Insta_Img/top1.avif',
     kavya: '/images/Insta_Img/Kurta1.avif',
-    meenakshi: '/images/Insta_Img/salwar1.avif'
+    meenakshi: '/images/Insta_Img/salwar1.avif',
+    thenmozhi: '/images/Insta_Img/Ethnic1.avif',
+    aarthi: '/images/Insta_Img/Saree_Img1.avif'
   });
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>({});
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>(() => {
@@ -216,23 +215,6 @@ export const KryaaDiaries: React.FC = () => {
 
       {/* ================= DESKTOP 3D FAN / COVERFLOW CAROUSEL ================= */}
       <div className="hidden md:block relative w-full h-[580px] lg:h-[630px] overflow-hidden">
-        {/* Outer navigation arrows */}
-        <button
-          onClick={handlePrev}
-          title="Previous look"
-          className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/90 border border-gray-200 shadow-xl flex items-center justify-center text-gray-800 hover:bg-white hover:scale-110 active:scale-95 transition-all cursor-pointer"
-        >
-          <ChevronLeft className="w-6 h-6 stroke-[2]" />
-        </button>
-
-        <button
-          onClick={handleNext}
-          title="Next look"
-          className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-white/90 border border-gray-200 shadow-xl flex items-center justify-center text-gray-800 hover:bg-white hover:scale-110 active:scale-95 transition-all cursor-pointer"
-        >
-          <ChevronRight className="w-6 h-6 stroke-[2]" />
-        </button>
-
         {/* 5 Cards Positioned Dynamically */}
         <div className="relative w-full h-full max-w-[1400px] mx-auto">
           {LOOKBOOK_POSTS.map((post, index) => {
@@ -244,9 +226,6 @@ export const KryaaDiaries: React.FC = () => {
             const isCenter = offset === 0;
 
             // Compute positions
-            // Center is at 50%
-            // -1 is at 28%, +1 is at 72%
-            // -2 is at 9%, +2 is at 91%
             let leftPercent = 50;
             let scale = 1.0;
             let zIndex = 30;
@@ -372,10 +351,10 @@ export const KryaaDiaries: React.FC = () => {
                   </div>
                 </header>
 
-                {/* 2. Image Grid: Main (left ~74%) + 3 Stacked Thumbnails (right ~26%) */}
-                <div className="flex w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px]">
-                  {/* Left: Main Image */}
-                  <div className="relative w-[74%] h-full overflow-hidden bg-gray-100 group">
+                {/* 2. Image Grid: Exactly 2 Columns (Column 1: Main Image, Column 2: 3 Stacked Thumbnails) */}
+                <div className="grid grid-cols-[74%_26%] w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px]">
+                  {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
+                  <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
                       src={currentMain}
                       alt={post.name}
@@ -383,7 +362,7 @@ export const KryaaDiaries: React.FC = () => {
                       loading={Math.abs(offset) <= 1 ? 'eager' : 'lazy'}
                     />
 
-                    {/* Navigation arrows on active center card */}
+                    {/* Left and Right Arrows on the active center card's main photo */}
                     {isCenter && (
                       <>
                         <button
@@ -393,9 +372,20 @@ export const KryaaDiaries: React.FC = () => {
                             handlePrev();
                           }}
                           aria-label="Previous look"
-                          className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/75 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
+                          title="Previous look"
+                          className="absolute left-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                         >
-                          <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                          <svg
+                            className="w-7 h-7 sm:w-8 sm:h-8"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="m15 5-7 7 7 7" />
+                          </svg>
                         </button>
                         <button
                           type="button"
@@ -404,16 +394,27 @@ export const KryaaDiaries: React.FC = () => {
                             handleNext();
                           }}
                           aria-label="Next look"
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/75 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
+                          title="Next look"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                         >
-                          <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                          <svg
+                            className="w-7 h-7 sm:w-8 sm:h-8"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="m9 5 7 7-7 7" />
+                          </svg>
                         </button>
                       </>
                     )}
                   </div>
 
-                  {/* Right: 3 Stacked Thumbnails */}
-                  <div className="w-[26%] h-full flex flex-col gap-[2px]">
+                  {/* Column 2: 3 Stacked Thumbnails */}
+                  <div className="flex flex-col gap-[2px] w-full h-full">
                     {post.thumbnails.map((thumb, tIdx) => {
                       const isLast = tIdx === 2;
                       const isCurrent = currentMain === thumb;
@@ -426,7 +427,7 @@ export const KryaaDiaries: React.FC = () => {
                             handleSelectThumbnail(post.id, thumb);
                           }}
                           className={`relative flex-1 overflow-hidden bg-gray-200 cursor-pointer ${
-                            isCurrent ? 'ring-1 ring-black/40' : 'hover:opacity-90'
+                            isCurrent ? 'ring-2 ring-black/70' : 'hover:opacity-90'
                           }`}
                         >
                           <img
@@ -663,34 +664,58 @@ export const KryaaDiaries: React.FC = () => {
                 </div>
               </header>
 
-              {/* Image Grid with Mobile Nav Arrows */}
-              <div className="flex w-full h-[290px] bg-gray-50 gap-[2px] p-[2px]">
-                <div className="relative w-[74%] h-full overflow-hidden bg-gray-100">
+              {/* Image Grid: Exactly 2 Columns (Column 1: Main Image with Arrows, Column 2: 3 Stacked Thumbnails) */}
+              <div className="grid grid-cols-[74%_26%] w-full h-[290px] bg-gray-50 gap-[2px] p-[2px]">
+                {/* Column 1: Main Image */}
+                <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
                     src={currentMain}
                     alt={post.name}
                     className="w-full h-full object-cover"
                   />
-                  {/* Prev / Next arrows */}
+                  {/* Left and Right arrows placed directly on Column 1 */}
                   <button
                     type="button"
                     onClick={handlePrev}
-                    aria-label="Previous"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 text-gray-900 shadow-md flex items-center justify-center cursor-pointer"
+                    aria-label="Previous look"
+                    title="Previous look"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                   >
-                    <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                    <svg
+                      className="w-7 h-7"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m15 5-7 7 7 7" />
+                    </svg>
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
-                    aria-label="Next"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 text-gray-900 shadow-md flex items-center justify-center cursor-pointer"
+                    aria-label="Next look"
+                    title="Next look"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                   >
-                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                    <svg
+                      className="w-7 h-7"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m9 5 7 7-7 7" />
+                    </svg>
                   </button>
                 </div>
 
-                <div className="w-[26%] h-full flex flex-col gap-[2px]">
+                {/* Column 2: 3 Stacked Thumbnails */}
+                <div className="flex flex-col gap-[2px] w-full h-full">
                   {post.thumbnails.map((thumb, tIdx) => {
                     const isLast = tIdx === 2;
                     return (
@@ -828,8 +853,8 @@ export const KryaaDiaries: React.FC = () => {
           );
         })()}
 
-        {/* Mobile Pagination Dots */}
-        <div className="flex items-center justify-center gap-2 mt-4">
+        {/* Mobile Pagination Indicator Dots */}
+        <div className="flex items-center justify-center gap-1.5 mt-4">
           {LOOKBOOK_POSTS.map((_, dotIdx) => {
             const isActive = dotIdx === activeIndex;
             return (
