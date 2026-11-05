@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
   Check,
-  Sparkles,
   BookmarkCheck,
   MessageCircle,
   RotateCcw,
   Layers,
   Palette,
   Scissors,
+  Sparkles,
   ArrowLeft
 } from 'lucide-react';
 import {
@@ -30,25 +30,6 @@ interface CoutureControlsProps {
   onCloseMobile?: () => void;
   isMobileOpen?: boolean;
 }
-
-// Visual asset mapping for realistic luxury presentation
-const STYLE_SWATCHES: Record<DressStyleId, string> = {
-  anarkali: '/images/studio/swatches/silhouette_anarkali.jpg',
-  lehenga: '/images/studio/swatches/silhouette_lehenga.jpg',
-  a_line: '/images/studio/swatches/silhouette_aline.jpg'
-};
-
-const FABRIC_SWATCHES: Record<FabricId, string> = {
-  raw_silk: '/images/studio/swatches/fabric_raw_silk.jpg',
-  banarasi_silk: '/images/studio/swatches/fabric_banarasi.jpg',
-  organza: '/images/studio/swatches/fabric_organza.jpg'
-};
-
-const EMBROIDERY_SWATCHES: Record<EmbroideryId, string> = {
-  minimal: '/images/studio/swatches/embroidery_minimal.jpg',
-  floral: '/images/studio/swatches/embroidery_floral.jpg',
-  heavy_zari: '/images/studio/swatches/embroidery_zari.jpg'
-};
 
 export const CoutureControls: React.FC<CoutureControlsProps> = ({
   design,
@@ -95,10 +76,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#12100e] border border-[#c5a880]/35 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 shadow-2xl justify-between space-y-3 sm:space-y-4">
+    <div className="flex flex-col h-full bg-[#12100e] border border-[#c5a880]/30 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl justify-between space-y-3 sm:space-y-4">
 
       {/* ================= HEADER WITH BACK TO OVERVIEW & RESET ================= */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-white/10 shrink-0">
+      <div className="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2">
           {onBackToOverview && (
             <button
@@ -140,10 +121,10 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
         </div>
       </div>
 
-      {/* ================= 4 REALISTIC CUSTOMIZATION SECTIONS ================= */}
+      {/* ================= 4 CUSTOMIZATION SECTIONS (NO IMAGES, SLEEK LUXURY DESIGN) ================= */}
       <div className="flex-1 overflow-y-auto space-y-3.5 pr-1 custom-studio-scroll">
 
-        {/* 1. DRESS SILHOUETTE (WITH REAL MINIATURE PREVIEWS) */}
+        {/* 1. DRESS SILHOUETTE */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
@@ -156,99 +137,80 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
           <div className="grid grid-cols-3 gap-2">
             {DRESS_STYLES.map((styleOpt) => {
               const isSelected = design.style === styleOpt.id;
-              const swatchImg = STYLE_SWATCHES[styleOpt.id];
 
               return (
                 <button
                   key={styleOpt.id}
                   onClick={() => onUpdateStyle(styleOpt.id)}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between group ${
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between relative group ${
                     isSelected
-                      ? 'border-[#c5a880] bg-[#221c17] ring-1 ring-[#c5a880] shadow-md'
-                      : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
+                      ? 'border-[#c5a880] bg-gradient-to-b from-[#241f1a] to-[#1a1613] ring-1 ring-[#c5a880] shadow-md shadow-[#c5a880]/10'
+                      : 'border-white/10 bg-[#161412] hover:border-[#c5a880]/40 hover:bg-[#1a1714]'
                   }`}
                 >
-                  <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden mb-1.5 bg-black/40 border border-white/10">
-                    <img
-                      src={swatchImg}
-                      alt={styleOpt.name}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                    />
+                  <div className="flex items-center justify-between w-full mb-1">
+                    <span className="text-xs font-semibold text-white tracking-wide leading-tight">
+                      {styleOpt.name}
+                    </span>
                     {isSelected && (
-                      <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shadow-md">
+                      <span className="w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shrink-0 shadow">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
                   </div>
-                  <div>
-                    <span className="text-[11px] font-semibold text-white tracking-wide block leading-tight truncate">
-                      {styleOpt.name}
-                    </span>
-                    <span className="text-[9px] text-[#c5a880] font-light truncate block mt-0.5">
-                      {styleOpt.tagline}
-                    </span>
-                  </div>
+                  <span className="text-[10px] text-[#c5a880]/80 font-light block leading-snug">
+                    {styleOpt.tagline}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 2. UNSTITCHED FABRIC (WITH REAL WEAVE SWATCHES) */}
+        {/* 2. UNSTITCHED FABRIC & WEAVE */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[#c5a880]" />
               <span>2. Unstitched Fabric &amp; Weave</span>
             </label>
-            <span className="text-[10px] text-gray-400 font-mono">{activeFabric.weave}</span>
+            <span className="text-[10px] text-[#c5a880] font-mono">{activeFabric.weave}</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             {FABRICS.map((fabricOpt) => {
               const isSelected = design.fabric === fabricOpt.id;
-              const fabricImg = FABRIC_SWATCHES[fabricOpt.id];
 
               return (
                 <button
                   key={fabricOpt.id}
                   onClick={() => onUpdateFabric(fabricOpt.id)}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between group ${
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between relative group ${
                     isSelected
-                      ? 'border-[#c5a880] bg-[#221c17] ring-1 ring-[#c5a880] shadow-md'
-                      : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
+                      ? 'border-[#c5a880] bg-gradient-to-b from-[#241f1a] to-[#1a1613] ring-1 ring-[#c5a880] shadow-md shadow-[#c5a880]/10'
+                      : 'border-white/10 bg-[#161412] hover:border-[#c5a880]/40 hover:bg-[#1a1714]'
                   }`}
                 >
-                  <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden mb-1.5 bg-black/40 border border-white/10">
-                    <img
-                      src={fabricImg}
-                      alt={fabricOpt.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-xs text-[8px] text-gray-200 font-mono">
-                      {fabricOpt.weave}
+                  <div className="flex items-center justify-between w-full mb-1">
+                    <span className="text-xs font-semibold text-white tracking-wide leading-tight">
+                      {fabricOpt.name}
                     </span>
                     {isSelected && (
-                      <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shadow-md">
+                      <span className="w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shrink-0 shadow">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
                   </div>
-                  <div>
-                    <span className="text-[11px] font-semibold text-white tracking-wide block truncate">
-                      {fabricOpt.name}
-                    </span>
-                    <span className="text-[9px] text-gray-400 font-light truncate block mt-0.5">
-                      {fabricOpt.subtitle}
-                    </span>
-                  </div>
+                  <span className="text-[10px] text-gray-400 font-light block leading-snug">
+                    {fabricOpt.subtitle}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 3. COUTURE COLOUR (DUCHESS SILK LUSTRE SWATCHES) */}
+        {/* 3. ROYAL COUTURE COLOUR */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
@@ -267,18 +229,20 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                   key={colorOpt.id}
                   onClick={() => onUpdateColor(colorOpt.id)}
                   title={`${colorOpt.name} (${colorOpt.tone})`}
-                  className={`group p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
+                  className={`group p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                     isSelected
                       ? 'border-[#c5a880] bg-[#221c17] ring-1 ring-[#c5a880] shadow-md scale-102'
-                      : 'border-white/10 bg-[#161412] hover:border-white/25'
+                      : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1a1714]'
                   }`}
                 >
                   <span
                     className={`w-7 h-7 rounded-full border shadow-md transition-transform group-hover:scale-108 flex items-center justify-center relative ${
-                      isSelected ? 'border-[#c5a880] ring-2 ring-[#c5a880] shadow-[#c5a880]/30' : 'border-white/25'
+                      isSelected
+                        ? 'border-[#c5a880] ring-2 ring-[#c5a880] shadow-md shadow-[#c5a880]/40'
+                        : 'border-white/25'
                     }`}
                     style={{
-                      background: `radial-gradient(circle at 35% 35%, ${colorOpt.hex} 0%, #000000 120%)`
+                      background: `radial-gradient(circle at 35% 35%, ${colorOpt.hex} 0%, #000000 130%)`
                     }}
                   >
                     {isSelected && (
@@ -289,7 +253,7 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
                       />
                     )}
                   </span>
-                  <span className="text-[9px] text-gray-200 tracking-wider truncate w-full text-center">
+                  <span className="text-[10px] text-gray-200 tracking-wider truncate w-full text-center font-medium">
                     {colorOpt.name.split(' ')[0]}
                   </span>
                 </button>
@@ -298,7 +262,7 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
           </div>
         </div>
 
-        {/* 4. ARTISAN EMBROIDERY (WITH REAL ZARDOZI & THREADWORK SWATCHES) */}
+        {/* 4. ARTISAN EMBROIDERY */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
@@ -311,38 +275,30 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
           <div className="grid grid-cols-3 gap-2">
             {EMBROIDERIES.map((embOpt) => {
               const isSelected = design.embroidery === embOpt.id;
-              const embImg = EMBROIDERY_SWATCHES[embOpt.id];
 
               return (
                 <button
                   key={embOpt.id}
                   onClick={() => onUpdateEmbroidery(embOpt.id)}
-                  className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between group ${
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between relative group ${
                     isSelected
-                      ? 'border-[#c5a880] bg-[#221c17] ring-1 ring-[#c5a880] shadow-md'
-                      : 'border-white/10 bg-[#161412] hover:border-white/25 hover:bg-[#1c1916]'
+                      ? 'border-[#c5a880] bg-gradient-to-b from-[#241f1a] to-[#1a1613] ring-1 ring-[#c5a880] shadow-md shadow-[#c5a880]/10'
+                      : 'border-white/10 bg-[#161412] hover:border-[#c5a880]/40 hover:bg-[#1a1714]'
                   }`}
                 >
-                  <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden mb-1.5 bg-black/40 border border-white/10">
-                    <img
-                      src={embImg}
-                      alt={embOpt.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
+                  <div className="flex items-center justify-between w-full mb-1">
+                    <span className="text-xs font-semibold text-white tracking-wide leading-tight">
+                      {embOpt.name.replace(' Embroidery', '')}
+                    </span>
                     {isSelected && (
-                      <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shadow-md">
+                      <span className="w-4 h-4 rounded-full bg-[#c5a880] text-black flex items-center justify-center shrink-0 shadow">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
                   </div>
-                  <div>
-                    <span className="text-[11px] font-semibold text-white tracking-wide block truncate">
-                      {embOpt.name.replace(' Embroidery', '')}
-                    </span>
-                    <span className="text-[9px] text-[#c5a880] font-light truncate block mt-0.5">
-                      {embOpt.subtitle}
-                    </span>
-                  </div>
+                  <span className="text-[10px] text-[#c5a880]/80 font-light block leading-snug">
+                    {embOpt.subtitle}
+                  </span>
                 </button>
               );
             })}
@@ -352,20 +308,20 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
       </div>
 
       {/* ================= ATELIER SPECIFICATION SUMMARY & ACTIONS ================= */}
-      <div className="pt-2.5 border-t border-white/10 shrink-0 space-y-2">
+      <div className="pt-3 border-t border-white/10 shrink-0 space-y-2.5">
         {/* Specification Summary Ticket */}
-        <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-black/60 border border-[#c5a880]/20 text-[10px] text-gray-300">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-black/60 border border-[#c5a880]/25 text-[11px] text-gray-300 shadow-inner">
           <span className="text-[#c5a880] font-medium truncate">
             {activeStyle.name} &bull; {activeColor.name} &bull; {activeFabric.name}
           </span>
-          <span className="text-gray-400 font-mono text-[9px] shrink-0 ml-1">Atelier #KY-2026</span>
+          <span className="text-gray-400 font-mono text-[9px] shrink-0 ml-1.5 uppercase tracking-wider">Atelier #KY-2026</span>
         </div>
 
         {/* Action Buttons: Save My Design & Request Consultation */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={handleSave}
-            className={`py-2 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               isSaved
                 ? 'bg-emerald-950/80 border border-emerald-500/50 text-emerald-300'
                 : 'bg-[#221e1a] hover:bg-[#2c2621] text-[#c5a880] border border-[#c5a880]/35 shadow-sm'
@@ -377,7 +333,7 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
 
           <button
             onClick={handleConsultation}
-            className="py-2 px-3 rounded-xl bg-gradient-to-r from-[#c5a880] to-[#e6d5b8] hover:from-[#d8c3a5] hover:to-[#f0e4cf] text-black text-xs font-semibold tracking-wide shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#c5a880] to-[#e6d5b8] hover:from-[#d8c3a5] hover:to-[#f0e4cf] text-black text-xs font-semibold tracking-wide shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" />
             <span>Request Consult</span>
