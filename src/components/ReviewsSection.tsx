@@ -121,41 +121,30 @@ export const ReviewsSection: React.FC = () => {
                   href={rev.href || '#'}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-[270px] sm:w-[310px] h-[250px] sm:h-[270px] bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(40,20,10,0.06)] hover:shadow-[0_8px_30px_rgba(40,20,10,0.12)] border border-[#f0e6dc] transition-all flex flex-col justify-between shrink-0 group text-left cursor-pointer"
+                  className="w-[270px] sm:w-[310px] h-[230px] sm:h-[250px] bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(40,20,10,0.06)] hover:shadow-[0_8px_30px_rgba(40,20,10,0.12)] border border-[#f0e6dc] transition-all flex flex-col shrink-0 group text-left cursor-pointer"
                 >
-                  <div>
-                    {/* 5 Gold Stars */}
-                    <div
-                      className="text-[#d4af37] text-sm tracking-widest mb-2.5 font-sans"
-                      aria-label="5 out of 5 stars"
-                    >
-                      ★★★★★
-                    </div>
-
-                    {/* Reviewer Name */}
-                    <h3 className="font-semibold text-gray-900 text-sm tracking-wide">
-                      {rev.name}
-                    </h3>
-
-                    {/* Review Title */}
-                    <h4 className="font-semibold text-gray-800 text-xs sm:text-[13px] mt-1 mb-2 leading-snug line-clamp-2 group-hover:text-[#b38e5d] transition-colors">
-                      {rev.title}
-                    </h4>
-
-                    {/* Review Quote Body */}
-                    <p className="text-xs text-gray-600 font-light leading-relaxed line-clamp-4">
-                      {rev.quote}
-                    </p>
+                  {/* 5 Gold Stars */}
+                  <div
+                    className="text-[#d4af37] text-sm tracking-widest mb-2.5 font-sans"
+                    aria-label="5 out of 5 stars"
+                  >
+                    ★★★★★
                   </div>
 
-                  {/* Micro Verified Stamp */}
-                  <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
-                    <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                      Verified Order
-                    </span>
-                    <span className="text-gray-400 text-[10px]">Trustpilot</span>
-                  </div>
+                  {/* Reviewer Name */}
+                  <h3 className="font-semibold text-gray-900 text-sm tracking-wide">
+                    {rev.name}
+                  </h3>
+
+                  {/* Review Title */}
+                  <h4 className="font-semibold text-gray-800 text-xs sm:text-[13px] mt-1 mb-2 leading-snug line-clamp-2 group-hover:text-[#b38e5d] transition-colors">
+                    {rev.title}
+                  </h4>
+
+                  {/* Review Quote Body */}
+                  <p className="text-xs text-gray-600 font-light leading-relaxed line-clamp-4">
+                    {rev.quote}
+                  </p>
                 </a>
               ))}
             </div>
