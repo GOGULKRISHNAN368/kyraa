@@ -1,5 +1,5 @@
-import React, { useRef, useState, Suspense } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { useRef, useState, Suspense, useEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import { ZoomIn, ZoomOut, RotateCcw, Orbit } from 'lucide-react';
@@ -11,6 +11,32 @@ interface Avatar3DViewerProps {
   fabric?: FabricId;
   viewAngle: ViewAngle;
   onUpdateViewAngle: (angle: ViewAngle) => void;
+}
+
+// Controller inside Canvas to dynamically adjust camera zoom distance with OrbitControls
+function CameraZoomController({
+  zoomLevel,
+  controlsRef
+}: {
+  zoomLevel: number;
+  controlsRef: React.RefObject<any>;
+}) {
+  const { camera } = useThree();
+
+  useEffect(() => {
+    if (!controlsRef.current) return;
+    const baseDistance = 5.5;
+    const targetDist = baseDistance / zoomLevel;
+    const target = controlsRef.current.target as THREE.Vector3;
+    const offset = camera.position.clone().sub(target);
+    if (offset.lengthSq() > 0.001) {
+      offset.normalize().multiplyScalar(targetDist);
+      camera.position.copy(target).add(offset);
+      controlsRef.current.update();
+    }
+  }, [zoomLevel, camera, controlsRef]);
+
+  return null;
 }
 
 // Model Group that smoothly rotates based on selected view angle
@@ -54,12 +80,17 @@ export const Avatar3DViewer: React.FC<Avatar3DViewerProps> = ({
   onUpdateViewAngle
 }) => {
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const controlsRef = useRef<any>(null);
 
-  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 0.3, 1.8));
-  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 0.3, 0.7));
+  const handleZoomIn = () => setZoomLevel((prev) => Math.min(Number((prev + 0.2).toFixed(2)), 2.0));
+  const handleZoomOut = () => setZoomLevel((prev) => Math.max(Number((prev - 0.2).toFixed(2)), 0.6));
   const handleResetZoom = () => {
     setZoomLevel(1);
     onUpdateViewAngle('front');
+    if (controlsRef.current) {
+      controlsRef.current.reset();
+      controlsRef.current.target.set(0, 0.05, 0);
+    }
   };
 
   return (
@@ -104,7 +135,7 @@ export const Avatar3DViewer: React.FC<Avatar3DViewerProps> = ({
         >
           <Canvas
             shadows
-            camera={{ position: [0, 1.0, 4.2 / zoomLevel], fov: 30 }}
+            camera={{ position: [0, 0.65, 5.5], fov: 30 }}
             gl={{ antialias: true, alpha: false }}
           >
             {/* Background Studio Color */}
@@ -120,15 +151,22 @@ export const Avatar3DViewer: React.FC<Avatar3DViewerProps> = ({
 
             <AvatarModelGroup viewAngle={viewAngle} />
 
+            {/* Synchronized Zoom and Distance Controller */}
+            <CameraZoomController zoomLevel={zoomLevel} controlsRef={controlsRef} />
+
             <OrbitControls
+              ref={controlsRef}
               makeDefault
               enablePan={false}
               enableZoom={true}
-              minDistance={1.8}
-              maxDistance={6.0}
-              minPolarAngle={Math.PI * 0.25}
-              maxPolarAngle={Math.PI * 0.52}
-              target={[0, 0, 0]}
+              enableDamping={true}
+              dampingFactor={0.06}
+              rotateSpeed={0.85}
+              minDistance={2.2}
+              maxDistance={8.5}
+              minPolarAngle={Math.PI * 0.15}
+              maxPolarAngle={Math.PI * 0.53}
+              target={[0, 0.05, 0]}
             />
           </Canvas>
         </Suspense>
@@ -163,9 +201,9 @@ export const Avatar3DViewer: React.FC<Avatar3DViewerProps> = ({
           <button
             onClick={handleZoomOut}
             title="Zoom Out"
-            disabled={zoomLevel <= 0.7}
+            disabled={zoomLevel <= 0.6}
             className={`p-1.5 rounded-full transition-colors ${
-              zoomLevel <= 0.7
+              zoomLevel <= 0.6
                 ? 'opacity-30 cursor-not-allowed text-gray-600'
                 : 'text-gray-300 hover:text-white hover:bg-white/10 cursor-pointer'
             }`}
