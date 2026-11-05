@@ -2,28 +2,49 @@ const express = require('express');
 const router = express.Router();
 const {
   getProducts,
+  getAdminProducts,
   getProductById,
   getProductBySlug,
+  getCategoryProducts,
+  getBestSellers,
+  getNewArrivals,
+  getFeatured,
   getRelatedProducts,
   createProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
+  patchProductStatus
 } = require('../controllers/productController');
 
+// Admin listing with full stats
+router.get('/admin', getAdminProducts);
+
+// Collection endpoints
+router.get('/collections/best-sellers', getBestSellers);
+router.get('/collections/new-arrivals', getNewArrivals);
+router.get('/collections/featured', getFeatured);
+
+// Category products
+router.get('/category/:categorySlug', getCategoryProducts);
+
+// Slug endpoint
+router.get('/slug/:slug', getProductBySlug);
+
+// Root routes
 router.route('/')
   .get(getProducts)
   .post(createProduct);
 
-router.route('/slug/:slug')
-  .get(getProductBySlug);
-
+// Single product routes
 router.route('/:id')
   .get(getProductById)
   .put(updateProduct)
   .delete(deleteProduct);
 
-router.route('/:id/related')
-  .get(getRelatedProducts);
+// Quick status toggle
+router.patch('/:id/status', patchProductStatus);
+
+// Related products
+router.get('/:id/related', getRelatedProducts);
 
 module.exports = router;
-

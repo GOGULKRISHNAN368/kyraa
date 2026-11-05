@@ -677,10 +677,17 @@ export const ProductDetailPage: React.FC = () => {
                   </button>
                   {openAccordion === 'shipping' && (
                     <div className="pb-4 text-xs text-gray-600 font-light space-y-1.5 leading-relaxed">
-                      <p>• Complimentary air express shipping on all domestic orders across India.</p>
-                      <p>• Ready to ship garments dispatch within 24 to 48 business hours.</p>
-                      <p>• Made to Order couture takes 10 to 14 days for hand-embroidery and tailoring.</p>
-                      <p>• Return or exchange within 7 days of delivery with original tags intact.</p>
+                      {(product.shippingPolicy && product.shippingPolicy.length > 0
+                        ? product.shippingPolicy
+                        : [
+                            'Complimentary air express shipping on all domestic orders across India.',
+                            'Ready to ship garments dispatch within 24 to 48 business hours.',
+                            'Made to Order couture takes 10 to 14 days for hand-embroidery and tailoring.',
+                            'Return or exchange within 7 days of delivery with original tags intact.'
+                          ]
+                      ).map((point, idx) => (
+                        <p key={idx}>• {point.replace(/^[•\s-]+/, '')}</p>
+                      ))}
                     </div>
                   )}
                 </div>

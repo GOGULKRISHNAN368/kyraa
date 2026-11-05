@@ -1,4 +1,6 @@
 const Product = require('../models/Product');
+const Category = require('../models/Category');
+const { deleteFromCloudinary } = require('../services/cloudinaryService');
 
 /**
  * Normalizes category slug variations (e.g., kurta-sets -> kurtas-sets)
@@ -6,12 +8,12 @@ const Product = require('../models/Product');
 const normalizeCategorySlug = (slug) => {
   if (!slug) return '';
   const s = String(slug).toLowerCase().trim();
-  if (s === 'kurta-sets' || s === 'kurtas' || s === 'kurta' || s === 'kurtas-sets') return 'kurtas-sets';
+  if (s === 'kurta-sets' || s === 'kurtas' || s === 'kurta' || s === 'kurtas-sets' || s === 'kurtis') return 'kurtas-sets';
   if (s === 'lehenga' || s === 'lehengas') return 'lehengas';
   if (s === 'saree' || s === 'sarees') return 'sarees';
   if (s === 'gown' || s === 'gowns') return 'gowns';
   if (s === 'dress' || s === 'dresses') return 'dresses';
-  if (s === 'sharara' || s === 'shararas' || s === 'sharara-sets' || s === 'shararas-sets') return 'sharara-sets';
+  if (s === 'sharara' || s === 'shararas' || s === 'sharara-sets' || s === 'shararas-sets' || s === 'salwars') return 'sharara-sets';
   if (s === 'anarkali' || s === 'anarkalis') return 'anarkalis';
   if (s === 'indo-western' || s === 'indowestern') return 'indo-western';
   return s;
@@ -23,6 +25,7 @@ exports.getProducts = async (req, res, next) => {
   try {
     const {
       category,
+      collection,
       minPrice,
       maxPrice,
       size,
@@ -33,15 +36,37 @@ exports.getProducts = async (req, res, next) => {
       discount,
       search,
       sort,
+      status,
+      includeInactive,
       page = 1,
       limit = 50
     } = req.query;
 
     const query = {};
 
+    // By default, public storefront gets only active products
+    if (includeInactive === 'true' || status === 'all') {
+      if (status && status !== 'all') {
+        query.status = status;
+      }
+    } else {
+      query.status = status || 'active';
+    }
+
     // Category filter
-    if (category) {
+    if (category && category !== 'all') {
       query.category = normalizeCategorySlug(category);
+    }
+
+    // Collection filter
+    if (collection) {
+      if (collection === 'best-sellers' || collection === 'bestseller') {
+        query['collections.isBestSeller'] = true;
+      } else if (collection === 'new-arrivals' || collection === 'newarrival') {
+        query['collections.isNewArrival'] = true;
+      } else if (collection === 'featured' || collection === 'featured-designs') {
+        query['collections.isFeatured'] = true;
+      }
     }
 
     // Price range
@@ -87,8 +112,11 @@ exports.getProducts = async (req, res, next) => {
     if (search) {
       query.$or = [
         { name: { $regex: search, $options: 'i' } },
+        { brand: { $regex: search, $options: 'i' } },
         { designer: { $regex: search, $options: 'i' } },
         { description: { $regex: search, $options: 'i' } },
+        { sku: { $regex: search, $options: 'i' } },
+        { productId: { $regex: search, $options: 'i' } },
         { fabric: { $regex: search, $options: 'i' } }
       ];
     }
@@ -109,7 +137,7 @@ exports.getProducts = async (req, res, next) => {
 
     // Pagination
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+    const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
     const skip = (pageNum - 1) * limitNum;
 
     const total = await Product.countDocuments(query);
@@ -125,6 +153,88 @@ exports.getProducts = async (req, res, next) => {
       total,
       totalPages: Math.ceil(total / limitNum),
       currentPage: pageNum,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all products for Admin panel with detailed stats & filters
+// @route   GET /api/products/admin
+exports.getAdminProducts = async (req, res, next) => {
+  try {
+    const {
+      search,
+      category,
+      collection,
+      status,
+      sort,
+      page = 1,
+      limit = 50
+    } = req.query;
+
+    const query = {};
+
+    if (status && status !== 'all') {
+      query.status = status;
+    }
+
+    if (category && category !== 'all') {
+      query.category = normalizeCategorySlug(category);
+    }
+
+    if (collection && collection !== 'all') {
+      if (collection === 'best-sellers') query['collections.isBestSeller'] = true;
+      if (collection === 'new-arrivals') query['collections.isNewArrival'] = true;
+      if (collection === 'featured') query['collections.isFeatured'] = true;
+    }
+
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { brand: { $regex: search, $options: 'i' } },
+        { designer: { $regex: search, $options: 'i' } },
+        { sku: { $regex: search, $options: 'i' } },
+        { productId: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    // Sorting
+    let sortOption = { createdAt: -1 };
+    if (sort === 'name-asc') sortOption = { name: 1 };
+    else if (sort === 'price-low') sortOption = { price: 1 };
+    else if (sort === 'price-high') sortOption = { price: -1 };
+    else if (sort === 'oldest') sortOption = { createdAt: 1 };
+
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [total, products, activeCount, inactiveCount, bestSellerCount, newArrivalCount, featuredCount] = await Promise.all([
+      Product.countDocuments(query),
+      Product.find(query).sort(sortOption).skip(skip).limit(limitNum).lean(),
+      Product.countDocuments({ status: 'active' }),
+      Product.countDocuments({ status: 'inactive' }),
+      Product.countDocuments({ 'collections.isBestSeller': true }),
+      Product.countDocuments({ 'collections.isNewArrival': true }),
+      Product.countDocuments({ 'collections.isFeatured': true })
+    ]);
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      total,
+      totalPages: Math.ceil(total / limitNum),
+      currentPage: pageNum,
+      stats: {
+        totalProducts: activeCount + inactiveCount,
+        active: activeCount,
+        inactive: inactiveCount,
+        bestSellers: bestSellerCount,
+        newArrivals: newArrivalCount,
+        featured: featuredCount
+      },
       data: products
     });
   } catch (error) {
@@ -194,7 +304,107 @@ exports.getProductBySlug = async (req, res, next) => {
   }
 };
 
-// @desc    Get related products (same category, excluding current product)
+// @desc    Get category products
+// @route   GET /api/products/category/:categorySlug
+exports.getCategoryProducts = async (req, res, next) => {
+  try {
+    const { categorySlug } = req.params;
+    const normalized = normalizeCategorySlug(categorySlug);
+
+    const products = await Product.find({
+      category: normalized,
+      status: 'active'
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      category: normalized,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get Best Sellers (with optional category filter)
+// @route   GET /api/products/collections/best-sellers
+exports.getBestSellers = async (req, res, next) => {
+  try {
+    const { category, limit = 20 } = req.query;
+    const query = {
+      'collections.isBestSeller': true,
+      status: 'active'
+    };
+
+    if (category && category !== 'all') {
+      query.category = normalizeCategorySlug(category);
+    }
+
+    const products = await Product.find(query)
+      .sort({ reviewsCount: -1, rating: -1, createdAt: -1 })
+      .limit(parseInt(limit, 10))
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get New Arrivals
+// @route   GET /api/products/collections/new-arrivals
+exports.getNewArrivals = async (req, res, next) => {
+  try {
+    const { limit = 20 } = req.query;
+    const products = await Product.find({
+      'collections.isNewArrival': true,
+      status: 'active'
+    })
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit, 10))
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get Featured Designs
+// @route   GET /api/products/collections/featured
+exports.getFeatured = async (req, res, next) => {
+  try {
+    const { limit = 20 } = req.query;
+    const products = await Product.find({
+      'collections.isFeatured': true,
+      status: 'active'
+    })
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit, 10))
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get related products
 // @route   GET /api/products/:id/related
 exports.getRelatedProducts = async (req, res, next) => {
   try {
@@ -214,7 +424,8 @@ exports.getRelatedProducts = async (req, res, next) => {
 
     const related = await Product.find({
       category: currentProduct.category,
-      productId: { $ne: currentProduct.productId }
+      productId: { $ne: currentProduct.productId },
+      status: 'active'
     })
       .limit(limit)
       .lean();
@@ -229,13 +440,106 @@ exports.getRelatedProducts = async (req, res, next) => {
   }
 };
 
+// Helper: Slugify text
+const generateSlug = (text) => {
+  return String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+};
+
 // @desc    Create new product
 // @route   POST /api/products
 exports.createProduct = async (req, res, next) => {
   try {
-    const product = await Product.create(req.body);
+    const data = { ...req.body };
+
+    // Validation
+    if (!data.name || !data.name.trim()) {
+      return res.status(400).json({ success: false, error: 'Product name is required.' });
+    }
+    if (!data.category || !data.category.trim()) {
+      return res.status(400).json({ success: false, error: 'Category selection is required.' });
+    }
+
+    // Pricing validation
+    const sellingPrice = Number(data.price || data.pricing?.sellingPrice);
+    const originalPrice = Number(data.originalPrice || data.pricing?.originalPrice || sellingPrice);
+
+    if (isNaN(sellingPrice) || sellingPrice <= 0) {
+      return res.status(400).json({ success: false, error: 'Selling price must be a valid positive number.' });
+    }
+    if (isNaN(originalPrice) || originalPrice <= 0) {
+      return res.status(400).json({ success: false, error: 'Original price must be a valid positive number.' });
+    }
+    if (sellingPrice > originalPrice) {
+      return res.status(400).json({ success: false, error: 'Selling price cannot exceed original price.' });
+    }
+
+    data.price = sellingPrice;
+    data.originalPrice = originalPrice;
+
+    // Normalize category slug
+    data.category = normalizeCategorySlug(data.category);
+
+    // Look up category for title and ID
+    const catDoc = await Category.findOne({ slug: data.category });
+    if (catDoc) {
+      data.categoryId = catDoc._id;
+      data.categoryTitle = catDoc.title || catDoc.name;
+    }
+
+    // Auto-generate slug if not provided
+    if (!data.slug || !data.slug.trim()) {
+      data.slug = generateSlug(data.name);
+    } else {
+      data.slug = generateSlug(data.slug);
+    }
+
+    // Check slug uniqueness
+    const existingSlug = await Product.findOne({ slug: data.slug });
+    if (existingSlug) {
+      data.slug = `${data.slug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    // Auto-generate unique productId and SKU if not provided
+    if (!data.productId || !data.productId.trim()) {
+      data.productId = `kyraa-${data.category.slice(0, 3)}-${Date.now().toString().slice(-6)}`;
+    }
+    if (!data.sku || !data.sku.trim()) {
+      data.sku = data.productId.toUpperCase();
+    }
+
+    // Check productId uniqueness
+    const existingId = await Product.findOne({ productId: data.productId });
+    if (existingId) {
+      data.productId = `${data.productId}-${Date.now().toString().slice(-3)}`;
+    }
+
+    // Brand/designer sync
+    if (data.brand && !data.designer) data.designer = data.brand;
+    if (data.designer && !data.brand) data.brand = data.designer;
+
+    // Collections defaults
+    if (!data.collections) {
+      data.collections = {
+        isBestSeller: false,
+        isNewArrival: false,
+        isFeatured: false
+      };
+    } else {
+      data.collections.isBestSeller = Boolean(data.collections.isBestSeller);
+      data.collections.isNewArrival = Boolean(data.collections.isNewArrival);
+      data.collections.isFeatured = Boolean(data.collections.isFeatured);
+    }
+
+    const product = await Product.create(data);
+
     res.status(201).json({
       success: true,
+      message: `Product '${product.name}' created successfully.`,
       data: product
     });
   } catch (error) {
@@ -248,11 +552,15 @@ exports.createProduct = async (req, res, next) => {
 exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const product = await Product.findOneAndUpdate(
-      { $or: [{ productId: id }, { slug: id.toLowerCase() }] },
-      req.body,
-      { new: true, runValidators: true }
-    );
+    const data = { ...req.body };
+
+    const product = await Product.findOne({
+      $or: [
+        { productId: id },
+        { slug: id.toLowerCase() },
+        ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])
+      ]
+    });
 
     if (!product) {
       return res.status(404).json({
@@ -261,8 +569,105 @@ exports.updateProduct = async (req, res, next) => {
       });
     }
 
+    // Pricing validation if provided
+    if (data.price !== undefined || data.originalPrice !== undefined) {
+      const sellingPrice = Number(data.price !== undefined ? data.price : product.price);
+      const originalPrice = Number(data.originalPrice !== undefined ? data.originalPrice : product.originalPrice);
+
+      if (isNaN(sellingPrice) || sellingPrice <= 0) {
+        return res.status(400).json({ success: false, error: 'Selling price must be a valid positive number.' });
+      }
+      if (isNaN(originalPrice) || originalPrice <= 0) {
+        return res.status(400).json({ success: false, error: 'Original price must be a valid positive number.' });
+      }
+      if (sellingPrice > originalPrice) {
+        return res.status(400).json({ success: false, error: 'Selling price cannot exceed original price.' });
+      }
+
+      data.price = sellingPrice;
+      data.originalPrice = originalPrice;
+    }
+
+    // Slug check if changed
+    if (data.slug && data.slug.trim()) {
+      data.slug = generateSlug(data.slug);
+      if (data.slug !== product.slug) {
+        const existingSlug = await Product.findOne({ slug: data.slug, _id: { $ne: product._id } });
+        if (existingSlug) {
+          return res.status(400).json({ success: false, error: `Product slug '${data.slug}' is already taken.` });
+        }
+      }
+    }
+
+    // Normalize category slug if changed
+    if (data.category && data.category.trim()) {
+      data.category = normalizeCategorySlug(data.category);
+      const catDoc = await Category.findOne({ slug: data.category });
+      if (catDoc) {
+        data.categoryId = catDoc._id;
+        data.categoryTitle = catDoc.title || catDoc.name;
+      }
+    }
+
+    // Brand/designer sync
+    if (data.brand && !data.designer) data.designer = data.brand;
+    if (data.designer && !data.brand) data.brand = data.designer;
+
+    // Collections flags
+    if (data.collections) {
+      data.collections.isBestSeller = Boolean(data.collections.isBestSeller);
+      data.collections.isNewArrival = Boolean(data.collections.isNewArrival);
+      data.collections.isFeatured = Boolean(data.collections.isFeatured);
+    }
+
+    // Assign updates and save to trigger pre-save discount hooks
+    Object.assign(product, data);
+    await product.save();
+
     res.status(200).json({
       success: true,
+      message: `Product '${product.name}' updated successfully.`,
+      data: product
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Patch product status (active/inactive)
+// @route   PATCH /api/products/:id/status
+exports.patchProductStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const product = await Product.findOne({
+      $or: [
+        { productId: id },
+        { slug: id.toLowerCase() },
+        ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])
+      ]
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: `Product not found with identifier '${id}'`
+      });
+    }
+
+    // Toggle if status not explicitly provided
+    if (status) {
+      product.status = status === 'active' ? 'active' : 'inactive';
+    } else {
+      product.status = product.status === 'active' ? 'inactive' : 'active';
+    }
+
+    await product.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Product '${product.name}' is now ${product.status}.`,
       data: product
     });
   } catch (error) {
@@ -275,8 +680,12 @@ exports.updateProduct = async (req, res, next) => {
 exports.deleteProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const product = await Product.findOneAndDelete({
-      $or: [{ productId: id }, { slug: id.toLowerCase() }]
+    const product = await Product.findOne({
+      $or: [
+        { productId: id },
+        { slug: id.toLowerCase() },
+        ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])
+      ]
     });
 
     if (!product) {
@@ -286,12 +695,26 @@ exports.deleteProduct = async (req, res, next) => {
       });
     }
 
+    // Safely cleanup product-specific Cloudinary images if publicId exists and starts with kyraastyle/products
+    if (Array.isArray(product.images)) {
+      for (const img of product.images) {
+        if (img.publicId && img.publicId.startsWith('kyraastyle/products/')) {
+          try {
+            await deleteFromCloudinary(img.publicId);
+          } catch (cloudErr) {
+            console.warn(`[Cloudinary Cleanup] Could not delete image ${img.publicId}:`, cloudErr.message);
+          }
+        }
+      }
+    }
+
+    await Product.findByIdAndDelete(product._id);
+
     res.status(200).json({
       success: true,
-      message: `Product '${product.name}' (${product.productId}) deleted successfully.`
+      message: `Product '${product.name}' (${product.productId}) was permanently deleted.`
     });
   } catch (error) {
     next(error);
   }
 };
-

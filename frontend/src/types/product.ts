@@ -44,8 +44,25 @@ export interface Product {
   fit: string;
   availability: 'In Stock' | 'Ready to Ship' | 'Made to Order';
   occasion: 'Wedding' | 'Reception' | 'Sangeet' | 'Festive' | 'Evening' | 'Cocktail' | 'Casual';
-  tag?: 'BESTSELLER' | 'NEW ARRIVAL' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION';
+  tag?: 'BESTSELLER' | 'NEW ARRIVAL' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION' | string;
   stock?: number;
+  brand?: string;
+  shippingPolicy?: string[];
+  collections?: {
+    isBestSeller?: boolean;
+    isNewArrival?: boolean;
+    isFeatured?: boolean;
+  };
+  productStory?: {
+    heading?: string;
+    description?: string;
+    highlights?: string[];
+  };
+  care?: {
+    washCare?: string;
+    fitNote?: string;
+    additionalCare?: string;
+  };
 }
 
 export interface CategoryMeta {

@@ -17,6 +17,10 @@ const ProductImageSchema = new mongoose.Schema(
     position: {
       type: Number,
       default: 1
+    },
+    isPrimary: {
+      type: Boolean,
+      default: false
     }
   },
   { _id: false }
@@ -24,16 +28,19 @@ const ProductImageSchema = new mongoose.Schema(
 
 const ProductColorSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    hex: { type: String, required: true }
+    name: { type: String, required: true, trim: true },
+    hex: { type: String, default: '#000000', trim: true },
+    hexCode: { type: String, default: '#000000', trim: true },
+    image: { type: String, default: '' }
   },
   { _id: false }
 );
 
 const ProductSpecificationSchema = new mongoose.Schema(
   {
-    label: { type: String, required: true },
-    value: { type: String, required: true }
+    key: { type: String, default: '', trim: true },
+    label: { type: String, required: true, trim: true },
+    value: { type: String, required: true, trim: true }
   },
   { _id: false }
 );
@@ -47,10 +54,16 @@ const ProductSchema = new mongoose.Schema(
       trim: true,
       index: true
     },
+    sku: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     name: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      maxlength: 120
     },
     slug: {
       type: String,
@@ -58,39 +71,60 @@ const ProductSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       lowercase: true,
-      index: true
+      index: true,
+      maxlength: 140
     },
+    brand: {
+      type: String,
+      default: 'KYRAA ATELIER',
+      trim: true,
+      maxlength: 60
+    },
+    designer: {
+      type: String,
+      default: 'KYRAA ATELIER',
+      trim: true,
+      maxlength: 60
+    },
+    // Category slug (e.g., 'anarkalis')
     category: {
       type: String,
       required: true,
       trim: true,
       index: true
     },
+    categoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Category',
+      default: null
+    },
     categoryTitle: {
       type: String,
       default: ''
     },
-    designer: {
-      type: String,
-      default: 'KYRAA ATELIER',
-      trim: true
-    },
     subtitle: {
       type: String,
-      default: ''
+      default: '',
+      trim: true,
+      maxlength: 180
     },
     description: {
       type: String,
-      default: ''
+      default: '',
+      trim: true,
+      maxlength: 1200
     },
+    // Pricing
     price: {
       type: Number,
       required: true,
+      min: 0,
       index: true
     },
     originalPrice: {
       type: Number,
-      required: true
+      required: true,
+      min: 0
     },
     discount: {
       type: String,
@@ -101,52 +135,76 @@ const ProductSchema = new mongoose.Schema(
       default: 0,
       index: true
     },
+    pricing: {
+      sellingPrice: { type: Number, default: 0 },
+      originalPrice: { type: Number, default: 0 },
+      discountPercentage: { type: Number, default: 0 }
+    },
+    // Ratings & Reviews
     rating: {
       type: Number,
-      default: 5.0
+      default: 5.0,
+      min: 0,
+      max: 5
     },
     reviewsCount: {
       type: Number,
-      default: 0
+      default: 0,
+      min: 0
     },
+    // Images Gallery
     images: [ProductImageSchema],
     thumbnail: {
       type: String,
       default: ''
     },
+    // Sizes & Colours
     sizes: {
       type: [String],
       default: ['XS', 'S', 'M', 'L', 'XL', 'XXL']
     },
     colours: [ProductColorSchema],
+    // Specifications
     fabric: {
       type: String,
       default: '',
       index: true
     },
-    occasion: {
-      type: String,
-      default: '',
-      index: true
-    },
-    stock: {
-      type: Number,
-      default: 20
-    },
-    availability: {
-      type: String,
-      default: 'Ready to Ship',
-      index: true
-    },
-    tag: {
-      type: String,
-      default: ''
+    specifications: [ProductSpecificationSchema],
+    // Story & Design Highlights
+    productStory: {
+      heading: {
+        type: String,
+        default: 'Product Story & Design Inspiration'
+      },
+      description: {
+        type: String,
+        default: ''
+      },
+      highlights: {
+        type: [String],
+        default: []
+      }
     },
     details: {
       type: [String],
       default: []
     },
-    specifications: [ProductSpecificationSchema],
+    // Wash Care, Fit & Longevity
+    care: {
+      washCare: {
+        type: String,
+        default: 'Strictly Dry Clean Only.'
+      },
+      fitNote: {
+        type: String,
+        default: 'Tailored couture fit. True to luxury size standards.'
+      },
+      additionalCare: {
+        type: String,
+        default: ''
+      }
+    },
     washCare: {
       type: String,
       default: 'Strictly Dry Clean Only.'
@@ -154,6 +212,65 @@ const ProductSchema = new mongoose.Schema(
     fit: {
       type: String,
       default: 'Tailored couture fit. True to luxury size standards.'
+    },
+    // Shipping Policy points
+    shippingPolicy: {
+      type: [String],
+      default: [
+        'Complimentary air express shipping on all domestic orders across India.',
+        'Ready-to-ship garments dispatch within 24 to 48 business hours.',
+        'Made-to-order couture takes 10 to 14 days for hand-embroidery and tailoring.',
+        'Return or exchange within 7 days of delivery with original tags intact.'
+      ]
+    },
+    // Availability & Occasion
+    availability: {
+      type: String,
+      default: 'Ready to Ship',
+      index: true
+    },
+    occasion: {
+      type: String,
+      default: 'Festive',
+      index: true
+    },
+    stock: {
+      type: Number,
+      default: 20,
+      min: 0
+    },
+    badge: {
+      type: String,
+      default: ''
+    },
+    tag: {
+      type: String,
+      default: ''
+    },
+    // Homepage Collections Flags (Independent)
+    collections: {
+      isBestSeller: {
+        type: Boolean,
+        default: false,
+        index: true
+      },
+      isNewArrival: {
+        type: Boolean,
+        default: false,
+        index: true
+      },
+      isFeatured: {
+        type: Boolean,
+        default: false,
+        index: true
+      }
+    },
+    // Status
+    status: {
+      type: String,
+      enum: ['active', 'inactive'],
+      default: 'active',
+      index: true
     }
   },
   {
@@ -161,13 +278,88 @@ const ProductSchema = new mongoose.Schema(
   }
 );
 
-// Text search index on name, designer, description, fabric
+// Pre-save hook to synchronize matching fields, discount, and thumbnail
+ProductSchema.pre('save', function (next) {
+  // Sync brand and designer
+  if (this.brand && !this.designer) {
+    this.designer = this.brand;
+  } else if (this.designer && !this.brand) {
+    this.brand = this.designer;
+  }
+
+  // Calculate discount percentage
+  const selling = Number(this.price) || Number(this.pricing?.sellingPrice) || 0;
+  const orig = Number(this.originalPrice) || Number(this.pricing?.originalPrice) || selling;
+  this.price = selling;
+  this.originalPrice = orig;
+
+  if (orig > 0 && orig > selling) {
+    const pct = Math.round(((orig - selling) / orig) * 100);
+    this.discountPercent = pct;
+    this.discount = `${pct}% off`;
+    this.pricing = {
+      sellingPrice: selling,
+      originalPrice: orig,
+      discountPercentage: pct
+    };
+  } else {
+    this.discountPercent = 0;
+    this.discount = '';
+    this.pricing = {
+      sellingPrice: selling,
+      originalPrice: orig,
+      discountPercentage: 0
+    };
+  }
+
+  // Sync thumbnail from primary image or first image
+  if (Array.isArray(this.images) && this.images.length > 0) {
+    const primaryImg = this.images.find((img) => img.isPrimary) || this.images[0];
+    if (primaryImg && primaryImg.url) {
+      this.thumbnail = primaryImg.url;
+    }
+  }
+
+  // Sync details with productStory.highlights
+  if (this.productStory && Array.isArray(this.productStory.highlights) && this.productStory.highlights.length > 0) {
+    this.details = this.productStory.highlights;
+  } else if (Array.isArray(this.details) && this.details.length > 0) {
+    if (!this.productStory) this.productStory = {};
+    this.productStory.highlights = this.details;
+  }
+
+  // Sync washCare and fit with care
+  if (this.care) {
+    if (this.care.washCare) this.washCare = this.care.washCare;
+    if (this.care.fitNote) this.fit = this.care.fitNote;
+  }
+
+  // Sync badge and tag
+  if (this.badge && !this.tag) {
+    this.tag = this.badge.toUpperCase();
+  } else if (this.tag && !this.badge) {
+    this.badge = this.tag;
+  }
+
+  // Ensure SKU exists
+  if (!this.sku && this.productId) {
+    this.sku = this.productId.toUpperCase();
+  }
+
+  next();
+});
+
+// Compound and text indexes for rapid search and querying
+ProductSchema.index({ category: 1, status: 1 });
+ProductSchema.index({ 'collections.isBestSeller': 1, status: 1 });
+ProductSchema.index({ 'collections.isNewArrival': 1, status: 1 });
+ProductSchema.index({ 'collections.isFeatured': 1, status: 1 });
 ProductSchema.index({
   name: 'text',
+  brand: 'text',
   designer: 'text',
   description: 'text',
   fabric: 'text'
 });
 
 module.exports = mongoose.model('Product', ProductSchema);
-

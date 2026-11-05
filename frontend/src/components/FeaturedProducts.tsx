@@ -1,12 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FEATURED_PRODUCTS, ProductItem } from '../data';
+import { productService } from '../services/productService';
 import { Heart } from 'lucide-react';
 
 export const FeaturedProducts: React.FC = () => {
+  const [items, setItems] = useState<ProductItem[]>(FEATURED_PRODUCTS);
   const [wishlist, setWishlist] = useState<Record<number, boolean>>({});
 
-  if (!FEATURED_PRODUCTS.length) return null;
+  useEffect(() => {
+    let isMounted = true;
+    productService.getFeaturedProducts().then((prods) => {
+      if (isMounted && prods && prods.length > 0) {
+        const mapped: ProductItem[] = prods.map((p) => ({
+          designer: p.designer || p.brand || 'KYRAA ATELIER',
+          name: p.name,
+          price: `₹${p.price.toLocaleString('en-IN')}`,
+          originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
+          discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
+          image: p.images[0] || '',
+          link: `/product/${p.slug}`
+        }));
+        setItems(mapped);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (!items.length) return null;
 
   const toggleWishlist = (idx: number, e: React.MouseEvent) => {
     e.preventDefault();
@@ -40,7 +63,7 @@ export const FeaturedProducts: React.FC = () => {
         {/* ================= 2. SAME DESIGN ON MOBILE & DESKTOP (UNIFIED LUXURY CARDS) ================= */}
         {/* 2 columns on mobile, 3 on tablet, 4 on desktop */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-          {FEATURED_PRODUCTS.slice(0, 8).map((product, idx) => {
+          {items.slice(0, 8).map((product, idx) => {
             const isWishlisted = !!wishlist[idx];
 
             return (

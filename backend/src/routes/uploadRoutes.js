@@ -3,7 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { uploadImage, deleteImage } = require('../controllers/uploadController');
+const { uploadImage, uploadMultipleImages, deleteImage } = require('../controllers/uploadController');
 
 // Ensure temporary uploads directory exists
 const uploadDir = path.join(__dirname, '../../uploads');
@@ -39,7 +39,7 @@ const upload = multer({
 });
 
 router.post('/', upload.single('image'), uploadImage);
+router.post('/multiple', upload.array('images', 12), uploadMultipleImages);
 router.delete('/:publicId', deleteImage);
 
 module.exports = router;
-

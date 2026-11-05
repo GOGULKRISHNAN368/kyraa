@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { productService } from '../services/productService';
 
 interface NewArrivalItem {
   id: number;
@@ -105,12 +106,37 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
 ];
 
 export const NewArrivals: React.FC = () => {
+  const [items, setItems] = useState<NewArrivalItem[]>(NEW_ARRIVALS_DATA);
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const isAnimatingRef = useRef(false);
+
+  // Sync with MongoDB New Arrivals
+  useEffect(() => {
+    let isMounted = true;
+    productService.getNewArrivals().then((prods) => {
+      if (isMounted && prods && prods.length > 0) {
+        const mapped: NewArrivalItem[] = prods.map((p, idx) => ({
+          id: idx + 1,
+          designer: p.designer || p.brand || 'KYRAA ATELIER',
+          category: p.name,
+          price: `₹${p.price.toLocaleString('en-IN')}`,
+          originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
+          discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
+          modelImage: p.images[0] || '',
+          dressImage: p.images[1] || p.images[0] || '',
+          link: `/product/${p.slug}`
+        }));
+        setItems(mapped);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Hover 3D tilt tracking for cursor
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
@@ -127,7 +153,7 @@ export const NewArrivals: React.FC = () => {
       if (!card) return;
 
       // Don't override tilt if actively hovered by cursor on desktop
-      if (hoveredCardId === NEW_ARRIVALS_DATA[idx]?.id) {
+      if (hoveredCardId === items[idx]?.id) {
         return;
       }
 
@@ -271,7 +297,7 @@ export const NewArrivals: React.FC = () => {
             className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {NEW_ARRIVALS_DATA.map((item, idx) => {
+            {items.map((item, idx) => {
               const isActive = activeCard === item.id;
               const isHovered = hoveredCardId === item.id;
 

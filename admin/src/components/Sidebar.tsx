@@ -79,15 +79,22 @@ export const Sidebar: React.FC = () => {
           </span>
         </NavLink>
 
-        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
-          <div className="flex items-center gap-3">
-            <ShoppingBag className="w-4 h-4 shrink-0" />
-            <span>Products</span>
-          </div>
-          <span className="text-[10px] bg-gray-100 text-gray-500 font-medium px-2 py-0.5 rounded-full">
-            Coming Soon
+        <NavLink
+          to="/products"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[#6B1D2F] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`
+          }
+        >
+          <ShoppingBag className="w-4 h-4 shrink-0" />
+          <span>Products</span>
+          <span className="ml-auto text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">
+            Dresses
           </span>
-        </div>
+        </NavLink>
 
         <div className="px-3 pt-6 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
           System
@@ -111,7 +118,7 @@ export const Sidebar: React.FC = () => {
       {/* Storefront Link Footer */}
       <div className="p-4 border-t border-gray-100">
         <a
-          href="http://localhost:5173"
+          href="https://kyraastyle.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between w-full px-3.5 py-2.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors group"
@@ -126,4 +133,3 @@ export const Sidebar: React.FC = () => {
     </aside>
   );
 };
-

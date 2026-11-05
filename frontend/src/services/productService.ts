@@ -12,6 +12,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 
 export interface ProductFilterParams {
   category?: string;
+  collection?: 'best-sellers' | 'new-arrivals' | 'featured';
   minPrice?: number;
   maxPrice?: number;
   size?: string;
@@ -26,39 +27,110 @@ export interface ProductFilterParams {
   limit?: number;
 }
 
-// Transform backend MongoDB document to frontend Product interface if needed
-function normalizeProduct(doc: any): Product {
+// Transform backend MongoDB document to frontend Product interface with 100% UI fidelity
+export function normalizeProduct(doc: any): Product {
   const rawImages = doc.images || [];
-  const imageUrls: string[] = rawImages.map((img: any) =>
-    typeof img === 'string' ? img : img.url || ''
-  ).filter(Boolean);
+  let imageUrls: string[] = [];
+
+  if (Array.isArray(rawImages)) {
+    // Sort so primary image is first
+    const sorted = [...rawImages].sort((a, b) => {
+      if (a?.isPrimary) return -1;
+      if (b?.isPrimary) return 1;
+      return (a?.position || 1) - (b?.position || 1);
+    });
+
+    imageUrls = sorted
+      .map((img: any) => (typeof img === 'string' ? img : img?.url || ''))
+      .filter(Boolean);
+  }
+
+  if (imageUrls.length === 0 && doc.thumbnail) {
+    imageUrls.push(doc.thumbnail);
+  }
+  if (imageUrls.length === 0) {
+    imageUrls.push('/images/bestsellers/newarrival1.jpg');
+  }
+
+  // Specifications normalizer
+  const specs = Array.isArray(doc.specifications)
+    ? doc.specifications.map((s: any) => ({
+        label: s.label || s.key || 'Specification',
+        value: s.value || ''
+      }))
+    : [];
+
+  // Colors normalizer
+  const colours = Array.isArray(doc.colours) && doc.colours.length > 0
+    ? doc.colours.map((c: any) => ({
+        name: c.name || 'Couture Shade',
+        hex: c.hex || c.hexCode || '#1B4D3E'
+      }))
+    : [{ name: 'Emerald Green', hex: '#1B4D3E' }];
+
+  // Highlights / details
+  const highlights =
+    doc.productStory?.highlights && doc.productStory.highlights.length > 0
+      ? doc.productStory.highlights
+      : Array.isArray(doc.details) && doc.details.length > 0
+      ? doc.details
+      : [];
+
+  const selling = Number(doc.price || doc.pricing?.sellingPrice || 0);
+  const original = Number(doc.originalPrice || doc.pricing?.originalPrice || selling);
+  const discount =
+    Number(doc.discountPercent || doc.pricing?.discountPercentage) ||
+    (original > selling ? Math.round(((original - selling) / original) * 100) : 0);
 
   return {
     id: doc.productId || doc.id || doc._id,
     name: doc.name,
     slug: doc.slug,
     category: doc.category,
-    categoryTitle: doc.categoryTitle || '',
-    designer: doc.designer || 'KYRAA ATELIER',
+    categoryTitle: doc.categoryTitle || doc.category || '',
+    brand: doc.brand || doc.designer || 'KYRAA ATELIER',
+    designer: doc.designer || doc.brand || 'KYRAA ATELIER',
     subtitle: doc.subtitle || '',
-    description: doc.description || '',
-    price: Number(doc.price),
-    originalPrice: Number(doc.originalPrice),
-    discountPercent: Number(doc.discountPercent || 0),
+    description: doc.productStory?.description || doc.description || '',
+    price: selling,
+    originalPrice: original,
+    discountPercent: discount,
     rating: Number(doc.rating || 5.0),
-    reviewsCount: Number(doc.reviewsCount || 40),
-    images: imageUrls.length > 0 ? imageUrls : [doc.thumbnail || '/images/bestsellers/newarrival1.jpg'],
-    sizes: doc.sizes || ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-    colours: doc.colours || [{ name: 'Royal Crimson', hex: '#8B0000' }],
-    fabric: doc.fabric || '',
+    reviewsCount: Number(doc.reviewsCount || 42),
+    images: imageUrls,
+    sizes: Array.isArray(doc.sizes) && doc.sizes.length > 0 ? doc.sizes : ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    colours,
+    fabric: doc.fabric || specs.find((s: any) => s.label.toLowerCase().includes('fabric'))?.value || 'Handloom Silk',
     occasion: doc.occasion || 'Festive',
     stock: doc.stock ?? 20,
     availability: doc.availability || 'Ready to Ship',
-    tag: doc.tag || 'READY TO SHIP',
-    details: doc.details || [],
-    specifications: doc.specifications || [],
-    washCare: doc.washCare || 'Strictly Dry Clean Only.',
-    fit: doc.fit || 'Tailored couture fit. True to luxury size standards.'
+    tag: doc.tag || doc.badge || 'BESTSELLER',
+    details: highlights,
+    specifications: specs,
+    productStory: doc.productStory || {
+      heading: 'Product Story & Design Inspiration',
+      description: doc.description || '',
+      highlights
+    },
+    care: doc.care || {
+      washCare: doc.washCare || 'Strictly Dry Clean Only.',
+      fitNote: doc.fit || 'Tailored couture fit. True to luxury size standards.'
+    },
+    washCare: doc.care?.washCare || doc.washCare || 'Strictly Dry Clean Only. Store wrapped in the complimentary pure cotton muslin garment bag away from direct sunlight.',
+    fit: doc.care?.fitNote || doc.fit || 'Tailored couture fit. Designed to gently sculpt the bust and waist while allowing effortless regal movement.',
+    shippingPolicy: Array.isArray(doc.shippingPolicy) && doc.shippingPolicy.length > 0
+      ? doc.shippingPolicy
+      : [
+          'Complimentary air express shipping on all domestic orders across India.',
+          'Ready-to-ship garments dispatch within 24 to 48 business hours.',
+          'Made-to-order couture takes 10 to 14 days for hand-embroidery and tailoring.',
+          'Return or exchange within 7 days of delivery with original tags intact.'
+        ],
+    collections: doc.collections || {
+      isBestSeller: false,
+      isNewArrival: false,
+      isFeatured: false
+    }
   };
 }
 
@@ -98,6 +170,75 @@ export const productService = {
       return getLocalByCategory(params.category);
     }
     return fallbackProducts;
+  },
+
+  /**
+   * Fetch Best Sellers collection from MongoDB (supports category tabs)
+   */
+  async getBestSellers(category?: string): Promise<Product[]> {
+    try {
+      const url = new URL(`${API_BASE_URL}/products/collections/best-sellers`);
+      if (category && category !== 'all') {
+        url.searchParams.append('category', category);
+      }
+      url.searchParams.append('limit', '20');
+
+      const response = await fetch(url.toString(), {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data)) {
+          return result.data.map(normalizeProduct);
+        }
+      }
+    } catch (err) {
+      console.warn('[ProductService] Failed to fetch Best Sellers from API:', err);
+    }
+    return [];
+  },
+
+  /**
+   * Fetch New Arrivals collection from MongoDB
+   */
+  async getNewArrivals(): Promise<Product[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/products/collections/new-arrivals?limit=20`, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data)) {
+          return result.data.map(normalizeProduct);
+        }
+      }
+    } catch (err) {
+      console.warn('[ProductService] Failed to fetch New Arrivals from API:', err);
+    }
+    return [];
+  },
+
+  /**
+   * Fetch Featured Designs collection from MongoDB
+   */
+  async getFeaturedProducts(): Promise<Product[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/products/collections/featured?limit=12`, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data)) {
+          return result.data.map(normalizeProduct);
+        }
+      }
+    } catch (err) {
+      console.warn('[ProductService] Failed to fetch Featured Designs from API:', err);
+    }
+    return [];
   },
 
   /**
@@ -141,7 +282,7 @@ export const productService = {
       console.warn('[ProductService] Failed to fetch related products from API, falling back:', err);
     }
 
-    const currentLocal = getLocalBySlug(productId) || fallbackProducts.find(p => p.id === productId);
+    const currentLocal = getLocalBySlug(productId) || fallbackProducts.find((p) => p.id === productId);
     if (currentLocal) {
       return getLocalRelated(currentLocal, limit);
     }
@@ -207,4 +348,3 @@ export const productService = {
     return getLocalCategoryMeta(slug);
   }
 };
-

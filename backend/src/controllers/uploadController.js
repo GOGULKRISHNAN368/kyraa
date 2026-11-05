@@ -12,7 +12,10 @@ exports.uploadImage = async (req, res, next) => {
       });
     }
 
-    const folder = req.body.folder || 'kyraastyle/products';
+    const categorySlug = req.body.categorySlug || 'general';
+    const productSlug = req.body.productSlug || 'misc';
+    const folder = req.body.folder || `kyraastyle/products/${categorySlug}/${productSlug}`;
+
     const result = await uploadToCloudinary(req.file.path, folder);
 
     // Clean up temporary local file
@@ -29,12 +32,58 @@ exports.uploadImage = async (req, res, next) => {
       data: result
     });
   } catch (error) {
-    // Attempt cleanup if failed
     if (req.file && fs.existsSync(req.file.path)) {
       try {
         fs.unlinkSync(req.file.path);
       } catch { }
     }
+    next(error);
+  }
+};
+
+// @desc    Upload multiple images to Cloudinary
+// @route   POST /api/upload/multiple
+exports.uploadMultipleImages = async (req, res, next) => {
+  try {
+    const files = req.files || [];
+    if (!files || files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please select one or more images to upload.'
+      });
+    }
+
+    const categorySlug = req.body.categorySlug || 'general';
+    const productSlug = req.body.productSlug || 'misc';
+    const folder = req.body.folder || `kyraastyle/products/${categorySlug}/${productSlug}`;
+
+    const results = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      try {
+        const uploaded = await uploadToCloudinary(file.path, folder);
+        results.push({
+          url: uploaded.url,
+          publicId: uploaded.publicId,
+          position: i + 1,
+          isPrimary: i === 0,
+          alt: file.originalname.replace(/\.[^/.]+$/, '')
+        });
+      } finally {
+        if (fs.existsSync(file.path)) {
+          try {
+            fs.unlinkSync(file.path);
+          } catch { }
+        }
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      count: results.length,
+      data: results
+    });
+  } catch (error) {
     next(error);
   }
 };
@@ -54,4 +103,3 @@ exports.deleteImage = async (req, res, next) => {
     next(error);
   }
 };
-

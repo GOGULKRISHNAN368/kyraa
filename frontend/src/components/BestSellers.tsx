@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
+import { productService } from '../services/productService';
 
 export interface BestSellerProduct {
   id: string;
@@ -188,11 +189,56 @@ export const BestSellers: React.FC = () => {
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [selectedProduct, setSelectedProduct] = useState<BestSellerProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('M');
+  const [apiProducts, setApiProducts] = useState<BestSellerProduct[] | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const filteredProducts = activeCategory === 'all'
-    ? BEST_SELLERS
-    : BEST_SELLERS.filter((p) => p.category === activeCategory);
+  // Sync with MongoDB collections API
+  useEffect(() => {
+    let isMounted = true;
+    productService.getBestSellers(activeCategory).then((items) => {
+      if (isMounted && items && items.length > 0) {
+        const mapped: BestSellerProduct[] = items.map((p) => {
+          let catKey: 'anarkalis' | 'gowns' | 'salwars' | 'kurtis' = 'anarkalis';
+          const c = (p.category || '').toLowerCase();
+          if (c.includes('gown')) catKey = 'gowns';
+          else if (c.includes('salwar') || c.includes('sharara')) catKey = 'salwars';
+          else if (c.includes('kurta') || c.includes('dress')) catKey = 'kurtis';
+          else if (c.includes('anarkali')) catKey = 'anarkalis';
+
+          return {
+            id: p.slug || p.id,
+            name: p.name,
+            designer: p.designer || p.brand || 'KYRAA ATELIER',
+            category: catKey,
+            categoryLabel: p.categoryTitle || p.category,
+            price: `₹${p.price.toLocaleString('en-IN')}`,
+            originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
+            discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
+            rating: p.rating,
+            reviewsCount: p.reviewsCount,
+            tag: (p.tag as any) || 'BESTSELLER',
+            image: p.images[0] || '',
+            hoverImage: p.images[1] || p.images[0] || '',
+            description: p.description
+          };
+        });
+        setApiProducts(mapped);
+      } else if (isMounted && items && items.length === 0 && activeCategory !== 'all') {
+        setApiProducts([]);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [activeCategory]);
+
+  const filteredProducts = apiProducts !== null
+    ? (activeCategory === 'all'
+        ? apiProducts
+        : apiProducts.filter((p) => p.category === activeCategory))
+    : (activeCategory === 'all'
+        ? BEST_SELLERS
+        : BEST_SELLERS.filter((p) => p.category === activeCategory));
 
   const toggleWishlist = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
