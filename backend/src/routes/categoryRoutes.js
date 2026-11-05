@@ -12,3 +12,4 @@ router.route('/:slug')
   .get(getCategoryBySlug);
 
 module.exports = router;
+

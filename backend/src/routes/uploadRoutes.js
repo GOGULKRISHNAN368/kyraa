@@ -42,3 +42,4 @@ router.post('/', upload.single('image'), uploadImage);
 router.delete('/:publicId', deleteImage);
 
 module.exports = router;
+

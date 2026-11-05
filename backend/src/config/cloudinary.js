@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 const cloudinary = require('cloudinary').v2;
 
 cloudinary.config({
@@ -8,3 +9,4 @@ cloudinary.config({
 });
 
 module.exports = cloudinary;
+

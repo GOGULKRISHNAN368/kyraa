@@ -26,3 +26,4 @@ router.route('/:id/related')
   .get(getRelatedProducts);
 
 module.exports = router;
+

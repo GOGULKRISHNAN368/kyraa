@@ -12,3 +12,4 @@ This folder is reserved for the future Kyraa Admin Management Portal.
   - Karigar Embroidery & Custom Size Order Workflows
 
 The admin dashboard will connect directly to the Kyraa Backend REST APIs (`/api/products`, `/api/categories`, `/api/upload`).
+

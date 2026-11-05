@@ -204,3 +204,4 @@ export const productService = {
     return getLocalCategoryMeta(slug);
   }
 };
+

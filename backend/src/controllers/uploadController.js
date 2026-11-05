@@ -33,7 +33,7 @@ exports.uploadImage = async (req, res, next) => {
     if (req.file && fs.existsSync(req.file.path)) {
       try {
         fs.unlinkSync(req.file.path);
-      } catch {}
+      } catch { }
     }
     next(error);
   }
@@ -54,3 +54,4 @@ exports.deleteImage = async (req, res, next) => {
     next(error);
   }
 };
+

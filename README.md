@@ -118,3 +118,4 @@ VITE_API_BASE_URL=http://localhost:5000/api
 * **No Exposed Credentials**: Secrets are strictly kept in `backend/.env` and excluded from version control via `.gitignore`.
 * **Zero UI Disruption**: The customer experience, typography, animations, shopping bag, and responsive design remain 100% identical.
 * **Fault-Tolerant Data Flow**: If the backend is restarting or under maintenance, the frontend automatically falls back to cached data, guaranteeing 100% uptime for shoppers.
+
