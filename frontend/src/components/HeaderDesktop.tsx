@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRIMARY_NAV } from '../data';
 import { useCart } from '../context/CartContext';
-import { ChevronDown, MapPin, User, Heart, ShoppingBag } from 'lucide-react';
+import { ChevronDown, MapPin, User, Heart, ShoppingBag, Search, Camera, MessageCircle } from 'lucide-react';
 
 export const HeaderDesktop: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -14,15 +14,8 @@ export const HeaderDesktop: React.FC = () => {
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
       {/* Main Bar */}
       <div className="wrapperContainer flex items-center justify-between h-[64px]">
-        {/* Left: Brand Logo & Currency */}
+        {/* Left: Currency */}
         <div className="flex items-center gap-x-5">
-          <Link to="/" className="block">
-            {/* Elegant Terracotta Aza Logo */}
-            <span className="font-serif font-bold text-[34px] tracking-tight text-[#c04c36] leading-none select-none">
-              aza
-            </span>
-          </Link>
-
           {/* Currency Dropdown */}
           <div className="relative">
             <button
@@ -57,10 +50,7 @@ export const HeaderDesktop: React.FC = () => {
             onSubmit={(e) => e.preventDefault()}
             className="flex items-center border border-gray-200 rounded-sm hover:border-gray-400 focus-within:border-black transition-colors px-3 py-1.5 bg-white"
           >
-            <span
-              className="bgImages w-[16px] h-[16px] mr-2.5 flex-shrink-0 opacity-60"
-              style={{ backgroundPosition: '-241px -268.5px' }}
-            />
+            <Search className="w-4 h-4 mr-2.5 text-gray-400 flex-shrink-0" />
             <input
               type="search"
               placeholder="Search for products, brands and more"
@@ -68,10 +58,7 @@ export const HeaderDesktop: React.FC = () => {
             />
             {/* Image Search Button */}
             <div className="flex items-center pl-2.5 gap-x-1.5 border-l border-gray-300 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
-              <span
-                className="bgImages w-4 h-3.5 flex-shrink-0"
-                style={{ backgroundPosition: '-216px -269px' }}
-              />
+              <Camera className="w-4 h-3.5 text-gray-500 flex-shrink-0" />
               <span className="text-xs font-light text-gray-600 hidden xl:inline">Image Search</span>
             </div>
           </form>
@@ -125,13 +112,10 @@ export const HeaderDesktop: React.FC = () => {
             href="https://api.whatsapp.com/send?phone=918754170514"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center hover:scale-105 transition-transform"
+            className="flex items-center hover:scale-105 transition-transform text-emerald-600"
             title="WhatsApp Styling Assistance (+91 8754170514)"
           >
-            <span
-              className="bgImages w-6 h-6"
-              style={{ backgroundPosition: '-375px -199px' }}
-            />
+            <MessageCircle className="w-5 h-5" />
           </a>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_CATEGORIES } from '../data';
 import { useCart } from '../context/CartContext';
-import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle } from 'lucide-react';
+import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, Menu, Search, Camera, ChevronDown } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,57 +25,37 @@ export const HeaderMobile: React.FC = () => {
       <header className="sticky top-0 z-[100] lg:hidden bg-white shadow-[0px_1px_3px_0px_rgba(66,66,66,0.12)]">
         {/* Top Icons Bar */}
         <div className="flex items-center justify-between px-3 pt-3 pb-2.5">
-          {/* Left: Hamburger + Logo + Currency */}
-          <div className="flex items-center gap-x-2.5">
+          {/* Left: Hamburger + Currency */}
+          <div className="flex items-center gap-x-3">
             <button
               onClick={() => setMenuOpen(true)}
-              className="w-6 h-5 flex items-center justify-center p-0 cursor-pointer"
+              className="flex items-center justify-center p-1 text-gray-800 hover:text-black cursor-pointer"
               aria-label="Open Menu"
             >
-              <span
-                className="bgImages block w-5 h-[18px]"
-                style={{ backgroundPosition: '-361px -312px' }}
-              />
+              <Menu className="w-5 h-5 stroke-[1.8]" />
             </button>
 
-            <Link to="/" className="block">
-              <span
-                className="bgImages block w-[78px] h-[26px]"
-                style={{ backgroundPosition: '-550px -10px' }}
-                aria-label="Aza Fashions"
-              />
-            </Link>
-
             {/* Currency Pill */}
-            <div className="ml-1">
+            <div>
               <button className="flex items-center text-[12px] text-gray-700 font-medium">
                 <span>INR ₹</span>
-                <span
-                  className="bgImages block w-2 h-2 ml-0.5"
-                  style={{ backgroundPosition: '-444px -269px' }}
-                />
+                <ChevronDown className="w-3 h-3 ml-0.5 text-gray-400" />
               </button>
             </div>
           </div>
 
           {/* Right: Wishlist + Bag */}
           <div className="flex items-center gap-x-3.5">
-            <Link to="/collection/women/lehengas" className="block relative" title="Wishlist">
-              <span
-                className="bgImages block w-[20px] h-[19px]"
-                style={{ backgroundPosition: '-301px -313px' }}
-              />
+            <Link to="/collection/women/lehengas" className="block relative text-gray-700 hover:text-black" title="Wishlist">
+              <Heart className="w-5 h-5 stroke-[1.6]" />
             </Link>
             <button
               onClick={openCart}
-              className="block relative cursor-pointer focus:outline-none"
+              className="block relative cursor-pointer focus:outline-none text-gray-700 hover:text-black"
               title="Shopping Bag"
               aria-label={`Shopping Bag (${totalCount} items)`}
             >
-              <span
-                className="bgImages block w-[20px] h-[19px]"
-                style={{ backgroundPosition: '-301px -285px' }}
-              />
+              <ShoppingBag className="w-5 h-5 stroke-[1.6]" />
               {totalCount > 0 && (
                 <span className="absolute -top-1 -right-1.5 bg-[#6B1D2F] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
                   {totalCount}
@@ -124,20 +104,14 @@ export const HeaderMobile: React.FC = () => {
         {/* Mobile Search Bar */}
         <div className="px-3 pb-2 pt-1 border-b border-gray-100">
           <div className="flex items-center bg-[#f5f5f5] rounded-xs px-3 py-1.5 border border-transparent focus-within:border-black transition-colors">
-            <span
-              className="bgImages w-4 h-4 mr-2.5 flex-shrink-0"
-              style={{ backgroundPosition: '-241px -268.5px' }}
-            />
+            <Search className="w-4 h-4 mr-2.5 text-gray-400 flex-shrink-0" />
             <input
               type="search"
               placeholder="Search for products, brands and more"
               className="w-full text-xs placeholder:text-gray-400 bg-transparent focus:outline-none"
             />
             <button className="flex items-center pl-2 ml-1 border-l border-gray-300 flex-shrink-0">
-              <span
-                className="bgImages w-4 h-3.5"
-                style={{ backgroundPosition: '-216px -269px' }}
-              />
+              <Camera className="w-4 h-3.5 text-gray-500" />
             </button>
           </div>
         </div>
@@ -156,15 +130,10 @@ export const HeaderMobile: React.FC = () => {
           <div className="relative w-4/5 max-w-[320px] bg-white h-full flex flex-col shadow-2xl z-10 overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-[#fbfbfb]">
-              <div className="flex items-center gap-x-2">
-                <span
-                  className="bgImages block w-[80px] h-[26px]"
-                  style={{ backgroundPosition: '-550px -10px' }}
-                />
-              </div>
+              <span className="text-sm font-semibold tracking-wide text-gray-800">MENU</span>
               <button
                 onClick={() => setMenuOpen(false)}
-                className="p-1 text-gray-500 hover:text-black"
+                className="p-1 text-gray-500 hover:text-black cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -172,7 +141,7 @@ export const HeaderMobile: React.FC = () => {
 
             {/* User Greeting & Auth */}
             <div className="p-4 bg-gray-50 border-b border-gray-200">
-              <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Kyraa Aza</p>
+              <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Kyraa</p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setMenuOpen(false)}

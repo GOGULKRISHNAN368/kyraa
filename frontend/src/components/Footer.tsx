@@ -9,13 +9,6 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-gray-200">
           {/* Brand & App Download */}
           <div className="lg:col-span-1 flex flex-col items-start">
-            <a href="/" className="block mb-4">
-              <span
-                className="bgImages block w-[100px] h-[30px]"
-                style={{ backgroundPosition: '-444px -12px' }}
-                aria-label="Aza Fashions"
-              />
-            </a>
             <p className="text-xs text-gray-500 font-light leading-relaxed mb-6">
               India's premier luxury multi-designer destination showcasing over 1,500 established and emerging couturiers.
             </p>
