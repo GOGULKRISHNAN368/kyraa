@@ -24,9 +24,9 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     followers: '3,645 followers',
     mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
     thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869941/kyraastyle/Insta_Img/top2.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869942/kyraastyle/Insta_Img/top3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869813/kyraastyle/bestsellers/white-kurti-set.webp'
     ],
     plusCount: 31,
     likes: 1812,
@@ -43,9 +43,9 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     followers: '3,084 followers',
     mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
     thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta2.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869932/kyraastyle/Insta_Img/Kurta3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869783/kyraastyle/bestsellers/black-kurti-set.webp',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg'
     ],
     plusCount: 27,
     likes: 1248,
@@ -62,9 +62,9 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     followers: '2,716 followers',
     mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
     thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869935/kyraastyle/Insta_Img/salwar2.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/salwar3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869811/kyraastyle/bestsellers/pink-salwar-suit.webp',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg'
     ],
     plusCount: 24,
     likes: 986,
@@ -81,9 +81,9 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     followers: '4,152 followers',
     mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
     thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869928/kyraastyle/Insta_Img/Ethnic2.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869929/kyraastyle/Insta_Img/Ethnic3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg'
     ],
     plusCount: 25,
     likes: 2031,
@@ -100,9 +100,9 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     followers: '1,978 followers',
     mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif',
     thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869937/kyraastyle/Insta_Img/Saree_Img2.avif',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869939/kyraastyle/Insta_Img/Saree_Img3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg'
     ],
     plusCount: 27,
     likes: 1574,
@@ -352,7 +352,7 @@ export const KryaaDiaries: React.FC = () => {
                 </header>
 
                 {/* 2. Image Grid: Exactly 2 Columns (Column 1: Main Image, Column 2: 3 Stacked Thumbnails) */}
-                <div className="grid grid-cols-[74%_26%] w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px]">
+                <div className="grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
                   {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
@@ -414,7 +414,7 @@ export const KryaaDiaries: React.FC = () => {
                   </div>
 
                   {/* Column 2: 3 Stacked Thumbnails */}
-                  <div className="flex flex-col gap-[2px] w-full h-full">
+                  <div className="flex flex-col gap-[2px] min-w-0 w-full h-full overflow-hidden">
                     {post.thumbnails.map((thumb, tIdx) => {
                       const isLast = tIdx === 2;
                       const isCurrent = currentMain === thumb;
@@ -422,10 +422,6 @@ export const KryaaDiaries: React.FC = () => {
                       return (
                         <div
                           key={tIdx}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectThumbnail(post.id, thumb);
-                          }}
                           className={`relative flex-1 overflow-hidden bg-gray-200 cursor-pointer ${
                             isCurrent ? 'ring-2 ring-black/70' : 'hover:opacity-90'
                           }`}
@@ -665,7 +661,7 @@ export const KryaaDiaries: React.FC = () => {
               </header>
 
               {/* Image Grid: Exactly 2 Columns (Column 1: Main Image with Arrows, Column 2: 3 Stacked Thumbnails) */}
-              <div className="grid grid-cols-[74%_26%] w-full h-[290px] bg-gray-50 gap-[2px] p-[2px]">
+              <div className="grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[290px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
                 {/* Column 1: Main Image */}
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
@@ -715,13 +711,12 @@ export const KryaaDiaries: React.FC = () => {
                 </div>
 
                 {/* Column 2: 3 Stacked Thumbnails */}
-                <div className="flex flex-col gap-[2px] w-full h-full">
+                <div className="flex flex-col gap-[2px] min-w-0 w-full h-full overflow-hidden">
                   {post.thumbnails.map((thumb, tIdx) => {
                     const isLast = tIdx === 2;
                     return (
                       <div
                         key={tIdx}
-                        onClick={() => handleSelectThumbnail(post.id, thumb)}
                         className="relative flex-1 overflow-hidden bg-gray-200 cursor-pointer"
                       >
                         <img

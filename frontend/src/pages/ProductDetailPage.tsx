@@ -218,9 +218,9 @@ export const ProductDetailPage: React.FC = () => {
         <div className="border-b border-gray-100 bg-[#FAF8F5]">
           <div className="wrapperContainer py-3">
             <nav className="flex items-center gap-1.5 text-xs text-gray-500 font-light overflow-x-auto whitespace-nowrap" aria-label="Breadcrumb">
-              <Link to="/" className="hover:text-gray-900 transition-colors">Home</Link>
+              <Link to="/" className="cursor-pointer hover:text-black transition-colors">Home</Link>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-              <span>Women</span>
+              <Link to="/collection/women/lehengas" className="cursor-pointer hover:text-black transition-colors">Women</Link>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
               <Link
                 to={`/collection/women/${product.category}`}

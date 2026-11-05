@@ -2,6 +2,14 @@ import React from 'react';
 import { NAV_CATEGORIES } from '../data';
 
 export const TopStrip: React.FC = () => {
+  const displayTitles: Record<string, string> = {
+    MEN: 'FESTIVE GLOW',
+    KIDS: 'EVERYDAY ELEGANCE',
+    JEWELLERY: 'FUSION STORIES',
+    ACCESSORIES: 'SALE STEALS',
+    "WHAT'S NEXT?": "WHAT'S NEW"
+  };
+
   return (
     <div className="bg-[#FFF6F0] border-b border-[#f0e4dc] hidden lg:block">
       <div className="wrapperContainer flex items-center justify-between h-[30px] text-[11px] xl:text-xs">
@@ -17,7 +25,7 @@ export const TopStrip: React.FC = () => {
               }`}
             >
               <a href={cat.url} target={cat.external ? '_blank' : '_self'} rel="noreferrer">
-                {cat.title}
+                {displayTitles[cat.title] ?? cat.title}
               </a>
             </li>
           ))}

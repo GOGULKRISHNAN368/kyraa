@@ -241,9 +241,9 @@ export const CategoryPage: React.FC = () => {
         <div className="bg-white border-b border-gray-100">
           <div className="wrapperContainer py-3">
             <nav className="flex items-center gap-2 text-xs text-gray-500 font-light" aria-label="Breadcrumb">
-              <Link to="/" className="hover:text-black transition-colors">Home</Link>
+              <Link to="/" className="cursor-pointer hover:text-black transition-colors">Home</Link>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-              <span>Women</span>
+              <Link to="/" className="cursor-pointer hover:text-black transition-colors">Women</Link>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
               <span className="text-gray-900 font-medium">{currentCategory.title}</span>
             </nav>
