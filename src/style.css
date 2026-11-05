@@ -71,3 +71,24 @@
     padding-right: 4rem;
   }
 }
+
+/* ================= REVIEWS AUTO-SCROLL MARQUEE (RIGHT TO LEFT) ================= */
+@keyframes reviews-marquee-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.reviews-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: reviews-marquee-left 36s linear infinite;
+  will-change: transform;
+}
+
+.reviews-marquee-track:hover {
+  animation-play-state: paused;
+}
