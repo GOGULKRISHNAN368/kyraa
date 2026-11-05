@@ -60,8 +60,22 @@ export const Sidebar: React.FC = () => {
         >
           <Layers className="w-4 h-4 shrink-0" />
           <span>Categories</span>
-          <span className="ml-auto text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">
-            Active
+        </NavLink>
+
+        <NavLink
+          to="/banners"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[#6B1D2F] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`
+          }
+        >
+          <Sparkles className="w-4 h-4 shrink-0 text-[#c5a880]" />
+          <span>Banners</span>
+          <span className="ml-auto text-[10px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full">
+            Hero
           </span>
         </NavLink>
 
@@ -112,3 +126,4 @@ export const Sidebar: React.FC = () => {
     </aside>
   );
 };
+

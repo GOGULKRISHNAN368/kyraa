@@ -159,3 +159,4 @@ export const DeleteCategoryModal: React.FC<DeleteCategoryModalProps> = ({
     </div>
   );
 };
+

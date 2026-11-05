@@ -9,6 +9,7 @@ const errorHandler = require('./middleware/errorHandler');
 // Route files
 const productRoutes = require('./routes/productRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
+const bannerRoutes = require('./routes/bannerRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 
 // Connect to MongoDB Atlas
@@ -64,6 +65,7 @@ app.get('/api/health', (req, res) => {
 // Mount Routes
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/banners', bannerRoutes);
 app.use('/api/upload', uploadRoutes);
 
 // Root Welcome

@@ -39,3 +39,4 @@ export const Navbar: React.FC<NavbarProps> = ({ title, subtitle }) => {
     </header>
   );
 };
+

@@ -1,0 +1,368 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Plus,
+  Search,
+  RefreshCw,
+  Edit2,
+  Trash2,
+  Sparkles,
+  ExternalLink,
+  Monitor,
+  Smartphone,
+  CheckCircle2,
+  Calendar,
+  AlertCircle
+} from 'lucide-react';
+import { AdminBanner } from '../types';
+import { adminBannerService } from '../services/api';
+import { BannerFormModal } from '../components/BannerFormModal';
+import { DeleteBannerModal } from '../components/DeleteBannerModal';
+
+export const BannersPage: React.FC = () => {
+  const [banners, setBanners] = useState<AdminBanner[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Modals
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [bannerToEdit, setBannerToEdit] = useState<AdminBanner | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [bannerToDelete, setBannerToDelete] = useState<AdminBanner | null>(null);
+
+  const fetchBanners = async () => {
+    setIsLoading(true);
+    try {
+      const data = await adminBannerService.getBanners();
+      setBanners(data);
+    } catch (err: any) {
+      console.error('Failed to load banners:', err);
+      showToast('Failed to load banners from backend API', 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBanners();
+  }, []);
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToastMessage(message);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  const handleOpenAdd = () => {
+    setBannerToEdit(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (banner: AdminBanner) => {
+    setBannerToEdit(banner);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDelete = (banner: AdminBanner) => {
+    setBannerToDelete(banner);
+    setIsDeleteOpen(true);
+  };
+
+  const handleToggleStatus = async (banner: AdminBanner) => {
+    try {
+      const updated = await adminBannerService.toggleStatus(banner._id, !banner.isActive);
+      setBanners((prev) =>
+        prev.map((b) => (b._id === banner._id ? { ...b, isActive: updated.isActive } : b))
+      );
+      showToast(`Banner "${banner.name}" is now ${updated.isActive ? 'Active' : 'Inactive'}`);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to toggle status', 'error');
+    }
+  };
+
+  const filteredBanners = banners.filter((b) => {
+    const matchesSearch =
+      b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (b.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (b.subtitle || '').toLowerCase().includes(searchQuery.toLowerCase());
+
+    if (!matchesSearch) return false;
+    if (statusFilter === 'active') return b.isActive === true;
+    if (statusFilter === 'inactive') return b.isActive === false;
+    return true;
+  });
+
+  return (
+    <div className="p-8 max-w-7xl mx-auto space-y-6">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-4 duration-300">
+          <div className="px-4 py-3 bg-gray-900 text-white rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium border border-gray-800">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Banner Management</h1>
+            <span className="text-xs bg-gray-100 text-gray-600 font-semibold px-2.5 py-0.5 rounded-full border border-gray-200">
+              {banners.length} Total
+            </span>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            Manage your homepage hero carousel banners, desktop panoramic art (2.95:1) & mobile portrait art (4:5).
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={fetchBanners}
+            disabled={isLoading}
+            className="p-2.5 text-gray-500 hover:text-gray-800 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+            title="Refresh List"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-gray-400' : ''}`} />
+          </button>
+
+          <button
+            onClick={handleOpenAdd}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>+ ADD BANNER</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filters Toolbar */}
+      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="relative w-full md:w-80">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search banner name, subtitle..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 w-full md:w-auto self-end md:self-center">
+          <button
+            onClick={() => setStatusFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              statusFilter === 'all'
+                ? 'bg-gray-900 text-white shadow-2xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`}
+          >
+            All ({banners.length})
+          </button>
+          <button
+            onClick={() => setStatusFilter('active')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              statusFilter === 'active'
+                ? 'bg-emerald-700 text-white shadow-2xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`}
+          >
+            Active ({banners.filter((b) => b.isActive).length})
+          </button>
+          <button
+            onClick={() => setStatusFilter('inactive')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              statusFilter === 'inactive'
+                ? 'bg-gray-600 text-white shadow-2xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`}
+          >
+            Inactive ({banners.filter((b) => !b.isActive).length})
+          </button>
+        </div>
+      </div>
+
+      {/* Banners Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
+        {isLoading ? (
+          <div className="p-16 text-center space-y-3">
+            <RefreshCw className="w-8 h-8 text-[#6B1D2F] animate-spin mx-auto" />
+            <p className="text-xs text-gray-500 font-medium">Fetching hero banners from MongoDB Atlas...</p>
+          </div>
+        ) : filteredBanners.length === 0 ? (
+          <div className="p-16 text-center space-y-3">
+            <Sparkles className="w-10 h-10 text-gray-300 mx-auto" />
+            <h3 className="text-sm font-semibold text-gray-800">No banners found</h3>
+            <p className="text-xs text-gray-400 max-w-sm mx-auto">
+              {searchQuery
+                ? `No results match "${searchQuery}". Try another keyword.`
+                : 'Get started by creating your first hero carousel banner.'}
+            </p>
+            {!searchQuery && (
+              <button
+                onClick={handleOpenAdd}
+                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B1D2F] text-white text-xs font-semibold rounded-xl shadow-xs"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>+ ADD BANNER</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-gray-50/70 border-b border-gray-200 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                  <th className="py-3.5 px-4">Desktop Banner (2.95:1)</th>
+                  <th className="py-3.5 px-4 text-center">Mobile (4:5)</th>
+                  <th className="py-3.5 px-5">Banner Name & Details</th>
+                  <th className="py-3.5 px-4">Link Destination</th>
+                  <th className="py-3.5 px-4 text-center">Order</th>
+                  <th className="py-3.5 px-4 text-center">Visibility</th>
+                  <th className="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-xs">
+                {filteredBanners.map((banner) => (
+                  <tr key={banner._id} className="hover:bg-gray-50/70 transition-colors group">
+                    {/* Desktop Banner Preview in 2.95:1 Aspect */}
+                    <td className="py-3 px-4">
+                      <div className="w-40 aspect-[2.95/1] rounded-lg overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80 shrink-0 relative group-hover:scale-102 transition-transform">
+                        <img
+                          src={banner.desktopImage?.url}
+                          alt={banner.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </td>
+
+                    {/* Mobile Banner Preview in 4:5 Aspect */}
+                    <td className="py-3 px-4 text-center">
+                      <div className="inline-block w-10 aspect-[4/5] rounded-md overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80">
+                        <img
+                          src={banner.mobileImage?.url || banner.desktopImage?.url}
+                          alt={banner.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </td>
+
+                    {/* Name & Details */}
+                    <td className="py-3 px-5">
+                      <div className="font-semibold text-gray-900 group-hover:text-[#6B1D2F] transition-colors">
+                        {banner.name}
+                      </div>
+                      {banner.subtitle && (
+                        <div className="text-[11px] text-gray-500 line-clamp-1 max-w-xs mt-0.5">
+                          {banner.subtitle}
+                        </div>
+                      )}
+                      {banner.designersList && (
+                        <div className="text-[10px] text-gray-400 font-mono line-clamp-1 max-w-xs mt-0.5">
+                          {banner.designersList}
+                        </div>
+                      )}
+                    </td>
+
+                    {/* Link */}
+                    <td className="py-3 px-4">
+                      <a
+                        href={`http://localhost:5173${banner.link || ''}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-600 hover:text-[#6B1D2F] hover:underline"
+                      >
+                        <span className="truncate max-w-[150px]">{banner.link || '/'}</span>
+                        <ExternalLink className="w-3 h-3 text-gray-400 shrink-0" />
+                      </a>
+                    </td>
+
+                    {/* Display Order */}
+                    <td className="py-3 px-4 text-center">
+                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-700 font-bold font-mono text-xs">
+                        {banner.displayOrder || 0}
+                      </span>
+                    </td>
+
+                    {/* Visibility Status */}
+                    <td className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(banner)}
+                        title={`Click to ${banner.isActive ? 'Deactivate' : 'Activate'}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                          banner.isActive
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            banner.isActive ? 'bg-emerald-500' : 'bg-gray-400'
+                          }`}
+                        />
+                        <span>{banner.isActive ? 'Active' : 'Inactive'}</span>
+                      </button>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="py-3 px-5 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => handleOpenEdit(banner)}
+                          className="p-1.5 text-gray-500 hover:text-[#6B1D2F] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                          title="Edit Banner"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleOpenDelete(banner)}
+                          className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="Delete Banner"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <BannerFormModal
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSuccess={() => {
+          setIsFormOpen(false);
+          fetchBanners();
+          showToast(
+            bannerToEdit
+              ? 'Banner updated successfully!'
+              : 'Banner created and uploaded to Cloudinary successfully!'
+          );
+        }}
+        bannerToEdit={bannerToEdit}
+      />
+
+      <DeleteBannerModal
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        onSuccess={() => {
+          setIsDeleteOpen(false);
+          fetchBanners();
+          showToast('Banner deleted successfully.');
+        }}
+        banner={bannerToDelete}
+      />
+    </div>
+  );
+};
