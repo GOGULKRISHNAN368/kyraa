@@ -22,20 +22,34 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // CORS configuration
-const allowedOrigins = [
-  process.env.FRONTEND_URL || 'http://localhost:5173',
+const configuredOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim().replace(/\/$/, ''))
+  : [];
+
+const defaultAllowed = [
   'http://localhost:5173',
   'http://localhost:5175',
   'http://localhost:3000',
   'http://127.0.0.1:5173',
-  'http://127.0.0.1:5175'
+  'http://127.0.0.1:5175',
+  'https://kyraastyle.vercel.app',
+  'https://admin-five-theta-33.vercel.app'
 ];
+
+const allowedOrigins = [...new Set([...configuredOrigins, ...defaultAllowed])];
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, postman)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) return callback(null, true);
+      
+      const cleanOrigin = origin.replace(/\/$/, '');
+      if (
+        allowedOrigins.includes(cleanOrigin) ||
+        cleanOrigin.endsWith('.vercel.app') ||
+        cleanOrigin.includes('localhost')
+      ) {
         callback(null, true);
       } else {
         callback(null, true); // Dev-friendly permissive CORS
