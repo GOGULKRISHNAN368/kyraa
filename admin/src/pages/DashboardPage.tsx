@@ -30,9 +30,9 @@ export const DashboardPage: React.FC = () => {
   const totalProducts = categories.reduce((sum, c) => sum + (c.itemCount || 0), 0);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-3xl p-8 text-white relative overflow-hidden shadow-lg">
+      <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white relative overflow-hidden shadow-lg">
         <div className="relative z-10 max-w-xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#c5a880] text-xs font-semibold backdrop-blur-xs border border-white/10">
             <Sparkles className="w-3.5 h-3.5" />

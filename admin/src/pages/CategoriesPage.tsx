@@ -100,7 +100,7 @@ export const CategoriesPage: React.FC = () => {
   });
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-4 duration-300">
@@ -125,11 +125,11 @@ export const CategoriesPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
             onClick={fetchCategories}
             disabled={isLoading}
-            className="p-2.5 text-gray-500 hover:text-gray-800 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-2xs"
+            className="p-2.5 text-gray-500 hover:text-gray-800 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-2xs shrink-0 cursor-pointer"
             title="Refresh List"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-gray-400' : ''}`} />
@@ -137,7 +137,7 @@ export const CategoriesPage: React.FC = () => {
 
           <button
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ ADD CATEGORY</span>
@@ -160,10 +160,10 @@ export const CategoriesPage: React.FC = () => {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 w-full md:w-auto self-end md:self-center">
+        <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'all'
                 ? 'bg-gray-900 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -173,7 +173,7 @@ export const CategoriesPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'active'
                 ? 'bg-emerald-700 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -183,7 +183,7 @@ export const CategoriesPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('inactive')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'inactive'
                 ? 'bg-gray-600 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -221,8 +221,109 @@ export const CategoriesPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <>
+            {/* Mobile Cards View (< md) */}
+            <div className="block md:hidden divide-y divide-gray-100">
+              {filteredCategories.map((cat) => {
+                const imageUrl = cat.image?.url || cat.heroImage;
+                return (
+                  <div key={cat._id} className="p-4 space-y-3 hover:bg-gray-50/70 transition-colors">
+                    <div className="flex gap-3.5 items-start">
+                      {/* Arched Dome Thumbnail */}
+                      <div className="w-16 aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80 shrink-0">
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={cat.name || cat.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[9px] text-gray-400">
+                            No img
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Details */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-semibold text-gray-900 text-sm truncate">
+                            {cat.name || cat.title}
+                          </h3>
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 text-gray-700 font-bold font-mono text-[11px] shrink-0">
+                            #{cat.displayOrder || 0}
+                          </span>
+                        </div>
+
+                        <a
+                          href={`https://kyraastyle.vercel.app/collection/women/${cat.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-500 hover:text-[#6B1D2F] truncate mt-0.5"
+                        >
+                          <span>/collection/women/{cat.slug}</span>
+                          <ExternalLink className="w-3 h-3 text-gray-400 shrink-0" />
+                        </a>
+
+                        {cat.description && (
+                          <p className="text-[11px] text-gray-400 line-clamp-1 mt-1">
+                            {cat.description}
+                          </p>
+                        )}
+
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-700">
+                            <ShoppingBag className="w-3 h-3 text-gray-400" />
+                            <span>{cat.itemCount ?? 0} dresses</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Status & Actions Footer */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(cat)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                          cat.isActive
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            cat.isActive ? 'bg-emerald-500' : 'bg-gray-400'
+                          }`}
+                        />
+                        <span>{cat.isActive ? 'Active' : 'Inactive'}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => handleOpenEdit(cat)}
+                          className="flex items-center gap-1 px-3 py-1.5 text-gray-700 hover:text-[#6B1D2F] bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleOpenDelete(cat)}
+                          className="flex items-center gap-1 px-3 py-1.5 text-rose-600 hover:bg-rose-50 bg-rose-50/50 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50/70 border-b border-gray-200 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                   <th className="py-3.5 px-5">Image (Dome Aspect)</th>
@@ -344,7 +445,8 @@ export const CategoriesPage: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

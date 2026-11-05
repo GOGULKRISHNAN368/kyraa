@@ -167,10 +167,10 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-gray-100 overflow-hidden animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl w-full max-w-4xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col border-0 sm:border border-gray-100 overflow-hidden animate-in fade-in duration-200">
         {/* Modal Header */}
-        <div className="px-6 py-4.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70 shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70 shrink-0">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
               {isEditing ? `Edit Category: ${categoryToEdit?.name || categoryToEdit?.title}` : 'Add New Category'}

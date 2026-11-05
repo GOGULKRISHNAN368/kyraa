@@ -608,10 +608,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const primaryImage = images.find((i) => i.isPrimary)?.url || images[0]?.url;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-gray-100 flex flex-col max-h-[92vh] overflow-hidden transform transition-all my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 lg:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+      <div className="bg-white sm:rounded-2xl max-w-5xl w-full h-full sm:h-auto sm:max-h-[92vh] shadow-2xl border-0 sm:border border-gray-100 flex flex-col overflow-hidden transform transition-all my-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#FAF8F5]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 bg-[#FAF8F5] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#6B1D2F] text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-5 h-5 text-[#c5a880]" />
@@ -634,7 +634,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200 bg-gray-50/70 px-6 gap-2 overflow-x-auto scrollbar-none text-xs font-medium">
+        <div className="flex border-b border-gray-200 bg-gray-50/70 px-3 sm:px-6 gap-2 overflow-x-auto scrollbar-none text-xs font-medium">
           <button
             type="button"
             onClick={() => setActiveTab('basic')}
@@ -916,6 +916,68 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           {/* TAB 2: GALLERY */}
           {activeTab === 'images' && (
             <div className="space-y-6 animate-in fade-in">
+              {/* IMAGE DIMENSION SPECIFICATIONS PANEL FOR DESKTOP & MOBILE */}
+              <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50/50 rounded-2xl border border-amber-200/90 shadow-xs">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="p-1 rounded-md bg-[#6B1D2F] text-white">
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </span>
+                  <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                    Recommended Image Dimensions (Desktop & Mobile)
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mt-2.5">
+                  <div className="p-3 bg-white/95 rounded-xl border border-amber-200/70 shadow-xs">
+                    <span className="text-[10px] font-bold text-[#8c6b3e] uppercase tracking-wider block">
+                      Desktop Display (Retina)
+                    </span>
+                    <span className="font-mono font-bold text-gray-900 text-sm block mt-0.5">
+                      1200 × 1600 px
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-0.5 block">
+                      Portrait 3:4 Aspect Ratio (HD)
+                    </span>
+                  </div>
+
+                  <div className="p-3 bg-white/95 rounded-xl border border-amber-200/70 shadow-xs">
+                    <span className="text-[10px] font-bold text-[#8c6b3e] uppercase tracking-wider block">
+                      Mobile Display (Phones)
+                    </span>
+                    <span className="font-mono font-bold text-gray-900 text-sm block mt-0.5">
+                      900 × 1200 px
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-0.5 block">
+                      Optimized for fast mobile loading
+                    </span>
+                  </div>
+
+                  <div className="p-3 bg-white/95 rounded-xl border border-amber-200/70 shadow-xs">
+                    <span className="text-[10px] font-bold text-[#8c6b3e] uppercase tracking-wider block">
+                      Cloth / Hover Photo
+                    </span>
+                    <span className="font-mono font-bold text-gray-900 text-sm block mt-0.5">
+                      1200 × 1600 px
+                    </span>
+                    <span className="text-[10px] text-gray-500 mt-0.5 block">
+                      Must match 3:4 ratio for smooth swap
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 pt-2 border-t border-amber-200/50 flex flex-wrap items-center justify-between text-[11px] text-gray-600 gap-2">
+                  <span>
+                    <strong>File Formats:</strong> JPEG, PNG, WEBP, AVIF
+                  </span>
+                  <span>
+                    <strong>Max File Size:</strong> 10 MB per image
+                  </span>
+                  <span>
+                    <strong>Cloudinary Auto-optimization:</strong> Enabled
+                  </span>
+                </div>
+              </div>
+
               {/* Dedicated Cloth / Hover Image Section */}
               <div className="p-4 bg-amber-50/70 rounded-2xl border border-amber-200/90 space-y-3">
                 <div className="flex items-center justify-between">
@@ -1792,8 +1854,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             </div>
           )}
 
-          {/* Footer Controls */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+          {/* Footer Controls (Sticky at bottom for mobile & desktop) */}
+          <div className="flex items-center justify-between p-4 sm:p-5 bg-[#FAF8F5] border-t border-gray-100 shrink-0">
             <button
               type="button"
               onClick={onClose}

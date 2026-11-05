@@ -3,7 +3,7 @@ import { Database, Cloud, Globe, ShieldCheck } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 tracking-tight">System Settings</h1>
         <p className="text-xs text-gray-500 mt-1">

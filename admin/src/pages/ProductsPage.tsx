@@ -134,7 +134,7 @@ export const ProductsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* ================= 1. HEADER & ACTION BUTTONS ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -151,11 +151,11 @@ export const ProductsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+            className="p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors shrink-0"
             title="Refresh Catalog"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -166,7 +166,7 @@ export const ProductsPage: React.FC = () => {
               setSelectedProduct(null);
               setIsFormOpen(true);
             }}
-            className="px-5 py-2.5 bg-[#6B1D2F] hover:bg-[#521422] text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
+            className="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 bg-[#6B1D2F] hover:bg-[#521422] text-white rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
           >
             <Plus className="w-4 h-4" />
             <span>+ ADD DRESS</span>
@@ -175,7 +175,7 @@ export const ProductsPage: React.FC = () => {
       </div>
 
       {/* ================= 2. STATS OVERVIEW CARDS ================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         <div className="p-3.5 bg-white rounded-xl border border-gray-200/80 shadow-xs">
           <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Total Catalog</span>
           <span className="text-xl font-bold text-gray-900 mt-1 block">{stats.totalProducts}</span>
@@ -209,9 +209,9 @@ export const ProductsPage: React.FC = () => {
 
       {/* ================= 3. SEARCH & FILTERS BAR ================= */}
       <div className="p-4 bg-white rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
           {/* Search Box */}
-          <div className="sm:col-span-5 relative">
+          <div className="sm:col-span-2 lg:col-span-5 relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
             <input
               type="text"
@@ -226,7 +226,7 @@ export const ProductsPage: React.FC = () => {
           </div>
 
           {/* Category Filter */}
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-1 lg:col-span-3">
             <select
               value={selectedCategory}
               onChange={(e) => {
@@ -245,7 +245,7 @@ export const ProductsPage: React.FC = () => {
           </div>
 
           {/* Status Filter */}
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-1 lg:col-span-2">
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -261,7 +261,7 @@ export const ProductsPage: React.FC = () => {
           </div>
 
           {/* Collection Pills Filter */}
-          <div className="sm:col-span-2 flex justify-end">
+          <div className="sm:col-span-2 lg:col-span-2">
             <select
               value={selectedCollection}
               onChange={(e) => {
@@ -281,7 +281,189 @@ export const ProductsPage: React.FC = () => {
 
       {/* ================= 4. PRODUCTS DATA TABLE ================= */}
       <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile View: Responsive Card List (< md) */}
+        <div className="block md:hidden">
+          {isLoading ? (
+            <div className="py-16 text-center text-gray-400">
+              <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#6B1D2F] mb-2" />
+              <span className="text-xs">Loading dresses catalog...</span>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="py-16 px-4 text-center text-gray-500">
+              <ShoppingBag className="w-10 h-10 mx-auto text-gray-300 mb-2" />
+              <p className="font-semibold text-gray-700 text-sm">No dresses match your filters</p>
+              <p className="text-xs text-gray-400 mt-1">Try resetting the category or search keywords.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {products.map((item) => {
+                const thumbnail =
+                  item.images?.find((img) => img.isPrimary)?.url ||
+                  item.images?.[0]?.url ||
+                  item.thumbnail ||
+                  '';
+
+                const price = Number(item.price) || Number(item.pricing?.sellingPrice) || 0;
+                const origPrice = Number(item.originalPrice) || Number(item.pricing?.originalPrice) || price;
+                const discountPct =
+                  item.discountPercent ||
+                  (origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0);
+
+                const hasClothImage = Boolean(item.clothImage || item.hoverImage || (item.images && item.images.length > 1));
+
+                return (
+                  <div key={item._id || item.productId} className="p-4 space-y-3 hover:bg-amber-50/20 transition-colors">
+                    <div className="flex gap-3.5">
+                      {/* Image Thumbnail (Portrait 3:4) */}
+                      <div className="relative w-20 h-28 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0 shadow-2xs">
+                        {thumbnail ? (
+                          <img
+                            src={thumbnail}
+                            alt={item.name}
+                            className="w-full h-full object-cover object-top"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
+                            No Img
+                          </div>
+                        )}
+                        {item.images && item.images.length > 1 && (
+                          <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[9px] font-mono px-1 rounded-xs">
+                            +{item.images.length}
+                          </span>
+                        )}
+                        {hasClothImage && (
+                          <span className="absolute top-1 left-1 bg-amber-700/90 text-white text-[8px] font-bold px-1 py-0.5 rounded-xs" title="Has Cloth Hover Image">
+                            Cloth
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Product Info */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold text-[#8c6b3e] uppercase tracking-wider truncate">
+                              {item.brand || item.designer || 'KYRAA ATELIER'}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-gray-100 text-gray-700 border border-gray-200 shrink-0">
+                              {item.categoryTitle || item.category}
+                            </span>
+                          </div>
+                          <h3 className="font-semibold text-gray-950 text-sm line-clamp-2 mt-0.5 leading-snug">
+                            {item.name}
+                          </h3>
+                          <div className="text-[10px] text-gray-400 font-mono mt-1 flex items-center gap-1.5 flex-wrap">
+                            <span>SKU: {item.sku || item.productId}</span>
+                            <span>•</span>
+                            <span>{item.availability || 'Ready to Ship'}</span>
+                          </div>
+                        </div>
+
+                        {/* Price */}
+                        <div className="mt-2 flex items-baseline gap-2">
+                          <span className="font-bold text-gray-950 text-base font-sans">
+                            ₹{price.toLocaleString('en-IN')}
+                          </span>
+                          {discountPct > 0 && (
+                            <>
+                              <span className="text-xs text-gray-400 line-through">
+                                ₹{origPrice.toLocaleString('en-IN')}
+                              </span>
+                              <span className="text-[11px] text-emerald-700 font-semibold">
+                                ({discountPct}% off)
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Collection Tags & Status Toggle */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {item.collections?.isBestSeller && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            ★ Best Seller
+                          </span>
+                        )}
+                        {item.collections?.isNewArrival && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                            ✦ New
+                          </span>
+                        )}
+                        {item.collections?.isFeatured && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                            ◆ Featured
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Status Toggle */}
+                      <button
+                        onClick={() => handleToggleStatus(item)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                          item.status === 'active'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200'
+                        }`}
+                      >
+                        {item.status === 'active' ? (
+                          <>
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Active
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="w-3 h-3 text-gray-400" /> Inactive
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Action Buttons Toolbar */}
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      <a
+                        href={`https://kyraastyle.vercel.app/product/${item.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100 text-xs font-medium transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-gray-500" />
+                        <span>View</span>
+                      </a>
+
+                      <button
+                        onClick={() => {
+                          setSelectedProduct(item);
+                          setIsFormOpen(true);
+                        }}
+                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-[#6B1D2F]/20 bg-[#6B1D2F]/5 text-[#6B1D2F] hover:bg-[#6B1D2F]/10 text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setProductToDelete(item);
+                          setIsDeleteOpen(true);
+                        }}
+                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50/50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View: Full 10-Column Data Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             {/* Table Header */}
             <thead className="bg-[#FAF8F5] border-b border-gray-200 text-gray-700 font-semibold uppercase tracking-wider text-[11px]">
@@ -495,24 +677,26 @@ export const ProductsPage: React.FC = () => {
 
         {/* Table Pagination */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 bg-[#FAF8F5]">
+          <div className="p-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 bg-[#FAF8F5]">
             <span>
               Showing Page <strong className="text-gray-900">{currentPage}</strong> of{' '}
               <strong className="text-gray-900">{totalPages}</strong> ({totalCount} items)
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-30 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-30 cursor-pointer flex items-center gap-1 font-medium text-xs shadow-2xs"
               >
                 <ChevronLeft className="w-4 h-4" />
+                <span>Previous</span>
               </button>
               <button
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-30 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-30 cursor-pointer flex items-center gap-1 font-medium text-xs shadow-2xs"
               >
+                <span>Next</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>

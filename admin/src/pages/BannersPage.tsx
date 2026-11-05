@@ -95,7 +95,7 @@ export const BannersPage: React.FC = () => {
   });
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-4 duration-300">
@@ -120,11 +120,11 @@ export const BannersPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
             onClick={fetchBanners}
             disabled={isLoading}
-            className="p-2.5 text-gray-500 hover:text-gray-800 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+            className="p-2.5 text-gray-500 hover:text-gray-800 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-2xs shrink-0 cursor-pointer"
             title="Refresh List"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-gray-400' : ''}`} />
@@ -132,7 +132,7 @@ export const BannersPage: React.FC = () => {
 
           <button
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ ADD BANNER</span>
@@ -153,10 +153,10 @@ export const BannersPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-1.5 w-full md:w-auto self-end md:self-center">
+        <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'all'
                 ? 'bg-gray-900 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -166,7 +166,7 @@ export const BannersPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'active'
                 ? 'bg-emerald-700 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -176,7 +176,7 @@ export const BannersPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusFilter('inactive')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
               statusFilter === 'inactive'
                 ? 'bg-gray-600 text-white shadow-2xs'
                 : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -214,8 +214,112 @@ export const BannersPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <>
+            {/* Mobile Cards View (< md) */}
+            <div className="block md:hidden divide-y divide-gray-100">
+              {filteredBanners.map((banner) => (
+                <div key={banner._id} className="p-4 space-y-3 hover:bg-gray-50/70 transition-colors">
+                  {/* Banner Image Preview */}
+                  <div className="space-y-2">
+                    <div className="relative w-full aspect-[2.95/1] rounded-xl overflow-hidden bg-gray-100 border border-gray-200/80 shadow-2xs">
+                      <img
+                        src={banner.desktopImage?.url}
+                        alt={banner.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-2 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded-xs font-medium backdrop-blur-xs flex items-center gap-1">
+                        <Monitor className="w-2.5 h-2.5" /> Desktop
+                      </span>
+                    </div>
+
+                    {banner.mobileImage?.url && (
+                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                        <div className="w-8 aspect-[4/5] rounded-md overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
+                          <img
+                            src={banner.mobileImage.url}
+                            alt="Mobile banner"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <span className="text-[11px] text-gray-500 flex items-center gap-1">
+                          <Smartphone className="w-3 h-3 text-[#6B1D2F]" />
+                          Mobile portrait art (4:5) configured
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Title & Details */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-gray-900 text-sm truncate">
+                        {banner.name}
+                      </h3>
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 text-gray-700 font-bold font-mono text-[11px] shrink-0">
+                        #{banner.displayOrder || 0}
+                      </span>
+                    </div>
+
+                    {banner.subtitle && (
+                      <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{banner.subtitle}</p>
+                    )}
+
+                    {banner.link && (
+                      <a
+                        href={banner.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8c6b3e] hover:underline mt-1 truncate"
+                      >
+                        <span>{banner.link}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Status & Actions Footer */}
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(banner)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        banner.isActive
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                          : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          banner.isActive ? 'bg-emerald-500' : 'bg-gray-400'
+                        }`}
+                      />
+                      <span>{banner.isActive ? 'Active' : 'Inactive'}</span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleOpenEdit(banner)}
+                        className="flex items-center gap-1 px-3 py-1.5 text-gray-700 hover:text-[#6B1D2F] bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        onClick={() => handleOpenDelete(banner)}
+                        className="flex items-center gap-1 px-3 py-1.5 text-rose-600 hover:bg-rose-50 bg-rose-50/50 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50/70 border-b border-gray-200 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                   <th className="py-3.5 px-4">Desktop Banner (2.95:1)</th>
@@ -333,7 +437,8 @@ export const BannersPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
