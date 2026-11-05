@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Sparkles, ShieldCheck, Compass, HeartHandshake } from 'lucide-react';
 import { CoutureDesignState, DressStyleId, FabricId, ColorId, EmbroideryId, ViewAngle } from './types';
+import { AtelierWelcomeCard } from './AtelierWelcomeCard';
 import { CoutureControls } from './CoutureControls';
-import { AvatarImagePreview } from './AvatarImagePreview';
+import { Avatar3DViewer } from './Avatar3DViewer';
 
 const DEFAULT_DESIGN: CoutureDesignState = {
   style: 'anarkali',
@@ -14,6 +15,9 @@ const DEFAULT_DESIGN: CoutureDesignState = {
 
 export const FashionStudio: React.FC = () => {
   const [design, setDesign] = useState<CoutureDesignState>(DEFAULT_DESIGN);
+  // On desktop: whether the customization options are revealed (true) or the initial story/welcome is shown (false)
+  const [isDesktopCustomizing, setIsDesktopCustomizing] = useState<boolean>(false);
+  // On mobile: whether the controls drawer is open
   const [isMobileControlsOpen, setIsMobileControlsOpen] = useState<boolean>(false);
 
   const updateStyle = (style: DressStyleId) => setDesign((prev) => ({ ...prev, style, viewAngle: 'front' }));
@@ -38,11 +42,11 @@ export const FashionStudio: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-3 sm:mb-6">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1c1815] border border-[#c5a880]/30 text-[#d8c3a5] text-[9px] sm:text-[11px] uppercase tracking-widest font-semibold mb-1 shadow-md">
             <Sparkles className="w-2.5 h-2.5 text-[#c5a880]" />
-            <span>Kyraa Bespoke Atelier &bull; AI Virtual Couture Designer</span>
+            <span>Kyraa Bespoke Atelier &bull; 3D Virtual Couture Studio</span>
           </div>
 
           <h2 className="font-serif text-lg sm:text-2xl lg:text-3xl font-normal tracking-wide text-white leading-tight">
-            Design Your Bespoke Couture on <span className="text-[#c5a880] italic">Our Runway Model</span>
+            Design Your Bespoke Couture on <span className="text-[#c5a880] italic">Our 3D Runway Model</span>
           </h2>
         </div>
 
@@ -50,12 +54,12 @@ export const FashionStudio: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-6 items-stretch lg:h-[620px]">
 
           {/* ================= RIGHT PANEL: 60% (lg:col-span-7) ================= */}
-          {/* Order 1 on mobile so user sees the photorealistic model first */}
+          {/* Order 1 on mobile so user sees the 3D model first */}
           <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col lg:h-full">
             <div className="h-[390px] sm:h-[460px] lg:h-full">
-              <AvatarImagePreview
-                style={design.style}
+              <Avatar3DViewer
                 color={design.color}
+                fabric={design.fabric}
                 viewAngle={design.viewAngle}
                 onUpdateViewAngle={updateViewAngle}
               />
@@ -74,22 +78,45 @@ export const FashionStudio: React.FC = () => {
           </div>
 
           {/* ================= LEFT PANEL: 40% (lg:col-span-5) ================= */}
-          {/* Order 2 on mobile directly below the model preview & CTA */}
+          {/* Order 2 on mobile directly below the 3D model & CTA */}
           <div
             className={`order-2 lg:order-1 lg:col-span-5 flex-col lg:h-full transition-all duration-300 ${
               isMobileControlsOpen ? 'flex mt-3 lg:mt-0 animate-in fade-in duration-300' : 'hidden lg:flex'
             }`}
           >
-            <CoutureControls
-              design={design}
-              onUpdateStyle={updateStyle}
-              onUpdateFabric={updateFabric}
-              onUpdateColor={updateColor}
-              onUpdateEmbroidery={updateEmbroidery}
-              onReset={handleReset}
-              onCloseMobile={() => setIsMobileControlsOpen(false)}
-              isMobileOpen={isMobileControlsOpen}
-            />
+            {/* Desktop: When not customizing, show AtelierWelcomeCard; when customizing, show CoutureControls */}
+            <div className="hidden lg:flex flex-col h-full">
+              {!isDesktopCustomizing ? (
+                <AtelierWelcomeCard
+                  design={design}
+                  onStartDesigning={() => setIsDesktopCustomizing(true)}
+                />
+              ) : (
+                <CoutureControls
+                  design={design}
+                  onUpdateStyle={updateStyle}
+                  onUpdateFabric={updateFabric}
+                  onUpdateColor={updateColor}
+                  onUpdateEmbroidery={updateEmbroidery}
+                  onReset={handleReset}
+                  onBackToOverview={() => setIsDesktopCustomizing(false)}
+                />
+              )}
+            </div>
+
+            {/* Mobile: Directly show the CoutureControls when drawer is opened */}
+            <div className="lg:hidden flex flex-col h-full">
+              <CoutureControls
+                design={design}
+                onUpdateStyle={updateStyle}
+                onUpdateFabric={updateFabric}
+                onUpdateColor={updateColor}
+                onUpdateEmbroidery={updateEmbroidery}
+                onReset={handleReset}
+                onCloseMobile={() => setIsMobileControlsOpen(false)}
+                isMobileOpen={isMobileControlsOpen}
+              />
+            </div>
           </div>
 
         </div>
@@ -103,7 +130,7 @@ export const FashionStudio: React.FC = () => {
 
           <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-gray-400 font-light">
             <Compass className="w-3.5 h-3.5 text-[#c5a880] shrink-0" />
-            <span>Master Karigar Hand-Embroidered Zardozi</span>
+            <span>Hereditary Master Karigar Hand-Embroidered Zardozi</span>
           </div>
 
           <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-gray-400 font-light">
