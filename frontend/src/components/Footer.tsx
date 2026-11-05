@@ -7,39 +7,11 @@ export const Footer: React.FC = () => {
       <div className="wrapperContainer">
         {/* Top Footer: Brand, App Download, and Link Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-gray-200">
-          {/* Brand & App Download */}
+          {/* Brand Intro */}
           <div className="lg:col-span-1 flex flex-col items-start">
-            <p className="text-xs text-gray-500 font-light leading-relaxed mb-6">
+            <p className="text-xs text-gray-500 font-light leading-relaxed">
               India's premier luxury multi-designer destination showcasing over 1,500 established and emerging couturiers.
             </p>
-
-            <div className="w-full">
-              <p className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                Download the App
-              </p>
-              <div className="flex gap-2">
-                <a
-                  href="#"
-                  className="w-28"
-                >
-                  <img
-                    src="https://static3.azafashions.com/images/icons/appleBtn.png"
-                    alt="Download on the App Store"
-                    className="w-full h-auto rounded-xs shadow-xs hover:opacity-90 transition-opacity"
-                  />
-                </a>
-                <a
-                  href="#"
-                  className="w-28"
-                >
-                  <img
-                    src="https://static3.azafashions.com/images/icons/androidBtn.png"
-                    alt="Get it on Google Play"
-                    className="w-full h-auto rounded-xs shadow-xs hover:opacity-90 transition-opacity"
-                  />
-                </a>
-              </div>
-            </div>
           </div>
 
           {/* Column 1: About Kyraastyle */}
