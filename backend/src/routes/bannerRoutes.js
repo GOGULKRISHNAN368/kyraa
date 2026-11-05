@@ -72,3 +72,4 @@ router.route('/:id/status')
   .patch(patchBannerStatus);
 
 module.exports = router;
+

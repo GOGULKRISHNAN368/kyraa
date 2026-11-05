@@ -96,3 +96,4 @@ BannerSchema.virtual('mobileImg').get(function () {
 });
 
 module.exports = mongoose.model('Banner', BannerSchema);
+
