@@ -3,6 +3,7 @@ import {
   AdminBanner,
   AdminProduct,
   AdminProductImage,
+  AdminProductStats,
   ProductFilterParams,
   ApiResponse
 } from '../types';
@@ -159,24 +160,79 @@ export const adminBannerService = {
 export const adminProductService = {
   /**
    * Fetch all products for admin with stats and filters
+   * Has automatic fallback to /products endpoint if /products/admin is not yet deployed on backend
    */
   async getProducts(params?: ProductFilterParams): Promise<ApiResponse<AdminProduct[]>> {
-    const url = new URL(`${API_BASE_URL}/products/admin`);
+    const adminUrl = new URL(`${API_BASE_URL}/products/admin`);
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
-          url.searchParams.append(key, String(value));
+          adminUrl.searchParams.append(key, String(value));
         }
       });
     }
 
-    const res = await fetch(url.toString(), {
+    try {
+      const res = await fetch(adminUrl.toString(), {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch {
+      // Fall through to fallback
+    }
+
+    // Fallback: Fetch directly from /products endpoint
+    const fallbackUrl = new URL(`${API_BASE_URL}/products`);
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '' && key !== 'collection') {
+          fallbackUrl.searchParams.append(key, String(value));
+        }
+      });
+    }
+    fallbackUrl.searchParams.set('limit', '100');
+    fallbackUrl.searchParams.set('includeInactive', 'true');
+
+    const res = await fetch(fallbackUrl.toString(), {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
       throw new Error(`Failed to load products: ${res.statusText}`);
     }
-    return await res.json();
+    const json = await res.json();
+    let products: AdminProduct[] = json.data || [];
+
+    // Client-side collection filtering
+    if (params?.collection && params.collection !== 'all') {
+      if (params.collection === 'best-sellers') {
+        products = products.filter((p) => p.collections?.isBestSeller);
+      } else if (params.collection === 'new-arrivals') {
+        products = products.filter((p) => p.collections?.isNewArrival);
+      } else if (params.collection === 'featured') {
+        products = products.filter((p) => p.collections?.isFeatured);
+      }
+    }
+
+    const allProducts = json.data || [];
+    const stats: AdminProductStats = {
+      totalProducts: json.total || allProducts.length,
+      active: allProducts.filter((p: any) => p.status !== 'inactive').length,
+      inactive: allProducts.filter((p: any) => p.status === 'inactive').length,
+      bestSellers: allProducts.filter((p: any) => p.collections?.isBestSeller).length,
+      newArrivals: allProducts.filter((p: any) => p.collections?.isNewArrival).length,
+      featured: allProducts.filter((p: any) => p.collections?.isFeatured).length
+    };
+
+    return {
+      success: true,
+      data: products,
+      total: products.length,
+      totalPages: 1,
+      currentPage: 1,
+      stats
+    };
   },
 
   /**
@@ -274,6 +330,13 @@ export const adminProductService = {
       method: 'POST',
       body: formData
     });
+    
+    if (res.status === 404) {
+      throw new Error(
+        "Backend endpoint '/api/upload/multiple' is not yet deployed on Render. In your Render Dashboard (dashboard.render.com), go to 'kyraa-backend' and click 'Manual Deploy' -> 'Deploy latest commit' to update the backend service."
+      );
+    }
+
     const json = await res.json();
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'Image upload to Cloudinary failed');
