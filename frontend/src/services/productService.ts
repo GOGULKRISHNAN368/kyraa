@@ -162,9 +162,12 @@ export const productService = {
         if (result.success && Array.isArray(result.data)) {
           return result.data.map((c: any) => ({
             slug: c.slug,
-            title: c.title,
-            heroImage: c.heroImage,
-            description: c.description,
+            name: c.name || c.title,
+            title: c.title || c.name,
+            heroImage: c.image?.url || c.heroImage || '',
+            description: c.description || '',
+            displayOrder: c.displayOrder || 0,
+            isActive: c.isActive !== false,
             itemCount: c.itemCount || 10
           }));
         }

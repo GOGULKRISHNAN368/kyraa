@@ -1,0 +1,114 @@
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Layers,
+  ShoppingBag,
+  Settings,
+  ExternalLink,
+  Sparkles
+} from 'lucide-react';
+
+export const Sidebar: React.FC = () => {
+  return (
+    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 min-h-screen">
+      {/* Brand Header */}
+      <div className="h-16 flex items-center px-6 border-b border-gray-100 gap-3">
+        <div className="w-9 h-9 rounded-lg bg-[#6B1D2F] text-white flex items-center justify-center font-serif text-lg font-bold shadow-xs">
+          K
+        </div>
+        <div>
+          <h1 className="font-serif text-base font-semibold text-gray-900 tracking-wide leading-none">
+            KYRAA
+          </h1>
+          <span className="text-[10px] tracking-widest text-[#c5a880] uppercase font-medium">
+            Admin Console
+          </span>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <div className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
+          Management
+        </div>
+
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[#6B1D2F] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`
+          }
+        >
+          <LayoutDashboard className="w-4 h-4 shrink-0" />
+          Dashboard
+        </NavLink>
+
+        <NavLink
+          to="/categories"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[#6B1D2F] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`
+          }
+        >
+          <Layers className="w-4 h-4 shrink-0" />
+          <span>Categories</span>
+          <span className="ml-auto text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">
+            Active
+          </span>
+        </NavLink>
+
+        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+          <div className="flex items-center gap-3">
+            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <span>Products</span>
+          </div>
+          <span className="text-[10px] bg-gray-100 text-gray-500 font-medium px-2 py-0.5 rounded-full">
+            Coming Soon
+          </span>
+        </div>
+
+        <div className="px-3 pt-6 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
+          System
+        </div>
+
+        <NavLink
+          to="/settings"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[#6B1D2F] text-white shadow-xs'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`
+          }
+        >
+          <Settings className="w-4 h-4 shrink-0" />
+          Settings
+        </NavLink>
+      </nav>
+
+      {/* Storefront Link Footer */}
+      <div className="p-4 border-t border-gray-100">
+        <a
+          href="http://localhost:5173"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between w-full px-3.5 py-2.5 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors group"
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#c5a880]" />
+            Live Customer Store
+          </span>
+          <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-700" />
+        </a>
+      </div>
+    </aside>
+  );
+};

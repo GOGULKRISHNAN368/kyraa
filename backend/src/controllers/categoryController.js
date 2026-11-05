@@ -1,13 +1,31 @@
+const path = require('path');
+const fs = require('fs');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
+const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
 
-// @desc    Get all categories with item counts
+// Helper to generate slug from name
+const generateSlug = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\-]+/g, '')
+    .replace(/\-\-+/g, '-')
+    .replace(/^-+/, '')
+    .replace(/-+$/, '');
+};
+
+// @desc    Get all active categories for public store (ordered by displayOrder)
 // @route   GET /api/categories
 exports.getCategories = async (req, res, next) => {
   try {
-    const categories = await Category.find().sort({ title: 1 }).lean();
+    const categories = await Category.find({ isActive: true })
+      .sort({ displayOrder: 1, name: 1, title: 1 })
+      .lean();
 
-    // Dynamically attach live product counts if needed
+    // Attach dynamic live product counts
     const counts = await Product.aggregate([
       { $group: { _id: '$category', count: { $sum: 1 } } }
     ]);
@@ -18,6 +36,9 @@ exports.getCategories = async (req, res, next) => {
 
     const result = categories.map((cat) => ({
       ...cat,
+      name: cat.name || cat.title,
+      title: cat.name || cat.title,
+      heroImage: cat.image?.url || cat.heroImage || '',
       itemCount: countMap[cat.slug] || cat.itemCount || 0
     }));
 
@@ -31,29 +52,72 @@ exports.getCategories = async (req, res, next) => {
   }
 };
 
-// @desc    Get single category by slug
-// @route   GET /api/categories/:slug
-exports.getCategoryBySlug = async (req, res, next) => {
+// @desc    Get all categories for admin (including inactive, with product counts)
+// @route   GET /api/categories/admin
+exports.getAdminCategories = async (req, res, next) => {
   try {
-    const { slug } = req.params;
-    const cleanSlug = slug.toLowerCase().trim();
+    const categories = await Category.find()
+      .sort({ displayOrder: 1, createdAt: -1 })
+      .lean();
 
-    const category = await Category.findOne({ slug: cleanSlug }).lean();
+    // Attach dynamic live product counts
+    const counts = await Product.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ]);
+    const countMap = {};
+    counts.forEach((c) => {
+      countMap[c._id] = c.count;
+    });
+
+    const result = categories.map((cat) => ({
+      ...cat,
+      name: cat.name || cat.title,
+      title: cat.name || cat.title,
+      heroImage: cat.image?.url || cat.heroImage || '',
+      itemCount: countMap[cat.slug] || cat.itemCount || 0
+    }));
+
+    res.status(200).json({
+      success: true,
+      count: result.length,
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get single category by ID or slug
+// @route   GET /api/categories/:id
+exports.getCategoryByIdOrSlug = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    let category = null;
+
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      category = await Category.findById(id).lean();
+    }
+    if (!category) {
+      category = await Category.findOne({ slug: id.toLowerCase().trim() }).lean();
+    }
 
     if (!category) {
       return res.status(404).json({
         success: false,
-        error: `Category not found with slug '${slug}'`
+        error: `Category not found with identifier '${id}'`
       });
     }
 
-    const count = await Product.countDocuments({ category: cleanSlug });
+    const productCount = await Product.countDocuments({ category: category.slug });
 
     res.status(200).json({
       success: true,
       data: {
         ...category,
-        itemCount: count
+        name: category.name || category.title,
+        title: category.name || category.title,
+        heroImage: category.image?.url || category.heroImage || '',
+        itemCount: productCount
       }
     });
   } catch (error) {
@@ -61,3 +125,312 @@ exports.getCategoryBySlug = async (req, res, next) => {
   }
 };
 
+// @desc    Create new category with Cloudinary image upload
+// @route   POST /api/categories
+exports.createCategory = async (req, res, next) => {
+  let uploadedCloudinary = null;
+  let tempFilePath = null;
+
+  try {
+    const { name, title, description, displayOrder, isActive } = req.body;
+    let { slug } = req.body;
+
+    const categoryName = (name || title || '').trim();
+    if (!categoryName) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      return res.status(400).json({
+        success: false,
+        error: 'Category name is required'
+      });
+    }
+
+    // Auto-generate or sanitize slug
+    slug = slug ? generateSlug(slug) : generateSlug(categoryName);
+    if (!slug) {
+      slug = generateSlug(categoryName);
+    }
+
+    // Check duplicate slug
+    const existing = await Category.findOne({ slug });
+    if (existing) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      return res.status(400).json({
+        success: false,
+        error: `A category with slug '${slug}' already exists. Please choose a different name or slug.`
+      });
+    }
+
+    // Must supply an image
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please upload a category image (JPG, PNG, WEBP)'
+      });
+    }
+
+    tempFilePath = req.file.path;
+
+    // Upload to Cloudinary folder kyraastyle/categories/
+    uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+
+    // Remove local temporary file
+    if (fs.existsSync(tempFilePath)) {
+      fs.unlinkSync(tempFilePath);
+      tempFilePath = null;
+    }
+
+    // Construct Category Document
+    const newCategory = new Category({
+      name: categoryName,
+      title: categoryName,
+      slug,
+      description: (description || '').trim(),
+      image: {
+        url: uploadedCloudinary.url,
+        publicId: uploadedCloudinary.publicId,
+        alt: `${categoryName} category image`
+      },
+      heroImage: uploadedCloudinary.url,
+      displayOrder: displayOrder !== undefined ? Number(displayOrder) : 0,
+      isActive: isActive === 'true' || isActive === true || isActive === undefined
+    });
+
+    const savedCategory = await newCategory.save();
+
+    res.status(201).json({
+      success: true,
+      message: 'Category created successfully',
+      data: savedCategory
+    });
+  } catch (error) {
+    // If saving in MongoDB fails after Cloudinary upload, remove orphaned Cloudinary file
+    if (uploadedCloudinary && uploadedCloudinary.publicId) {
+      try {
+        await deleteFromCloudinary(uploadedCloudinary.publicId);
+      } catch (cleanErr) {
+        console.warn('Failed to clean up orphaned Cloudinary image:', cleanErr.message);
+      }
+    }
+    // Clean up local temp file if still on disk
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
+      try {
+        fs.unlinkSync(tempFilePath);
+      } catch (e) {}
+    }
+
+    if (error.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        error: 'A category with this name or slug already exists'
+      });
+    }
+    next(error);
+  }
+};
+
+// @desc    Update category (with optional new image upload)
+// @route   PUT /api/categories/:id
+exports.updateCategory = async (req, res, next) => {
+  let uploadedCloudinary = null;
+  let tempFilePath = null;
+
+  try {
+    const { id } = req.params;
+    let category = null;
+
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      category = await Category.findById(id);
+    }
+    if (!category) {
+      category = await Category.findOne({ slug: id.toLowerCase().trim() });
+    }
+
+    if (!category) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      return res.status(404).json({
+        success: false,
+        error: `Category not found with identifier '${id}'`
+      });
+    }
+
+    const { name, title, description, displayOrder, isActive } = req.body;
+    let { slug } = req.body;
+
+    if (name || title) {
+      const categoryName = (name || title).trim();
+      category.name = categoryName;
+      category.title = categoryName;
+    }
+
+    if (description !== undefined) {
+      category.description = description.trim();
+    }
+
+    if (displayOrder !== undefined) {
+      category.displayOrder = Number(displayOrder);
+    }
+
+    if (isActive !== undefined) {
+      category.isActive = isActive === 'true' || isActive === true;
+    }
+
+    // Check slug change
+    if (slug) {
+      const cleanSlug = generateSlug(slug);
+      if (cleanSlug !== category.slug) {
+        const existing = await Category.findOne({ slug: cleanSlug, _id: { $ne: category._id } });
+        if (existing) {
+          if (req.file) fs.unlinkSync(req.file.path);
+          return res.status(400).json({
+            success: false,
+            error: `Slug '${cleanSlug}' is already in use by another category.`
+          });
+        }
+        category.slug = cleanSlug;
+      }
+    }
+
+    // If new image uploaded
+    if (req.file) {
+      tempFilePath = req.file.path;
+      uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+
+      if (fs.existsSync(tempFilePath)) {
+        fs.unlinkSync(tempFilePath);
+        tempFilePath = null;
+      }
+
+      // If old image had a Cloudinary publicId, delete old image from Cloudinary
+      const oldPublicId = category.image?.publicId;
+      if (oldPublicId && oldPublicId !== uploadedCloudinary.publicId) {
+        try {
+          await deleteFromCloudinary(oldPublicId);
+        } catch (delErr) {
+          console.warn('Could not delete old image from Cloudinary:', delErr.message);
+        }
+      }
+
+      category.image = {
+        url: uploadedCloudinary.url,
+        publicId: uploadedCloudinary.publicId,
+        alt: `${category.name} category image`
+      };
+      category.heroImage = uploadedCloudinary.url;
+    }
+
+    const updatedCategory = await category.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Category updated successfully',
+      data: updatedCategory
+    });
+  } catch (error) {
+    if (uploadedCloudinary && uploadedCloudinary.publicId) {
+      try {
+        await deleteFromCloudinary(uploadedCloudinary.publicId);
+      } catch (e) {}
+    }
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
+      try {
+        fs.unlinkSync(tempFilePath);
+      } catch (e) {}
+    }
+    next(error);
+  }
+};
+
+// @desc    Toggle category active/inactive status
+// @route   PATCH /api/categories/:id/status
+exports.patchCategoryStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    let category = null;
+
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      category = await Category.findById(id);
+    }
+    if (!category) {
+      category = await Category.findOne({ slug: id.toLowerCase().trim() });
+    }
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        error: `Category not found with identifier '${id}'`
+      });
+    }
+
+    let nextStatus;
+    if (req.body.isActive !== undefined) {
+      nextStatus = req.body.isActive === 'true' || req.body.isActive === true;
+    } else {
+      nextStatus = !category.isActive;
+    }
+
+    category.isActive = nextStatus;
+    await category.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Category is now ${nextStatus ? 'Active' : 'Inactive'}`,
+      data: category
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete category (safely prevents deleting if products are associated)
+// @route   DELETE /api/categories/:id
+exports.deleteCategory = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const force = req.query.force === 'true';
+
+    let category = null;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      category = await Category.findById(id);
+    }
+    if (!category) {
+      category = await Category.findOne({ slug: id.toLowerCase().trim() });
+    }
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        error: `Category not found with identifier '${id}'`
+      });
+    }
+
+    // Check if products are associated with this category
+    const associatedProductCount = await Product.countDocuments({ category: category.slug });
+
+    if (associatedProductCount > 0 && !force) {
+      return res.status(400).json({
+        success: false,
+        hasProducts: true,
+        productCount: associatedProductCount,
+        error: `Cannot delete category '${category.name}' because ${associatedProductCount} product(s) are currently associated with it. Please reassign or delete the associated products first, or deactivate this category instead.`
+      });
+    }
+
+    // Delete image from Cloudinary if publicId exists
+    if (category.image?.publicId) {
+      try {
+        await deleteFromCloudinary(category.image.publicId);
+      } catch (cErr) {
+        console.warn('Could not delete Cloudinary image on category delete:', cErr.message);
+      }
+    }
+
+    await Category.deleteOne({ _id: category._id });
+
+    res.status(200).json({
+      success: true,
+      message: `Category '${category.name}' deleted successfully.`
+    });
+  } catch (error) {
+    next(error);
+  }
+};

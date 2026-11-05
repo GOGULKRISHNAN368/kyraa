@@ -1,9 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SHOP_CATEGORIES } from '../data';
+import { productService } from '../services/productService';
+import { CategoryMeta } from '../types/product';
 
 export const ShopByCategory: React.FC = () => {
-  if (!SHOP_CATEGORIES.length) return null;
+  const [categories, setCategories] = useState<Array<{ title: string; image: string; link: string; slug?: string }>>(
+    SHOP_CATEGORIES
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+    productService.getCategories()
+      .then((data: CategoryMeta[]) => {
+        if (isMounted && data && data.length > 0) {
+          const mapped = data
+            .filter((c) => c.isActive !== false)
+            .map((c) => ({
+              title: c.name || c.title,
+              image: c.heroImage,
+              link: `/collection/women/${c.slug}`,
+              slug: c.slug
+            }));
+          if (mapped.length > 0) {
+            setCategories(mapped);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('[ShopByCategory] Live categories fetch error, using fallback:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (!categories.length) return null;
 
   return (
     <section className="py-8 lg:py-14 bg-white">
@@ -19,9 +52,9 @@ export const ShopByCategory: React.FC = () => {
 
         {/* 8-Card Centered Row with Larger Arched Proportions */}
         <div className="grid grid-cols-8 gap-3.5 xl:gap-5 justify-center items-start">
-          {SHOP_CATEGORIES.map((cat, idx) => (
+          {categories.map((cat, idx) => (
             <Link
-              key={idx}
+              key={cat.slug || idx}
               to={cat.link}
               className="flex flex-col items-center group cursor-pointer"
             >
@@ -55,9 +88,9 @@ export const ShopByCategory: React.FC = () => {
 
         {/* Mobile Grid */}
         <div className="grid grid-cols-4 gap-2.5">
-          {SHOP_CATEGORIES.map((cat, idx) => (
+          {categories.map((cat, idx) => (
             <Link
-              key={idx}
+              key={cat.slug || idx}
               to={cat.link}
               className="flex flex-col items-center group cursor-pointer"
             >

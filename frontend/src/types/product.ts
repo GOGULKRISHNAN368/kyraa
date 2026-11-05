@@ -49,10 +49,13 @@ export interface Product {
 }
 
 export interface CategoryMeta {
-  slug: ProductCategory;
+  slug: string;
+  name?: string;
   title: string;
   heroImage: string;
   description: string;
   itemCount: number;
+  displayOrder?: number;
+  isActive?: boolean;
 }
 
