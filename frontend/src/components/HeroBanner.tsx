@@ -98,7 +98,7 @@ export const HeroBanner: React.FC = () => {
         </div>
       </div>
 
-      {/* Floating Edge Ribbon: "15% OFF + ₹1000 on Aza App" */}
+      {/* Floating Edge Ribbon: "15% OFF + ₹1000 on Kyraastyle App" */}
       <div
         className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-[#c04c36] hover:bg-[#a63f2c] text-white py-3 px-1 rounded-l-md shadow-xl cursor-pointer flex items-center gap-1.5 [writing-mode:vertical-rl] rotate-180 text-[10px] sm:text-[11px] font-semibold tracking-wider transition-transform hover:-translate-x-0.5"
         title="Download App"

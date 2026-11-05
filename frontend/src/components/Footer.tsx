@@ -19,9 +19,7 @@ export const Footer: React.FC = () => {
               </p>
               <div className="flex gap-2">
                 <a
-                  href="https://apps.apple.com/in/app/aza-fashions-designer-clothing/id1541608860"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#"
                   className="w-28"
                 >
                   <img
@@ -31,9 +29,7 @@ export const Footer: React.FC = () => {
                   />
                 </a>
                 <a
-                  href="https://play.google.com/store/apps/details?id=com.azaOnline.azaFashions"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#"
                   className="w-28"
                 >
                   <img
@@ -46,10 +42,10 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 1: About Aza */}
+          {/* Column 1: About Kyraastyle */}
           <div>
             <h4 className="font-semibold text-xs text-gray-900 uppercase tracking-wider mb-3.5">
-              About Aza
+              About Kyraastyle
             </h4>
             <ul className="space-y-2 text-xs font-light text-gray-600">
               <li><a href="/about-us" className="hover:text-black transition-colors">About Us</a></li>
@@ -57,7 +53,7 @@ export const Footer: React.FC = () => {
               <li><a href="/store-locator" className="hover:text-black transition-colors">Find a Store</a></li>
               <li><a href="/events" className="hover:text-black transition-colors">In Store Events</a></li>
               <li><a href="/press" className="hover:text-black transition-colors">Press &amp; Media</a></li>
-              <li><a href="https://www.azafashions.com/blog" target="_blank" rel="noreferrer" className="hover:text-black transition-colors">Aza Magazine</a></li>
+              <li><a href="/magazine" className="hover:text-black transition-colors">Kyraastyle Magazine</a></li>
             </ul>
           </div>
 
@@ -118,13 +114,13 @@ export const Footer: React.FC = () => {
               Follow Us
             </span>
             <div className="flex items-center gap-3 text-gray-700">
-              <a href="https://www.instagram.com/azafashions" target="_blank" rel="noreferrer" className="hover:text-black">
+              <a href="https://www.instagram.com/kyraastyle" target="_blank" rel="noreferrer" className="hover:text-black">
                 <InstagramIcon className="w-4 h-4" />
               </a>
-              <a href="https://www.facebook.com/AzaFashions" target="_blank" rel="noreferrer" className="hover:text-black">
+              <a href="https://www.facebook.com/kyraastyle" target="_blank" rel="noreferrer" className="hover:text-black">
                 <FacebookIcon className="w-4 h-4" />
               </a>
-              <a href="https://twitter.com/aza_fashions" target="_blank" rel="noreferrer" className="hover:text-black">
+              <a href="https://twitter.com/kyraastyle" target="_blank" rel="noreferrer" className="hover:text-black">
                 <TwitterIcon className="w-4 h-4" />
               </a>
               <a href="https://www.youtube.com" target="_blank" rel="noreferrer" className="hover:text-black">
@@ -149,7 +145,7 @@ export const Footer: React.FC = () => {
 
           {/* Copyright */}
           <div>
-            <p>&copy; {new Date().getFullYear()} Aza Fashions Private Limited. All Rights Reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Kyraastyle Private Limited. All Rights Reserved.</p>
           </div>
         </div>
       </div>

@@ -88,8 +88,8 @@ export const HeaderMobile: React.FC = () => {
                       ? 'Jewellery'
                       : cat.title === 'ACCESSORIES'
                       ? 'Accessories'
-                      : cat.title === 'AZA EDITORIALS'
-                      ? 'Aza Editorials'
+                      : cat.title === 'KYRAASTYLE EDITORIALS'
+                      ? 'Kyraastyle Editorials'
                       : "What's Next?"}
                   </button>
                   {isActive && (
@@ -190,7 +190,7 @@ export const HeaderMobile: React.FC = () => {
                 className="flex items-center gap-2.5"
               >
                 <MapPin className="w-4 h-4 text-gray-500" />
-                <span>Find Aza Boutiques</span>
+                <span>Find Kyraastyle Boutiques</span>
               </Link>
               <button
                 onClick={() => {

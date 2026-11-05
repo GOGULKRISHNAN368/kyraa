@@ -357,7 +357,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Wedding Stories by Aza"
+                    placeholder="e.g. Wedding Stories by Kyraastyle"
                     className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all"
                   />
                 </div>

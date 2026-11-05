@@ -27,7 +27,7 @@ export const InsiderAccess: React.FC = () => {
         {subscribed ? (
           <div className="mt-6 p-4 bg-white/10 rounded-xs border border-[#c5a880]/40 max-w-md mx-auto">
             <p className="text-sm text-[#e4cfb3] font-medium">
-              Thank you for subscribing to Aza Insider!
+              Thank you for subscribing to Kyraastyle Insider!
             </p>
           </div>
         ) : (

@@ -10,16 +10,14 @@ export const MagazineSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 lg:mb-10">
           <div>
             <h2 className="font-serif text-2xl lg:text-3xl text-gray-900 tracking-wide">
-              Aza Editorials
+              Kyraastyle Editorials
             </h2>
             <p className="text-xs lg:text-sm text-gray-500 font-light mt-1">
               Trends, runway reports, and style guides from our editors
             </p>
           </div>
           <a
-            href="https://www.azafashions.com/blog"
-            target="_blank"
-            rel="noreferrer"
+            href="/magazine"
             className="mt-2 md:mt-0 text-xs font-semibold uppercase tracking-wider text-black hover:text-[#b38e5d] transition-colors border-b border-black pb-0.5 inline-block self-start md:self-auto"
           >
             Read All Stories &rarr;

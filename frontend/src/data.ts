@@ -1,4 +1,4 @@
-// Auto-generated data from live Aza Fashions homepage
+// Kyraastyle Luxury E-Commerce Data
 
 export interface BulletMenuItem {
   id: number;
@@ -38,7 +38,7 @@ export const HERO_BANNERS: BannerItem[] = [
     buttonText: "SHOP NOW >",
     image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
     mobileImage: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
-    link: "/aza-curates/just-in/3930?audience_uFilter=Women"
+    link: "/collection/women/lehengas"
   },
   {
     title: "Wedding Stories",
@@ -83,7 +83,7 @@ export const BULLET_MENU: BulletMenuItem[] = [
   { id: 15, title: "Indo-Western", url: "/women/indo-western", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Indo-Western.jpg" },
   { id: 14, title: "Western Wear", url: "/women/western-wear", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Western_Wear.jpg" },
   { id: 26, title: "Festive", url: "/the-festive-shop", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women.jpg" },
-  { id: 76, title: "Aza Exclusive", url: "/women/aza-exclusives", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Aza_Exclusive.jpg" },
+  { id: 76, title: "Kyraastyle Exclusive", url: "/women/kyraastyle-exclusives", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Aza_Exclusive.jpg" },
   { id: 22, title: "Dresses", url: "/collection/women/dresses", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Dresses-Nav-Bar-new.jpg" },
   { id: 24, title: "Designers", url: "/designers", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Designers-5th-June.jpg" },
   { id: 20, title: "On Sale", url: "/on-sale", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Sale.jpg" }
@@ -225,7 +225,7 @@ export const SHOP_OCCASIONS = [
 
 export const REVIEWS = [
   { rating: 5, text: "Exceptional quality and exquisite craftsmanship. The outfit arrived impeccably packaged and tailored to perfection.", author: "Ananya Sharma", location: "Mumbai" },
-  { rating: 5, text: "Aza Fashions made my wedding shopping seamless from London! Customer service on WhatsApp was outstanding.", author: "Pooja Patel", location: "London, UK" },
+  { rating: 5, text: "Kyraastyle made my wedding shopping seamless from London! Customer service on WhatsApp was outstanding.", author: "Pooja Patel", location: "London, UK" },
   { rating: 5, text: "The fit and finish exceeded my expectations. Will definitely shop again for upcoming family celebrations.", author: "Simran Kaur", location: "New Delhi" }
 ];
 
@@ -247,12 +247,12 @@ export const TRUST_STATS = [
   { count: "75+", label: "Countries Served", spritePosition: "-268.5px -336.5px" }
 ];
 
-export const NAV_CATEGORIES = [
+export const NAV_CATEGORIES: Array<{ title: string; url: string; active?: boolean; external?: boolean }> = [
   { title: "WOMEN", url: "/", active: true },
   { title: "MEN", url: "/men" },
   { title: "KIDS", url: "/kids" },
   { title: "JEWELLERY", url: "/jewellery" },
   { title: "ACCESSORIES", url: "/accessories" },
-  { title: "AZA EDITORIALS", url: "https://www.azafashions.com/blog", external: true },
+  { title: "KYRAASTYLE EDITORIALS", url: "/editorials" },
   { title: "WHAT'S NEXT?", url: "/whats-next" }
 ];
