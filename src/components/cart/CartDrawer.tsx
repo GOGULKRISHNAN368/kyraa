@@ -22,7 +22,7 @@ export const CartDrawer: React.FC = () => {
 
       {/* Drawer */}
       <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-[#faf8f5]">
           <div className="flex items-center gap-2">
@@ -207,3 +207,4 @@ export const CartDrawer: React.FC = () => {
     </div>
   );
 };
+

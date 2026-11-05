@@ -54,3 +54,4 @@ export interface CategoryMeta {
   description: string;
   itemCount: number;
 }
+

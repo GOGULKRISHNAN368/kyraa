@@ -54,17 +54,15 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
           <div className="flex items-center bg-gray-100 p-0.5 rounded-full text-xs font-medium">
             <button
               onClick={() => setUnit('in')}
-              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                unit === 'in' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
-              }`}
+              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${unit === 'in' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
+                }`}
             >
               Inches (in)
             </button>
             <button
               onClick={() => setUnit('cm')}
-              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                unit === 'cm' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
-              }`}
+              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${unit === 'cm' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-900'
+                }`}
             >
               Centimeters (cm)
             </button>
@@ -111,3 +109,4 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
     </div>
   );
 };
+

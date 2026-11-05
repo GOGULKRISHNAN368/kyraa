@@ -170,7 +170,7 @@ export const HeaderDesktop: React.FC = () => {
             onMouseLeave={() => setActiveDropdown(null)}
             className="absolute top-full left-0 w-full bg-white border-t border-gray-200 shadow-2xl py-8 px-16 z-[110] transition-all duration-200"
           >
-            <div className="wrapperContainer grid grid-cols-5 gap-8 text-xs">
+            <div className="wrapperContainer grid grid-cols-4 gap-8 text-xs">
               <div>
                 <Link
                   to="/collection/women/kurtas-sets"
@@ -279,46 +279,8 @@ export const HeaderDesktop: React.FC = () => {
                 </ul>
               </div>
 
-              <div>
-                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
-                  Top Designers
-                </h4>
-                <ul className="space-y-2 text-gray-600 font-light">
-                  <li>
-                    <Link to="/collection/women/anarkalis" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Paulmi &amp; Harsh
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Sheetal Batra
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Tarun Tahiliani
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/dresses" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Payal &amp; Zinal
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/gowns" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Ridhi Mehra
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block font-medium text-black">
-                      View All 1500+ Designers &rarr;
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
               {/* Spotlight Visual Card */}
-              <div className="bg-[#fcfaf7] p-4 rounded-sm border border-[#e8decb] flex flex-col justify-between">
+              <div className="bg-[#fcfaf7] p-5 rounded-sm border border-[#e8decb] flex flex-col justify-between">
                 <div>
                   <span className="text-[10px] uppercase tracking-widest text-[#9c773a] font-semibold">
                     Spotlight Collection

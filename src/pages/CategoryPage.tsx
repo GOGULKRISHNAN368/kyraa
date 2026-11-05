@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
-  Filter,
   SlidersHorizontal,
   X,
   Heart,
@@ -10,7 +9,12 @@ import {
   Check,
   ShoppingBag,
   Sparkles,
-  ArrowUpDown
+  ArrowUpDown,
+  Grid3X3,
+  LayoutGrid,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw
 } from 'lucide-react';
 import {
   getProductsByCategory,
@@ -29,9 +33,9 @@ type SortOption = 'recommended' | 'newest' | 'price-low' | 'price-high' | 'bests
 export const CategoryPage: React.FC = () => {
   const { category = 'lehengas' } = useParams<{ category: string }>();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, openCart } = useCart();
 
-  // Find category metadata
+  // Category Metadata
   const currentCategory = useMemo(() => {
     return getCategoryMeta(category) || CATEGORIES[1];
   }, [category]);
@@ -48,21 +52,36 @@ export const CategoryPage: React.FC = () => {
   const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
   const [minDiscount, setMinDiscount] = useState<number>(0);
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
-  
-  // Mobile filter drawer
+
+  // UI state
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  // Wishlist state
-  const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
-
-  // Quick View modal state
+  const [desktopFilterVisible, setDesktopFilterVisible] = useState(true);
+  const [gridCols, setGridCols] = useState<3 | 4>(4);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [quickViewSize, setQuickViewSize] = useState<ProductSize>('M');
+  const [quickViewSize, setQuickViewSize] = useState<ProductSize | null>(null);
+  const [quickViewError, setQuickViewError] = useState(false);
 
-  const toggleWishlist = (id: string, e: React.MouseEvent) => {
+  // Accordion open/close state for sidebar sections
+  const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({
+    price: true,
+    size: true,
+    occasion: true,
+    fabric: true,
+    discount: false,
+    availability: false
+  });
+
+  const toggleSection = (section: string) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const toggleWishlist = (productId: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
+    setWishlist((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
   };
 
   const handleSizeToggle = (size: ProductSize) => {
@@ -71,15 +90,21 @@ export const CategoryPage: React.FC = () => {
     );
   };
 
-  const handleOccasionToggle = (occ: string) => {
+  const handleOccasionToggle = (occasion: string) => {
     setSelectedOccasions((prev) =>
-      prev.includes(occ) ? prev.filter((o) => o !== occ) : [...prev, occ]
+      prev.includes(occasion) ? prev.filter((o) => o !== occasion) : [...prev, occasion]
     );
   };
 
-  const handleFabricToggle = (fab: string) => {
+  const handleFabricToggle = (fabric: string) => {
     setSelectedFabrics((prev) =>
-      prev.includes(fab) ? prev.filter((f) => f !== fab) : [...prev, fab]
+      prev.includes(fabric) ? prev.filter((f) => f !== fabric) : [...prev, fabric]
+    );
+  };
+
+  const handleAvailabilityToggle = (avail: string) => {
+    setSelectedAvailability((prev) =>
+      prev.includes(avail) ? prev.filter((a) => a !== avail) : [...prev, avail]
     );
   };
 
@@ -128,14 +153,14 @@ export const CategoryPage: React.FC = () => {
 
     // Price range
     if (selectedPriceRange !== 'all') {
-      if (selectedPriceRange === 'under-15k') {
-        result = result.filter((p) => p.price < 15000);
-      } else if (selectedPriceRange === '15k-35k') {
-        result = result.filter((p) => p.price >= 15000 && p.price <= 35000);
-      } else if (selectedPriceRange === '35k-75k') {
-        result = result.filter((p) => p.price > 35000 && p.price <= 75000);
-      } else if (selectedPriceRange === 'above-75k') {
-        result = result.filter((p) => p.price > 75000);
+      if (selectedPriceRange === 'under-25k') {
+        result = result.filter((p) => p.price < 25000);
+      } else if (selectedPriceRange === '25k-50k') {
+        result = result.filter((p) => p.price >= 25000 && p.price <= 50000);
+      } else if (selectedPriceRange === '50k-100k') {
+        result = result.filter((p) => p.price > 50000 && p.price <= 100000);
+      } else if (selectedPriceRange === 'above-100k') {
+        result = result.filter((p) => p.price > 100000);
       }
     }
 
@@ -149,15 +174,15 @@ export const CategoryPage: React.FC = () => {
       result = result.filter((p) => p.discountPercent >= minDiscount);
     }
 
-    // Sorting
-    if (sortBy === 'price-low') {
+    // Sort
+    if (sortBy === 'newest') {
+      result.reverse();
+    } else if (sortBy === 'price-low') {
       result.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-high') {
       result.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'newest') {
-      result.sort((a, b) => (b.tag === 'NEW ARRIVAL' ? 1 : 0) - (a.tag === 'NEW ARRIVAL' ? 1 : 0));
     } else if (sortBy === 'bestselling') {
-      result.sort((a, b) => (b.tag === 'BESTSELLER' ? 1 : 0) - (a.tag === 'BESTSELLER' ? 1 : 0));
+      result.sort((a, b) => b.reviewsCount - a.reviewsCount);
     }
 
     return result;
@@ -172,111 +197,163 @@ export const CategoryPage: React.FC = () => {
     sortBy
   ]);
 
+  // Occasion list
+  const availableOccasions = useMemo(() => {
+    const occs = new Set<string>();
+    rawProducts.forEach((p) => occs.add(p.occasion));
+    return Array.from(occs);
+  }, [rawProducts]);
+
+  // Fabric list
+  const availableFabrics = [
+    'Handloom Raw Silk',
+    'Banarasi Katan Silk',
+    'Tissue Organza',
+    'Silk Velvet',
+    'Chanderi Brocade',
+    'Georgette'
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1a1a1a]">
+    <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
       {/* 1. Header Bar */}
       <TopStrip />
       <HeaderDesktop />
       <HeaderMobile />
 
-      <main className="flex-1 pb-16">
+      <main className="flex-1 pb-20">
         
-        {/* ================= 2. BREADCRUMBS & HERO ================= */}
+        {/* ================= 2. CLEAN BREADCRUMB ================= */}
         <div className="bg-white border-b border-gray-100">
-          <div className="wrapperContainer py-3.5">
-            <nav className="flex items-center gap-1.5 text-xs text-gray-500 font-light" aria-label="Breadcrumb">
-              <Link to="/" className="hover:text-gray-900 transition-colors">Home</Link>
+          <div className="wrapperContainer py-3">
+            <nav className="flex items-center gap-2 text-xs text-gray-500 font-light" aria-label="Breadcrumb">
+              <Link to="/" className="hover:text-black transition-colors">Home</Link>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
               <span>Women</span>
               <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-              <span className="text-gray-950 font-medium">{currentCategory.title}</span>
+              <span className="text-gray-900 font-medium">{currentCategory.title}</span>
             </nav>
           </div>
         </div>
 
-        {/* Hero Banner with Title & Description */}
-        <div className="bg-white border-b border-gray-200/60 py-8 lg:py-12">
-          <div className="wrapperContainer text-center max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#b38e5d]/10 text-[#8c6b3e] rounded-full text-[11px] font-semibold tracking-wider uppercase mb-2">
-              <Sparkles className="w-3 h-3 text-[#b38e5d]" />
-              Haute Couture Edit
+        {/* ================= 3. EDITORIAL CATEGORY HEADER ================= */}
+        <div className="wrapperContainer pt-6 pb-2">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 className="font-serif text-3xl sm:text-4xl text-gray-950 font-normal tracking-tight">
+                {currentCategory.title}
+              </h1>
+              <p className="text-xs text-gray-500 font-light mt-1">
+                {currentCategory.description}
+              </p>
             </div>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-gray-950 tracking-tight font-normal">
-              {currentCategory.title}
-            </h1>
-            <div className="relative flex items-center justify-center w-24 mx-auto my-2.5">
-              <div className="w-full h-px bg-gray-200" />
-              <span className="absolute bg-white px-2 text-[#b38e5d] text-[10px]">
-                &#9670;
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-gray-600 font-light max-w-xl mx-auto leading-relaxed">
-              {currentCategory.description}
-            </p>
 
-            {/* Horizontal Switcher for all 8 categories */}
-            <div className="flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap mt-6 pt-2">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.slug}
-                  onClick={() => {
-                    clearAllFilters();
-                    navigate(`/collection/women/${cat.slug}`);
-                  }}
-                  className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                    cat.slug === currentCategory.slug
-                      ? 'bg-[#1a1a1a] text-white shadow-xs'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200/80 hover:text-gray-950'
-                  }`}
-                >
-                  {cat.title}
-                </button>
-              ))}
+            <div className="text-xs text-gray-500 font-light self-start md:self-end">
+              <span className="font-medium text-gray-900">{filteredProducts.length}</span> styles available
             </div>
+          </div>
+
+          {/* Minimalist Horizontal Category Tabs (Underline Style) */}
+          <div className="mt-6 border-b border-gray-200 overflow-x-auto scrollbar-none">
+            <nav className="flex items-center gap-6 sm:gap-8 min-w-max text-xs sm:text-sm">
+              {CATEGORIES.map((cat) => {
+                const isActive = cat.slug === currentCategory.slug;
+                return (
+                  <button
+                    key={cat.slug}
+                    onClick={() => {
+                      clearAllFilters();
+                      navigate(`/collection/women/${cat.slug}`);
+                    }}
+                    className={`pb-3 border-b-2 font-medium transition-all cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'border-black text-black font-semibold'
+                        : 'border-transparent text-gray-500 hover:text-black hover:border-gray-300'
+                    }`}
+                  >
+                    {cat.title}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </div>
 
-        {/* ================= 3. TOOLBAR (Product Count, Mobile Filter Button, Sort) ================= */}
-        <div className="bg-white border-b border-gray-100 sticky top-[64px] z-30">
-          <div className="wrapperContainer py-3 flex items-center justify-between gap-4">
+        {/* ================= 4. STREAMLINED TOOLBAR ================= */}
+        <div className="sticky top-[64px] z-30 bg-white/95 backdrop-blur-md border-b border-gray-100 py-3">
+          <div className="wrapperContainer flex items-center justify-between gap-4">
             
-            {/* Left: Product count & active filter chips */}
+            {/* Left: Desktop Hide/Show Filter & Mobile Trigger */}
             <div className="flex items-center gap-3">
-              <span className="text-xs text-gray-500 font-light">
-                Showing <strong className="font-semibold text-gray-900">{filteredProducts.length}</strong> styles in {currentCategory.title}
-              </span>
-              {activeFilterCount > 0 && (
-                <button
-                  onClick={clearAllFilters}
-                  className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#8c6b3e] hover:underline cursor-pointer"
-                >
-                  <X className="w-3 h-3" /> Clear filters ({activeFilterCount})
-                </button>
-              )}
-            </div>
+              {/* Desktop Filter Toggle Button */}
+              <button
+                onClick={() => setDesktopFilterVisible(!desktopFilterVisible)}
+                className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-900 hover:text-[#c04c36] transition-colors cursor-pointer py-1"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{desktopFilterVisible ? 'Hide Filters' : 'Show Filters'}</span>
+                {activeFilterCount > 0 && (
+                  <span className="bg-[#6B1D2F] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
 
-            {/* Right: Mobile Filter Trigger & Sort dropdown */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5">
               {/* Mobile Filter Button */}
               <button
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-sm text-xs font-medium transition-colors cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-xs text-xs font-medium text-gray-800 hover:border-black transition-colors"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Filters {activeFilterCount > 0 && `(${activeFilterCount})`}</span>
               </button>
 
-              {/* Sort Dropdown */}
+              {/* Clear filters pill */}
+              {activeFilterCount > 0 && (
+                <button
+                  onClick={clearAllFilters}
+                  className="inline-flex items-center gap-1 text-xs text-[#c04c36] hover:underline cursor-pointer ml-1"
+                >
+                  <RotateCcw className="w-3 h-3" /> Clear All ({activeFilterCount})
+                </button>
+              )}
+            </div>
+
+            {/* Right: Grid Switcher + Sort Dropdown */}
+            <div className="flex items-center gap-4">
+              {/* Desktop Column Toggle */}
+              <div className="hidden xl:flex items-center gap-1 border-r border-gray-200 pr-4">
+                <button
+                  onClick={() => setGridCols(3)}
+                  className={`p-1 rounded-xs transition-colors cursor-pointer ${
+                    gridCols === 3 ? 'text-black bg-gray-100' : 'text-gray-400 hover:text-gray-700'
+                  }`}
+                  title="3 Columns"
+                >
+                  <Grid3X3 className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setGridCols(4)}
+                  className={`p-1 rounded-xs transition-colors cursor-pointer ${
+                    gridCols === 4 ? 'text-black bg-gray-100' : 'text-gray-400 hover:text-gray-700'
+                  }`}
+                  title="4 Columns"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Sort By Dropdown */}
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline text-xs text-gray-500 font-light">Sort by:</span>
+                <span className="text-xs text-gray-400 hidden sm:inline">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-sm text-xs text-gray-800 py-1.5 px-2.5 focus:outline-hidden focus:border-black cursor-pointer font-medium"
+                  className="bg-transparent border-0 text-xs font-semibold text-gray-900 focus:outline-none cursor-pointer py-1 pr-2"
                 >
                   <option value="recommended">Recommended</option>
-                  <option value="newest">Newest Arrivals</option>
-                  <option value="bestselling">Best Selling</option>
+                  <option value="newest">Newest First</option>
+                  <option value="bestselling">Best Sellers</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
                 </select>
@@ -286,207 +363,262 @@ export const CategoryPage: React.FC = () => {
           </div>
         </div>
 
-        {/* ================= 4. MAIN LAYOUT (Filter Sidebar + Product Grid) ================= */}
-        <div className="wrapperContainer pt-6 lg:pt-8">
-          <div className="flex gap-6 lg:gap-8 items-start">
+        {/* ================= 5. MAIN CONTENT LAYOUT ================= */}
+        <div className="wrapperContainer pt-6">
+          <div className="flex gap-8 xl:gap-10 items-start">
             
-            {/* ----------------- DESKTOP FILTER SIDEBAR ----------------- */}
-            <aside className="hidden lg:block w-64 bg-white p-5 rounded-lg border border-gray-200/70 shadow-xs space-y-6 flex-shrink-0">
-              
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                <div className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-wider text-gray-900">
-                  <Filter className="w-3.5 h-3.5 text-[#8c6b3e]" />
-                  Filters
-                </div>
-                {activeFilterCount > 0 && (
+            {/* ----------------- CLEAN BORDERLESS DESKTOP FILTER RAIL ----------------- */}
+            {desktopFilterVisible && (
+              <aside className="hidden lg:block w-56 xl:w-60 flex-shrink-0 select-none">
+                
+                {/* 1. PRICE ACCORDION */}
+                <div className="border-b border-gray-200 py-4">
                   <button
-                    onClick={clearAllFilters}
-                    className="text-[11px] text-[#8c6b3e] hover:underline cursor-pointer"
+                    onClick={() => toggleSection('price')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
                   >
-                    Clear All
+                    <span>Price</span>
+                    {openSections.price ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
                   </button>
-                )}
-              </div>
 
-              {/* Price Range Filter */}
-              <div>
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                  Price (INR)
-                </h3>
-                <div className="space-y-1.5 text-xs text-gray-600 font-light">
-                  {[
-                    { id: 'all', label: 'All Prices' },
-                    { id: 'under-15k', label: 'Under ₹15,000' },
-                    { id: '15k-35k', label: '₹15,000 – ₹35,000' },
-                    { id: '35k-75k', label: '₹35,000 – ₹75,000' },
-                    { id: 'above-75k', label: 'Above ₹75,000' }
-                  ].map((range) => (
-                    <label key={range.id} className="flex items-center gap-2 cursor-pointer hover:text-gray-950">
-                      <input
-                        type="radio"
-                        name="price-range"
-                        checked={selectedPriceRange === range.id}
-                        onChange={() => setSelectedPriceRange(range.id)}
-                        className="accent-black w-3.5 h-3.5 cursor-pointer"
-                      />
-                      <span>{range.label}</span>
-                    </label>
-                  ))}
+                  {openSections.price && (
+                    <div className="mt-3 space-y-2 text-xs text-gray-600 font-light">
+                      {[
+                        { id: 'all', label: 'All Prices' },
+                        { id: 'under-25k', label: 'Under ₹25,000' },
+                        { id: '25k-50k', label: '₹25,000 – ₹50,000' },
+                        { id: '50k-100k', label: '₹50,000 – ₹1,00,000' },
+                        { id: 'above-100k', label: 'Above ₹1,00,000' }
+                      ].map((range) => (
+                        <label key={range.id} className="flex items-center gap-2.5 cursor-pointer hover:text-black">
+                          <input
+                            type="radio"
+                            name="desktop-price"
+                            checked={selectedPriceRange === range.id}
+                            onChange={() => setSelectedPriceRange(range.id)}
+                            className="accent-black w-3.5 h-3.5 cursor-pointer"
+                          />
+                          <span className={selectedPriceRange === range.id ? 'font-medium text-black' : ''}>
+                            {range.label}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Size Filter */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                  Size
-                </h3>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['XS', 'S', 'M', 'L', 'XL', 'XXL'] as ProductSize[]).map((size) => {
-                    const isSelected = selectedSizes.includes(size);
-                    return (
-                      <button
-                        key={size}
-                        onClick={() => handleSizeToggle(size)}
-                        className={`py-1.5 text-xs font-medium rounded-xs border transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
+                {/* 2. SIZE ACCORDION */}
+                <div className="border-b border-gray-200 py-4">
+                  <button
+                    onClick={() => toggleSection('size')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
+                  >
+                    <span>Size</span>
+                    {openSections.size ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                  </button>
+
+                  {openSections.size && (
+                    <div className="mt-3 grid grid-cols-3 gap-1.5">
+                      {(['XS', 'S', 'M', 'L', 'XL', 'XXL'] as ProductSize[]).map((size) => {
+                        const isSelected = selectedSizes.includes(size);
+                        return (
+                          <button
+                            key={size}
+                            onClick={() => handleSizeToggle(size)}
+                            className={`py-1.5 text-xs font-medium rounded-xs border transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-black text-white border-black'
+                                : 'border-gray-200 text-gray-700 hover:border-black'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Occasion Filter */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                  Occasion
-                </h3>
-                <div className="space-y-1.5 text-xs text-gray-600 font-light">
-                  {['Wedding', 'Reception', 'Sangeet', 'Festive', 'Cocktail', 'Evening', 'Casual'].map((occ) => (
-                    <label key={occ} className="flex items-center gap-2 cursor-pointer hover:text-gray-950">
-                      <input
-                        type="checkbox"
-                        checked={selectedOccasions.includes(occ)}
-                        onChange={() => handleOccasionToggle(occ)}
-                        className="accent-black w-3.5 h-3.5 rounded-xs cursor-pointer"
-                      />
-                      <span>{occ}</span>
-                    </label>
-                  ))}
+                {/* 3. OCCASION ACCORDION */}
+                <div className="border-b border-gray-200 py-4">
+                  <button
+                    onClick={() => toggleSection('occasion')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
+                  >
+                    <span>Occasion</span>
+                    {openSections.occasion ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                  </button>
+
+                  {openSections.occasion && (
+                    <div className="mt-3 space-y-2 text-xs text-gray-600 font-light">
+                      {availableOccasions.map((occ) => {
+                        const isSelected = selectedOccasions.includes(occ);
+                        return (
+                          <label key={occ} className="flex items-center gap-2.5 cursor-pointer hover:text-black">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleOccasionToggle(occ)}
+                              className="accent-black w-3.5 h-3.5 rounded-xs cursor-pointer"
+                            />
+                            <span className={isSelected ? 'font-medium text-black' : ''}>{occ}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Fabric Filter */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                  Fabric
-                </h3>
-                <div className="space-y-1.5 text-xs text-gray-600 font-light">
-                  {['Raw Silk', 'Organza', 'Georgette', 'Velvet', 'Chanderi', 'Tissue', 'Crepe'].map((fab) => (
-                    <label key={fab} className="flex items-center gap-2 cursor-pointer hover:text-gray-950">
-                      <input
-                        type="checkbox"
-                        checked={selectedFabrics.includes(fab)}
-                        onChange={() => handleFabricToggle(fab)}
-                        className="accent-black w-3.5 h-3.5 rounded-xs cursor-pointer"
-                      />
-                      <span>{fab}</span>
-                    </label>
-                  ))}
+                {/* 4. FABRIC ACCORDION */}
+                <div className="border-b border-gray-200 py-4">
+                  <button
+                    onClick={() => toggleSection('fabric')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
+                  >
+                    <span>Fabric</span>
+                    {openSections.fabric ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                  </button>
+
+                  {openSections.fabric && (
+                    <div className="mt-3 space-y-2 text-xs text-gray-600 font-light">
+                      {availableFabrics.map((fabric) => {
+                        const isSelected = selectedFabrics.includes(fabric);
+                        return (
+                          <label key={fabric} className="flex items-center gap-2.5 cursor-pointer hover:text-black">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleFabricToggle(fabric)}
+                              className="accent-black w-3.5 h-3.5 rounded-xs cursor-pointer"
+                            />
+                            <span className={isSelected ? 'font-medium text-black' : ''}>{fabric}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Discount Filter */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2.5">
-                  Discount
-                </h3>
-                <div className="space-y-1.5 text-xs text-gray-600 font-light">
-                  {[
-                    { val: 0, label: 'All Discounts' },
-                    { val: 10, label: '10% & Above' },
-                    { val: 15, label: '15% & Above' },
-                    { val: 20, label: '20% & Above' }
-                  ].map((disc) => (
-                    <label key={disc.val} className="flex items-center gap-2 cursor-pointer hover:text-gray-950">
-                      <input
-                        type="radio"
-                        name="discount"
-                        checked={minDiscount === disc.val}
-                        onChange={() => setMinDiscount(disc.val)}
-                        className="accent-black w-3.5 h-3.5 cursor-pointer"
-                      />
-                      <span>{disc.label}</span>
-                    </label>
-                  ))}
+                {/* 5. DISCOUNT ACCORDION */}
+                <div className="border-b border-gray-200 py-4">
+                  <button
+                    onClick={() => toggleSection('discount')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
+                  >
+                    <span>Discount</span>
+                    {openSections.discount ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                  </button>
+
+                  {openSections.discount && (
+                    <div className="mt-3 space-y-2 text-xs text-gray-600 font-light">
+                      {[10, 15, 20].map((pct) => (
+                        <label key={pct} className="flex items-center gap-2.5 cursor-pointer hover:text-black">
+                          <input
+                            type="radio"
+                            name="desktop-discount"
+                            checked={minDiscount === pct}
+                            onChange={() => setMinDiscount(minDiscount === pct ? 0 : pct)}
+                            className="accent-black w-3.5 h-3.5 cursor-pointer"
+                          />
+                          <span>{pct}% &amp; above</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
 
-            </aside>
+                {/* 6. AVAILABILITY ACCORDION */}
+                <div className="py-4">
+                  <button
+                    onClick={() => toggleSection('availability')}
+                    className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black cursor-pointer"
+                  >
+                    <span>Availability</span>
+                    {openSections.availability ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                  </button>
 
-            {/* ----------------- PRODUCT LISTING GRID ----------------- */}
+                  {openSections.availability && (
+                    <div className="mt-3 space-y-2 text-xs text-gray-600 font-light">
+                      {['Ready to Ship', 'Made to Order'].map((status) => {
+                        const isSelected = selectedAvailability.includes(status);
+                        return (
+                          <label key={status} className="flex items-center gap-2.5 cursor-pointer hover:text-black">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleAvailabilityToggle(status)}
+                              className="accent-black w-3.5 h-3.5 rounded-xs cursor-pointer"
+                            />
+                            <span className={isSelected ? 'font-medium text-black' : ''}>{status}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+              </aside>
+            )}
+
+            {/* ----------------- EDITORIAL PRODUCT GRID ----------------- */}
             <div className="flex-1">
               {filteredProducts.length === 0 ? (
-                <div className="bg-white rounded-lg p-12 text-center border border-gray-200/80">
-                  <h3 className="font-serif text-2xl text-gray-900 mb-2">No styles match your filters</h3>
-                  <p className="text-xs text-gray-500 font-light mb-5 max-w-sm mx-auto">
-                    Try clearing or adjusting your selected sizes, prices, or fabrics to view more haute couture pieces.
-                  </p>
+                <div className="text-center py-20 bg-gray-50 rounded-sm">
+                  <p className="text-sm text-gray-500 font-light">No garments match your selected filters.</p>
                   <button
                     onClick={clearAllFilters}
-                    className="px-6 py-2.5 bg-[#1a1a1a] hover:bg-[#333] text-white text-xs font-semibold uppercase tracking-wider rounded-xs cursor-pointer transition-colors"
+                    className="mt-4 px-5 py-2 bg-black text-white text-xs font-semibold uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors"
                   >
                     Reset All Filters
                   </button>
                 </div>
               ) : (
-                /* 4 cols on desktop, 3 on tablet, 2 on mobile */
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                <div
+                  className={`grid grid-cols-2 ${
+                    gridCols === 3
+                      ? 'md:grid-cols-3'
+                      : desktopFilterVisible
+                      ? 'md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'
+                      : 'md:grid-cols-3 xl:grid-cols-4'
+                  } gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10`}
+                >
                   {filteredProducts.map((product) => {
-                    const isWishlisted = !!wishlist[product.id];
-
+                    const isWishlisted = wishlist.includes(product.id);
                     return (
                       <div
                         key={product.id}
-                        className="group flex flex-col bg-white rounded-lg overflow-hidden border border-gray-100 shadow-xs hover:shadow-xl transition-all duration-300 relative"
+                        className="group flex flex-col cursor-pointer select-none"
                       >
-                        {/* Image Container with Hover Swap */}
-                        <Link
-                          to={`/product/${product.slug}`}
-                          className="relative aspect-[3/4] bg-neutral-100 overflow-hidden block select-none"
-                        >
-                          {/* Main Image */}
-                          <img
-                            src={product.images[0]}
-                            alt={product.name}
-                            loading="lazy"
-                            className="w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
-                          />
+                        {/* Image Container with Tall Portrait Aspect Ratio & Clean Hover Swap */}
+                        <div className="relative aspect-[1/1.45] bg-[#f5f5f5] overflow-hidden rounded-xs">
+                          <Link to={`/product/${product.slug}`} className="block w-full h-full">
+                            {/* Primary Image */}
+                            <img
+                              src={product.images[0]}
+                              alt={product.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
+                            />
 
-                          {/* Hover Secondary Image */}
-                          <img
-                            src={product.images[1]}
-                            alt={`${product.name} detail`}
-                            loading="lazy"
-                            className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
-                          />
+                            {/* Secondary Image on Hover */}
+                            <img
+                              src={product.images[1] || product.images[0]}
+                              alt={`${product.name} alternate view`}
+                              loading="lazy"
+                              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
+                            />
+                          </Link>
 
-                          {/* Tag Badge */}
+                          {/* Tag / Badge */}
                           {product.tag && (
-                            <div className="absolute top-2 left-2 z-10">
+                            <div className="absolute top-2.5 left-2.5 pointer-events-none z-10">
                               <span
-                                className={`px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs ${
+                                className={`px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
                                   product.tag === 'BESTSELLER'
-                                    ? 'bg-[#1a1a1a] text-white'
+                                    ? 'bg-black text-white'
                                     : product.tag === 'READY TO SHIP'
                                     ? 'bg-emerald-800 text-white'
-                                    : product.tag === 'LIMITED EDITION'
-                                    ? 'bg-[#8c6b3e] text-white'
-                                    : 'bg-rose-700 text-white'
+                                    : 'bg-[#6B1D2F] text-white'
                                 }`}
                               >
                                 {product.tag}
@@ -494,69 +626,67 @@ export const CategoryPage: React.FC = () => {
                             </div>
                           )}
 
-                          {/* Wishlist Heart Button */}
+                          {/* Floating Wishlist Heart */}
                           <button
-                            aria-label="Add to wishlist"
                             onClick={(e) => toggleWishlist(product.id, e)}
-                            className="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
+                            aria-label="Wishlist"
+                            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
                           >
                             <Heart
-                              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-                                isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'
+                              className={`w-3.5 h-3.5 transition-colors ${
+                                isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-700'
                               }`}
                             />
                           </button>
 
-                          {/* Quick View Button (Desktop Slide-up) */}
-                          <div className="absolute bottom-2.5 inset-x-3 hidden lg:flex justify-center transition-all duration-300 ease-out opacity-0 group-hover:opacity-100 translate-y-1.5 group-hover:translate-y-0 z-10">
+                          {/* Signature White "QUICK VIEW" Bar (Slide up on hover) */}
+                          <div className="absolute bottom-3 inset-x-3 hidden lg:flex justify-center transition-all duration-300 ease-out opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 z-10">
                             <button
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 setQuickViewProduct(product);
+                                setQuickViewSize(null);
+                                setQuickViewError(false);
                               }}
-                              className="w-full max-w-[130px] py-1.5 bg-white/95 hover:bg-black hover:text-white text-gray-900 text-[10px] font-semibold uppercase tracking-widest shadow-xs hover:shadow-md transition-all rounded-xs border border-gray-200 cursor-pointer text-center"
+                              className="w-full py-2 bg-white text-black text-[11px] font-bold uppercase tracking-widest shadow-md hover:bg-black hover:text-white transition-colors cursor-pointer text-center"
                             >
-                              Quick View
+                              QUICK VIEW
                             </button>
                           </div>
-                        </Link>
+                        </div>
 
-                        {/* Product Typography & Info */}
-                        <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between bg-white">
-                          <div>
-                            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-500 line-clamp-1">
-                              {product.designer}
-                            </span>
-                            <Link
-                              to={`/product/${product.slug}`}
-                              className="text-xs sm:text-sm font-medium text-gray-900 hover:text-[#b38e5d] line-clamp-1 mt-0.5 transition-colors block"
-                            >
-                              {product.name}
-                            </Link>
-                            <p className="text-[11px] text-gray-500 font-light line-clamp-1 mt-0.5 hidden sm:block">
-                              {product.subtitle}
-                            </p>
+                        {/* Product Information Directly Below Image (Pure Whitespace, No Box) */}
+                        <div className="mt-3 flex flex-col flex-1">
+                          {/* Designer Name in tracked uppercase */}
+                          <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600 line-clamp-1">
+                            {product.designer}
+                          </span>
 
-                            {/* Rating */}
-                            <div className="flex items-center gap-1 mt-1 text-[11px] text-amber-500">
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                              <span className="font-semibold text-gray-800 text-[11px]">{product.rating}</span>
-                              <span className="text-gray-400 text-[10px]">({product.reviewsCount})</span>
-                            </div>
-                          </div>
+                          {/* Product Title */}
+                          <Link
+                            to={`/product/${product.slug}`}
+                            className="text-xs sm:text-[13px] font-normal text-gray-900 hover:text-[#c04c36] line-clamp-1 mt-0.5 transition-colors"
+                          >
+                            {product.name}
+                          </Link>
 
-                          {/* Pricing */}
-                          <div className="mt-2 pt-2 border-t border-gray-50 flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
-                            <span className="text-xs sm:text-sm font-semibold text-gray-950">
+                          {/* Price Row: INR, strikethrough, discount */}
+                          <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                            <span className="text-xs sm:text-sm font-bold text-gray-950">
                               ₹{product.price.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[10px] sm:text-xs text-gray-400 line-through">
+                            <span className="text-[11px] text-gray-400 line-through">
                               ₹{product.originalPrice.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[10px] font-semibold text-emerald-700">
-                              {product.discountPercent}% off
+                            <span className="text-[11px] font-medium text-[#c04c36]">
+                              ({product.discountPercent}% off)
                             </span>
+                          </div>
+
+                          {/* Subtle available sizes indicator on hover/desktop */}
+                          <div className="mt-1 text-[10px] text-gray-400 hidden sm:block">
+                            Sizes: {product.sizes.join(' · ')}
                           </div>
                         </div>
 
@@ -572,43 +702,48 @@ export const CategoryPage: React.FC = () => {
 
       </main>
 
-      {/* ================= 5. MOBILE FILTER DRAWER ================= */}
+      {/* ================= 6. MOBILE FILTER DRAWER ================= */}
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-[140] flex justify-end lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/60 transition-opacity"
             onClick={() => setMobileFilterOpen(false)}
           />
-          <div className="relative w-full max-w-xs bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h2 className="font-serif text-lg text-gray-900 font-medium">Filters</h2>
+
+          <div className="relative w-full max-w-xs bg-white h-full flex flex-col shadow-2xl z-10 overflow-y-auto">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+              <span className="font-bold text-sm uppercase tracking-wider text-gray-900">
+                Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+              </span>
               <button
                 onClick={() => setMobileFilterOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-600"
+                className="p-1 text-gray-500 hover:text-black"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-6">
-              {/* Mobile Price */}
+            {/* Mobile Filter Options */}
+            <div className="p-4 space-y-6 flex-1">
+              {/* Price */}
               <div>
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">Price</h3>
-                <div className="space-y-2 text-xs text-gray-600">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2.5">Price</h4>
+                <div className="space-y-2 text-xs text-gray-700">
                   {[
                     { id: 'all', label: 'All Prices' },
-                    { id: 'under-15k', label: 'Under ₹15,000' },
-                    { id: '15k-35k', label: '₹15,000 – ₹35,000' },
-                    { id: '35k-75k', label: '₹35,000 – ₹75,000' },
-                    { id: 'above-75k', label: 'Above ₹75,000' }
+                    { id: 'under-25k', label: 'Under ₹25,000' },
+                    { id: '25k-50k', label: '₹25,000 – ₹50,000' },
+                    { id: '50k-100k', label: '₹50,000 – ₹1,00,000' },
+                    { id: 'above-100k', label: 'Above ₹1,00,000' }
                   ].map((range) => (
-                    <label key={range.id} className="flex items-center gap-2">
+                    <label key={range.id} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"
                         name="mobile-price"
                         checked={selectedPriceRange === range.id}
                         onChange={() => setSelectedPriceRange(range.id)}
-                        className="accent-black"
+                        className="accent-black w-4 h-4"
                       />
                       <span>{range.label}</span>
                     </label>
@@ -616,16 +751,18 @@ export const CategoryPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Mobile Size */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">Size</h3>
+              {/* Sizes */}
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2.5">Sizes</h4>
                 <div className="grid grid-cols-3 gap-2">
                   {(['XS', 'S', 'M', 'L', 'XL', 'XXL'] as ProductSize[]).map((size) => (
                     <button
                       key={size}
                       onClick={() => handleSizeToggle(size)}
-                      className={`py-1.5 text-xs font-medium rounded-xs border ${
-                        selectedSizes.includes(size) ? 'bg-black text-white border-black' : 'border-gray-200'
+                      className={`py-2 text-xs font-semibold rounded-xs border ${
+                        selectedSizes.includes(size)
+                          ? 'bg-black text-white border-black'
+                          : 'border-gray-300 text-gray-800'
                       }`}
                     >
                       {size}
@@ -634,17 +771,17 @@ export const CategoryPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Mobile Occasion */}
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">Occasion</h3>
-                <div className="space-y-2 text-xs text-gray-600">
-                  {['Wedding', 'Reception', 'Sangeet', 'Festive', 'Cocktail', 'Evening'].map((occ) => (
-                    <label key={occ} className="flex items-center gap-2">
+              {/* Occasion */}
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2.5">Occasion</h4>
+                <div className="space-y-2 text-xs text-gray-700">
+                  {availableOccasions.map((occ) => (
+                    <label key={occ} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={selectedOccasions.includes(occ)}
                         onChange={() => handleOccasionToggle(occ)}
-                        className="accent-black"
+                        className="accent-black w-4 h-4"
                       />
                       <span>{occ}</span>
                     </label>
@@ -653,94 +790,102 @@ export const CategoryPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-100 flex gap-2">
+            {/* Bottom Actions */}
+            <div className="p-4 border-t border-gray-200 bg-gray-50 flex gap-3">
               <button
                 onClick={clearAllFilters}
-                className="flex-1 py-2.5 border border-gray-200 text-gray-700 text-xs font-semibold uppercase rounded-xs"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider border border-gray-400 text-gray-800 hover:bg-gray-100"
               >
                 Reset
               </button>
               <button
                 onClick={() => setMobileFilterOpen(false)}
-                className="flex-1 py-2.5 bg-black text-white text-xs font-semibold uppercase rounded-xs"
+                className="flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider bg-black text-white hover:bg-gray-900"
               >
-                Apply ({filteredProducts.length})
+                Apply
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ================= 6. QUICK VIEW MODAL ================= */}
+      {/* ================= 7. QUICK VIEW MODAL ================= */}
       {quickViewProduct && (
-        <div
-          className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => setQuickViewProduct(null)}
-        >
+        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
           <div
-            className="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            onClick={() => setQuickViewProduct(null)}
+          />
+
+          <div className="relative bg-white max-w-2xl w-full rounded-sm shadow-2xl z-10 overflow-hidden flex flex-col md:flex-row">
+            {/* Close button */}
             <button
               onClick={() => setQuickViewProduct(null)}
-              aria-label="Close quick view"
-              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-gray-100 flex items-center justify-center text-gray-600 transition-colors cursor-pointer"
+              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-600 hover:text-black cursor-pointer shadow-xs"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="w-full md:w-1/2 aspect-[3/4] relative bg-neutral-100 overflow-hidden">
+            {/* Left Image */}
+            <div className="md:w-1/2 aspect-[3/4] bg-neutral-100 relative">
               <img
                 src={quickViewProduct.images[0]}
                 alt={quickViewProduct.name}
                 className="w-full h-full object-cover object-top"
               />
-              {quickViewProduct.tag && (
-                <div className="absolute top-3 left-3">
-                  <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider rounded-xs uppercase bg-[#1a1a1a] text-white">
-                    {quickViewProduct.tag}
-                  </span>
-                </div>
-              )}
             </div>
 
-            <div className="w-full md:w-1/2 p-6 flex flex-col justify-between overflow-y-auto">
+            {/* Right Information */}
+            <div className="p-6 md:w-1/2 flex flex-col justify-between">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#b38e5d]">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
                   {quickViewProduct.designer}
                 </span>
-                <h3 className="font-serif text-xl text-gray-900 font-medium mt-1">
+                <h3 className="font-serif text-lg text-gray-900 mt-1 font-medium">
                   {quickViewProduct.name}
                 </h3>
-                <div className="mt-2.5 flex items-baseline gap-2">
-                  <span className="text-lg font-bold text-gray-950">
+
+                {/* Price */}
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-base font-bold text-gray-950">
                     ₹{quickViewProduct.price.toLocaleString('en-IN')}
                   </span>
                   <span className="text-xs text-gray-400 line-through">
                     ₹{quickViewProduct.originalPrice.toLocaleString('en-IN')}
                   </span>
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-xs">
-                    {quickViewProduct.discountPercent}% off
+                  <span className="text-xs font-medium text-[#c04c36]">
+                    ({quickViewProduct.discountPercent}% off)
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-600 font-light mt-3 leading-relaxed">
+                <p className="text-xs text-gray-600 font-light mt-3 line-clamp-3">
                   {quickViewProduct.description}
                 </p>
 
+                {/* Size Selector */}
                 <div className="mt-4">
-                  <label className="text-[11px] font-semibold text-gray-700 uppercase tracking-wider block mb-1.5">
-                    Select Size
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-900">
+                      Select Size
+                    </span>
+                    {quickViewError && (
+                      <span className="text-[10px] text-red-600 font-medium">
+                        * Please choose a size
+                      </span>
+                    )}
+                  </div>
                   <div className="flex gap-1.5 flex-wrap">
                     {quickViewProduct.sizes.map((sz) => (
                       <button
                         key={sz}
-                        onClick={() => setQuickViewSize(sz)}
-                        className={`px-3 py-1 text-xs rounded-xs font-medium border transition-colors cursor-pointer ${
+                        onClick={() => {
+                          setQuickViewSize(sz);
+                          setQuickViewError(false);
+                        }}
+                        className={`w-9 h-9 text-xs rounded-xs font-semibold border transition-colors cursor-pointer ${
                           quickViewSize === sz
-                            ? 'border-black bg-black text-white'
-                            : 'border-gray-200 text-gray-700 hover:border-gray-400'
+                            ? 'bg-black text-white border-black'
+                            : 'border-gray-200 text-gray-800 hover:border-black'
                         }`}
                       >
                         {sz}
@@ -750,23 +895,29 @@ export const CategoryPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Action Buttons */}
               <div className="mt-6 space-y-2 pt-4 border-t border-gray-100">
                 <button
                   onClick={() => {
+                    if (!quickViewSize) {
+                      setQuickViewError(true);
+                      return;
+                    }
                     addToCart(quickViewProduct, quickViewSize);
                     setQuickViewProduct(null);
+                    openCart();
                   }}
-                  className="w-full py-2.5 bg-[#6B1D2F] hover:bg-[#521422] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
+                  className="w-full py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  Add To Bag
+                  Add to Bag
                 </button>
                 <Link
                   to={`/product/${quickViewProduct.slug}`}
                   onClick={() => setQuickViewProduct(null)}
-                  className="w-full py-2 border border-gray-200 hover:border-gray-400 text-gray-700 rounded-xs text-xs font-medium flex items-center justify-center transition-colors cursor-pointer text-center block"
+                  className="w-full py-2 text-center text-xs font-medium text-gray-800 hover:text-black uppercase tracking-wider block"
                 >
-                  View Full Product Details →
+                  View Full Product Details &rarr;
                 </Link>
               </div>
             </div>
@@ -774,8 +925,10 @@ export const CategoryPage: React.FC = () => {
         </div>
       )}
 
-      {/* 7. Footer */}
+      {/* 8. Footer */}
       <Footer />
     </div>
   );
 };
+
+export default CategoryPage;
