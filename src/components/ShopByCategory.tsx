@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { SHOP_CATEGORIES } from '../data';
 
 export const ShopByCategory: React.FC = () => {
@@ -19,9 +20,9 @@ export const ShopByCategory: React.FC = () => {
         {/* 8-Card Centered Row with Larger Arched Proportions */}
         <div className="grid grid-cols-8 gap-3.5 xl:gap-5 justify-center items-start">
           {SHOP_CATEGORIES.map((cat, idx) => (
-            <a
+            <Link
               key={idx}
-              href={cat.link}
+              to={cat.link}
               className="flex flex-col items-center group cursor-pointer"
             >
               {/* Arched dome container with larger height */}
@@ -35,15 +36,15 @@ export const ShopByCategory: React.FC = () => {
               </div>
 
               {/* Category Label */}
-              <span className="mt-3 text-[12px] xl:text-[13px] text-center font-semibold text-gray-800 group-hover:text-[#c04c36] transition-colors leading-tight tracking-tight whitespace-nowrap">
+              <span className="mt-3 text-[12px] xl:text-[13px] text-center font-semibold text-gray-800 group-hover:text-[#6B1D2F] transition-colors leading-tight tracking-tight whitespace-nowrap">
                 {cat.title}
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>
 
-      {/* ================= MOBILE VIEW (Unchanged Mobile UI) ================= */}
+      {/* ================= MOBILE VIEW (Mobile 4-col Grid) ================= */}
       <div className="block lg:hidden px-3">
         <div className="text-center mb-5">
           <h2 className="font-serif text-2xl text-gray-900 tracking-wide font-normal">
@@ -55,9 +56,9 @@ export const ShopByCategory: React.FC = () => {
         {/* Mobile Grid */}
         <div className="grid grid-cols-4 gap-2.5">
           {SHOP_CATEGORIES.map((cat, idx) => (
-            <a
+            <Link
               key={idx}
-              href={cat.link}
+              to={cat.link}
               className="flex flex-col items-center group cursor-pointer"
             >
               <div className="w-full aspect-[1/1.3] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs">
@@ -68,10 +69,10 @@ export const ShopByCategory: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="mt-1.5 text-[11px] text-center font-medium text-gray-800 leading-tight line-clamp-1">
+              <span className="mt-1.5 text-[11px] text-center font-medium text-gray-800 leading-tight line-clamp-1 group-hover:text-[#6B1D2F]">
                 {cat.title}
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

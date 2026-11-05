@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PRIMARY_NAV } from '../data';
+import { useCart } from '../context/CartContext';
 import { ChevronDown, MapPin, User, Heart, ShoppingBag } from 'lucide-react';
 
 export const HeaderDesktop: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [currency, setCurrency] = useState('INR (₹)');
+  const { totalCount, openCart } = useCart();
 
   return (
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
@@ -13,12 +16,12 @@ export const HeaderDesktop: React.FC = () => {
       <div className="wrapperContainer flex items-center justify-between h-[64px]">
         {/* Left: Brand Logo & Currency */}
         <div className="flex items-center gap-x-5">
-          <a href="/" className="block">
+          <Link to="/" className="block">
             {/* Elegant Terracotta Aza Logo */}
             <span className="font-serif font-bold text-[34px] tracking-tight text-[#c04c36] leading-none select-none">
               aza
             </span>
-          </a>
+          </Link>
 
           {/* Currency Dropdown */}
           <div className="relative">
@@ -77,13 +80,13 @@ export const HeaderDesktop: React.FC = () => {
         {/* Right: Actions */}
         <div className="flex items-center gap-x-5 text-[#222222]">
           {/* Find a store */}
-          <a
-            href="/store-locator"
+          <Link
+            to="/collection/women/lehengas"
             className="flex items-center gap-1.5 text-gray-700 hover:text-black transition-colors"
           >
             <MapPin className="w-4 h-4 text-gray-500" />
             <span className="text-xs xl:text-[13px] font-normal">Find a store</span>
-          </a>
+          </Link>
 
           {/* User Account */}
           <button
@@ -94,25 +97,28 @@ export const HeaderDesktop: React.FC = () => {
           </button>
 
           {/* Wishlist */}
-          <a
-            href="/wishlist"
+          <Link
+            to="/collection/women/lehengas"
             className="text-gray-700 hover:text-black transition-colors cursor-pointer relative"
             title="Wishlist"
           >
             <Heart className="w-[19px] h-[19px] stroke-[1.6]" />
-          </a>
+          </Link>
 
           {/* Cart Bag */}
-          <a
-            href="/cart"
-            className="text-gray-700 hover:text-black transition-colors cursor-pointer relative"
-            title="Bag"
+          <button
+            onClick={openCart}
+            className="text-gray-700 hover:text-black transition-colors cursor-pointer relative focus:outline-none"
+            title="Shopping Bag"
+            aria-label={`Shopping Bag (${totalCount} items)`}
           >
             <ShoppingBag className="w-[19px] h-[19px] stroke-[1.6]" />
-            <span className="absolute -top-1.5 -right-2 bg-black text-white text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
-              0
-            </span>
-          </a>
+            {totalCount > 0 && (
+              <span className="absolute -top-1.5 -right-2 bg-[#6B1D2F] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
+                {totalCount}
+              </span>
+            )}
+          </button>
 
           {/* WhatsApp */}
           <a
@@ -141,8 +147,8 @@ export const HeaderDesktop: React.FC = () => {
                 onMouseLeave={() => setActiveDropdown(null)}
                 className="relative h-full flex items-center cursor-pointer group"
               >
-                <a
-                  href={nav.url}
+                <Link
+                  to={nav.url}
                   className={`flex items-center gap-1 transition-colors ${
                     nav.isSale
                       ? 'text-[#c04c36] font-medium'
@@ -150,7 +156,7 @@ export const HeaderDesktop: React.FC = () => {
                   }`}
                 >
                   {nav.name}
-                </a>
+                </Link>
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-black group-hover:w-full transition-all duration-300" />
               </li>
             ))}
@@ -166,41 +172,110 @@ export const HeaderDesktop: React.FC = () => {
           >
             <div className="wrapperContainer grid grid-cols-5 gap-8 text-xs">
               <div>
-                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                <Link
+                  to="/collection/women/kurtas-sets"
+                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
+                >
                   Kurta Sets
-                </h4>
+                </Link>
                 <ul className="space-y-2 text-gray-600 font-light">
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Anarkali Sets</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Sharara &amp; Gharara Sets</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Straight Kurta Sets</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Palazzo Sets</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Jacket Kurta Sets</li>
+                  <li>
+                    <Link to="/collection/women/anarkalis" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Anarkali Sets
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/sharara-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Sharara &amp; Gharara Sets
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Straight Kurta Sets
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Palazzo Sets
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Jacket Kurta Sets
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                <Link
+                  to="/collection/women/lehengas"
+                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
+                >
                   Lehengas
-                </h4>
+                </Link>
                 <ul className="space-y-2 text-gray-600 font-light">
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Bridal Lehengas</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Bridesmaid Lehengas</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Fusion &amp; Printed Lehengas</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Jacket Lehengas</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Kurta Lehengas</li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Bridal Lehengas
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Bridesmaid Lehengas
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Fusion &amp; Printed Lehengas
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Jacket Lehengas
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Kurta Lehengas
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200">
+                <Link
+                  to="/collection/women/sarees"
+                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
+                >
                   Sarees
-                </h4>
+                </Link>
                 <ul className="space-y-2 text-gray-600 font-light">
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Pre-Draped Sarees</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Ruffle &amp; Concept Sarees</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Silk &amp; Banarasi Sarees</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Organza &amp; Chiffon Sarees</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Cocktail Sarees</li>
+                  <li>
+                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Pre-Draped Sarees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Ruffle &amp; Concept Sarees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Silk &amp; Banarasi Sarees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Organza &amp; Chiffon Sarees
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Cocktail Sarees
+                    </Link>
+                  </li>
                 </ul>
               </div>
 
@@ -209,13 +284,35 @@ export const HeaderDesktop: React.FC = () => {
                   Top Designers
                 </h4>
                 <ul className="space-y-2 text-gray-600 font-light">
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Paulmi &amp; Harsh</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Sheetal Batra</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Tarun Tahiliani</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Payal &amp; Zinal</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer">Ridhi Mehra</li>
-                  <li className="hover:text-black hover:translate-x-1 transition-transform cursor-pointer font-medium text-black">
-                    View All 1500+ Designers &rarr;
+                  <li>
+                    <Link to="/collection/women/anarkalis" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Paulmi &amp; Harsh
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Sheetal Batra
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Tarun Tahiliani
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/dresses" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Payal &amp; Zinal
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/gowns" className="hover:text-black hover:translate-x-1 transition-all inline-block">
+                      Ridhi Mehra
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block font-medium text-black">
+                      View All 1500+ Designers &rarr;
+                    </Link>
                   </li>
                 </ul>
               </div>
@@ -233,12 +330,12 @@ export const HeaderDesktop: React.FC = () => {
                     Handcrafted heirlooms, zari embroideries and timeless bridal couture.
                   </p>
                 </div>
-                <a
-                  href="/wedding"
-                  className="inline-block text-center py-2 px-3 bg-black text-white text-[11px] uppercase tracking-wider font-medium hover:bg-[#b38e5d] transition-colors rounded-xs"
+                <Link
+                  to="/collection/women/lehengas"
+                  className="inline-block text-center py-2 px-3 bg-black text-white text-[11px] uppercase tracking-wider font-medium hover:bg-[#6B1D2F] transition-colors rounded-xs"
                 >
                   Explore Edit
-                </a>
+                </Link>
               </div>
             </div>
           </div>

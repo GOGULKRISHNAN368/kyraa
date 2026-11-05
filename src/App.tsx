@@ -1,75 +1,38 @@
 import React from 'react';
-import { TopStrip } from './components/TopStrip';
-import { HeaderDesktop } from './components/HeaderDesktop';
-import { HeaderMobile } from './components/HeaderMobile';
-import { BulletMenu } from './components/BulletMenu';
-import { HeroBanner } from './components/HeroBanner';
-import { ShopByCategory } from './components/ShopByCategory';
-import { NewArrivals } from './components/NewArrivals';
-import { FashionStudio } from './components/studio/FashionStudio';
-import { FeaturedProducts } from './components/FeaturedProducts';
-import { ShopByOccasion } from './components/ShopByOccasion';
-import { KryaaDiaries } from './components/KryaaDiaries';
-import { BestSellers } from './components/BestSellers';
-import { TrustRibbon } from './components/TrustRibbon';
-import { ReviewsSection } from './components/ReviewsSection';
-import { InsiderAccess } from './components/InsiderAccess';
-import { Footer } from './components/Footer';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { CartProvider } from './context/CartContext';
+import { CartDrawer } from './components/cart/CartDrawer';
+import { ScrollToTop } from './components/common/ScrollToTop';
+import { HomePage } from './pages/HomePage';
+import { CategoryPage } from './pages/CategoryPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
 
 export const App: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
-      {/* 1. Desktop Notification & Category Strip */}
-      <TopStrip />
+    <BrowserRouter>
+      <CartProvider>
+        <ScrollToTop />
+        <CartDrawer />
+        <Routes>
+          {/* 1. Preserved Homepage */}
+          <Route path="/" element={<HomePage />} />
 
-      {/* 2. Desktop Sticky Header */}
-      <HeaderDesktop />
+          {/* 2. Category Listing Routes */}
+          <Route path="/collection/women/:category" element={<CategoryPage />} />
 
-      {/* 3. Mobile Sticky Header with Drawer */}
-      <HeaderMobile />
+          {/* Also support shorthand or alternate category paths */}
+          <Route path="/women/:category" element={<CategoryPage />} />
+          <Route path="/category/:category" element={<CategoryPage />} />
 
-      {/* Main Content Area */}
-      <main className="flex-1">
-        {/* 4. Circular Bullet Menu / Stories */}
-        <BulletMenu />
+          {/* 3. Product Detail Routes */}
+          <Route path="/product/:slug" element={<ProductDetailPage />} />
+          <Route path="/collection/women/:category/:slug" element={<ProductDetailPage />} />
 
-        {/* 5. Spotlight Hero Banner */}
-        <HeroBanner />
-
-        {/* 6. Shop By Category (Centered 8-Arch Layout) */}
-        <ShopByCategory />
-
-        {/* 7. New Arrivals (Interactive Touch/Hover Model to Dress Swap) */}
-        <NewArrivals />
-
-        {/* 8. KYRAA Bespoke Atelier: 3D Virtual Dress Designing Studio */}
-        <FashionStudio />
-
-        {/* 9. Featured Designs & Bestsellers */}
-        <FeaturedProducts />
-
-        {/* 10. Shop By Occasion */}
-        <ShopByOccasion />
-
-        {/* 11. Kryaa Diaries (Instagram 3D Coverflow Lookbook) */}
-        <KryaaDiaries />
-
-        {/* 12. Best Sellers Carousel */}
-        <BestSellers />
-
-        {/* 12. Reasons to Buy (RTB) Trust Ribbon */}
-        <TrustRibbon />
-
-        {/* 13. Customer Reviews and Ratings with Auto-Scroll Marquee */}
-        <ReviewsSection />
-
-        {/* 14. Get Insider Access (VIP Newsletter) */}
-        <InsiderAccess />
-      </main>
-
-      {/* 15. Comprehensive Luxury Footer */}
-      <Footer />
-    </div>
+          {/* Fallback to Home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </CartProvider>
+    </BrowserRouter>
   );
 };
 

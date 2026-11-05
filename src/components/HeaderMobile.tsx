@@ -1,10 +1,24 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { NAV_CATEGORIES } from '../data';
+import { useCart } from '../context/CartContext';
 import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('WOMEN');
+  const { totalCount, openCart } = useCart();
+
+  const mobileCategories = [
+    { title: 'Kurta Sets', slug: 'kurtas-sets' },
+    { title: 'Lehengas', slug: 'lehengas' },
+    { title: 'Sarees', slug: 'sarees' },
+    { title: 'Gowns', slug: 'gowns' },
+    { title: 'Dresses', slug: 'dresses' },
+    { title: 'Sharara Sets', slug: 'sharara-sets' },
+    { title: 'Anarkalis', slug: 'anarkalis' },
+    { title: 'Indo-Western', slug: 'indo-western' }
+  ];
 
   return (
     <>
@@ -24,13 +38,13 @@ export const HeaderMobile: React.FC = () => {
               />
             </button>
 
-            <a href="/" className="block">
+            <Link to="/" className="block">
               <span
                 className="bgImages block w-[78px] h-[26px]"
                 style={{ backgroundPosition: '-550px -10px' }}
                 aria-label="Aza Fashions"
               />
-            </a>
+            </Link>
 
             {/* Currency Pill */}
             <div className="ml-1">
@@ -46,21 +60,28 @@ export const HeaderMobile: React.FC = () => {
 
           {/* Right: Wishlist + Bag */}
           <div className="flex items-center gap-x-3.5">
-            <a href="/wishlist" className="block relative">
+            <Link to="/collection/women/lehengas" className="block relative" title="Wishlist">
               <span
                 className="bgImages block w-[20px] h-[19px]"
                 style={{ backgroundPosition: '-301px -313px' }}
               />
-            </a>
-            <a href="/cart" className="block relative">
+            </Link>
+            <button
+              onClick={openCart}
+              className="block relative cursor-pointer focus:outline-none"
+              title="Shopping Bag"
+              aria-label={`Shopping Bag (${totalCount} items)`}
+            >
               <span
                 className="bgImages block w-[20px] h-[19px]"
                 style={{ backgroundPosition: '-301px -285px' }}
               />
-              <span className="absolute -top-1 -right-1.5 bg-black text-white text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold">
-                0
-              </span>
-            </a>
+              {totalCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 bg-[#6B1D2F] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
+                  {totalCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -151,20 +172,23 @@ export const HeaderMobile: React.FC = () => {
 
             {/* User Greeting & Auth */}
             <div className="p-4 bg-gray-50 border-b border-gray-200">
-              <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Aza</p>
+              <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Kyraa Aza</p>
               <div className="flex gap-2">
-                <a
-                  href="/login"
-                  className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#b38e5d] transition-colors"
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors"
                 >
-                  Login
-                </a>
-                <a
-                  href="/register"
+                  Sign In
+                </button>
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openCart();
+                  }}
                   className="flex-1 py-1.5 text-center text-xs font-semibold border border-black text-black uppercase tracking-wider rounded-xs hover:bg-gray-100 transition-colors"
                 >
-                  Register
-                </a>
+                  Bag ({totalCount})
+                </button>
               </div>
             </div>
 
@@ -173,44 +197,46 @@ export const HeaderMobile: React.FC = () => {
               <div className="px-4 py-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
                 Shop By Category
               </div>
-              {[
-                'Kurta Sets',
-                'Lehengas',
-                'Sarees',
-                'Dresses & Gowns',
-                'Anarkalis',
-                'Shararas & Ghararas',
-                'Indo-Western',
-                'Men Wear',
-                'Jewellery',
-                'Accessories',
-                'Sale'
-              ].map((item, i) => (
-                <a
+              {mobileCategories.map((cat, i) => (
+                <Link
                   key={i}
-                  href={`/collection/${item.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                  to={`/collection/women/${cat.slug}`}
+                  onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-between px-4 py-3 text-sm text-gray-800 hover:bg-gray-50 border-b border-gray-100 transition-colors"
                 >
-                  <span className={item === 'Sale' ? 'text-red-600 font-semibold' : ''}>
-                    {item}
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
-                </a>
+                  <span className="font-medium text-gray-900">{cat.title}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">10 Items</span>
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                  </div>
+                </Link>
               ))}
             </div>
 
             {/* Quick Links & Services */}
             <div className="border-t border-gray-200 p-4 space-y-3 bg-[#fbfbfb] text-xs text-gray-700">
-              <a href="/store-locator" className="flex items-center gap-2.5">
+              <Link
+                to="/collection/women/lehengas"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5"
+              >
                 <MapPin className="w-4 h-4 text-gray-500" />
-                <span>Find Aza Stores</span>
-              </a>
-              <a href="/orders" className="flex items-center gap-2.5">
+                <span>Find Aza Boutiques</span>
+              </Link>
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  openCart();
+                }}
+                className="flex items-center gap-2.5 w-full text-left"
+              >
                 <ShoppingBag className="w-4 h-4 text-gray-500" />
-                <span>Track Your Order</span>
-              </a>
+                <span>View Shopping Bag ({totalCount})</span>
+              </button>
               <a
                 href="https://api.whatsapp.com/send?phone=918291990059"
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center gap-2.5 text-green-700 font-medium"
               >
                 <Phone className="w-4 h-4" />
@@ -223,4 +249,3 @@ export const HeaderMobile: React.FC = () => {
     </>
   );
 };
-

@@ -61,19 +61,16 @@ export const HERO_BANNERS: BannerItem[] = [
 ];
 
 export const PRIMARY_NAV = [
-  { name: "New", url: "/new" },
-  { name: "Kurta Sets", url: "/collection/women/kurta-sets" },
+  { name: "Kurta Sets", url: "/collection/women/kurtas-sets" },
   { name: "Lehengas", url: "/collection/women/lehengas" },
   { name: "Sarees", url: "/collection/women/sarees" },
-  { name: "Ready To Ship", url: "/ready-to-ship" },
-  { name: "Wedding", url: "/wedding" },
-  { name: "Indo-Western", url: "/women/indo-western" },
-  { name: "Western Wear", url: "/women/western-wear" },
-  { name: "Virtual Try On", url: "/virtual-try-on" },
-  { name: "Aza Exclusive", url: "/aza-exclusive" },
+  { name: "Gowns", url: "/collection/women/gowns" },
   { name: "Dresses", url: "/collection/women/dresses" },
-  { name: "Designers", url: "/designers" },
-  { name: "On Sale", url: "/sale", isSale: true }
+  { name: "Sharara Sets", url: "/collection/women/sharara-sets" },
+  { name: "Anarkalis", url: "/collection/women/anarkalis" },
+  { name: "Indo-Western", url: "/collection/women/indo-western" },
+  { name: "Virtual Atelier", url: "/#bespoke-atelier" },
+  { name: "On Sale", url: "/collection/women/sarees", isSale: true }
 ];
 
 export const BULLET_MENU: BulletMenuItem[] = [
@@ -96,7 +93,7 @@ export const SHOP_CATEGORIES = [
   {
     title: "Kurta Sets",
     image: "/images/categories/kurta_sets.jpg",
-    link: "/collection/women/kurta-sets"
+    link: "/collection/women/kurtas-sets"
   },
   {
     title: "Lehengas",
@@ -121,17 +118,17 @@ export const SHOP_CATEGORIES = [
   {
     title: "Sharara Sets",
     image: "/images/categories/sharara_sets.jpg",
-    link: "/collection/women/kurta-sets?sub_category_id=63"
+    link: "/collection/women/sharara-sets"
   },
   {
     title: "Anarkalis",
     image: "/images/categories/anarkalis.jpg",
-    link: "/collection/women/kurta-sets/anarkali-sets"
+    link: "/collection/women/anarkalis"
   },
   {
     title: "Indo-Western",
     image: "/images/categories/indo_western.jpg",
-    link: "/women/indo-western"
+    link: "/collection/women/indo-western"
   }
 ];
 
