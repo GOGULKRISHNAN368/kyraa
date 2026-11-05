@@ -21,8 +21,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹58,500',
     originalPrice: '₹65,000',
     discount: '10% off',
-    modelImage: '/images/new_arrivals/arjan_dugal_model.jpg',
-    dressImage: '/images/new_arrivals/arjan_dugal_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg',
     link: '/designers/arjan-dugal'
   },
   {
@@ -32,8 +32,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹48,000',
     originalPrice: '₹54,000',
     discount: '11% off',
-    modelImage: '/images/new_arrivals/mahima_mahajan_model.jpg',
-    dressImage: '/images/new_arrivals/mahima_mahajan_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869949/kyraastyle/new_arrivals/mahima_mahajan_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg',
     link: '/designers/mahima-mahajan'
   },
   {
@@ -43,8 +43,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹52,900',
     originalPrice: '₹60,000',
     discount: '12% off',
-    modelImage: '/images/new_arrivals/contrast_by_parth_model.jpg',
-    dressImage: '/images/new_arrivals/contrast_by_parth_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869946/kyraastyle/new_arrivals/contrast_by_parth_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg',
     link: '/designers/contrast-by-parth'
   },
   {
@@ -54,8 +54,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹1,25,000',
     originalPrice: '₹1,40,000',
     discount: '11% off',
-    modelImage: '/images/new_arrivals/varun_chakkilam_model.jpg',
-    dressImage: '/images/new_arrivals/varun_chakkilam_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869956/kyraastyle/new_arrivals/varun_chakkilam_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg',
     link: '/designers/varun-chakkilam'
   },
   {
@@ -65,8 +65,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹64,500',
     originalPrice: '₹72,000',
     discount: '10% off',
-    modelImage: '/images/new_arrivals/devnaagri_model.jpg',
-    dressImage: '/images/new_arrivals/devnaagri_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/devnaagri_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg',
     link: '/designers/devnaagri'
   },
   {
@@ -76,8 +76,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹54,000',
     originalPrice: '₹60,000',
     discount: '10% off',
-    modelImage: '/images/new_arrivals/ridhi_mehra_model.jpg',
-    dressImage: '/images/new_arrivals/ridhi_mehra_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869952/kyraastyle/new_arrivals/ridhi_mehra_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg',
     link: '/designers/ridhi-mehra'
   },
   {
@@ -87,8 +87,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹1,45,000',
     originalPrice: '₹1,65,000',
     discount: '12% off',
-    modelImage: '/images/new_arrivals/tarun_tahiliani_model.jpg',
-    dressImage: '/images/new_arrivals/tarun_tahiliani_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869954/kyraastyle/new_arrivals/tarun_tahiliani_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg',
     link: '/designers/tarun-tahiliani'
   },
   {
@@ -98,8 +98,8 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
     price: '₹46,200',
     originalPrice: '₹52,000',
     discount: '11% off',
-    modelImage: '/images/new_arrivals/arjan_dugal_model.jpg',
-    dressImage: '/images/new_arrivals/arjan_dugal_dress.jpg',
+    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg',
+    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg',
     link: '/designers/paulmi-harsh'
   }
 ];

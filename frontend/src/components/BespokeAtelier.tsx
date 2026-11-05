@@ -294,7 +294,7 @@ export const BespokeAtelier: React.FC = () => {
               <video
                 ref={videoRef}
                 src="/videos/bespoke_atelier.webm"
-                poster="/images/new_arrivals/devnaagri_dress.jpg"
+                poster="https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg"
                 autoPlay
                 loop
                 muted

@@ -4,56 +4,56 @@ export const CATEGORIES: CategoryMeta[] = [
   {
     "slug": "kurtas-sets",
     "title": "Kurta Sets",
-    "heroImage": "/images/categories/kurta_sets.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869876/kyraastyle/categories/kurta_sets.jpg",
     "description": "Tailored silk kurta sets, hand-embroidered yokes, and fluid palazzos crafted for effortless festive elegance.",
     "itemCount": 10
   },
   {
     "slug": "lehengas",
     "title": "Lehengas",
-    "heroImage": "/images/categories/lehengas.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869877/kyraastyle/categories/lehengas.jpg",
     "description": "Regal bridal lehengas, hand-guided zardozi embroidery, and grand kalidar flares designed for wedding celebrations.",
     "itemCount": 10
   },
   {
     "slug": "sarees",
     "title": "Sarees",
-    "heroImage": "/images/categories/sarees.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869877/kyraastyle/categories/sarees.jpg",
     "description": "Six yards of pure handloom grace, featuring Banarasi katan brocades, sheer organza drapes, and pre-stitched cocktail sarees.",
     "itemCount": 10
   },
   {
     "slug": "gowns",
     "title": "Gowns",
-    "heroImage": "/images/categories/gowns.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869873/kyraastyle/categories/gowns.jpg",
     "description": "Sweeping imperial couture gowns, structured corsetry, and cascading multi-tiered flares for grand receptions.",
     "itemCount": 10
   },
   {
     "slug": "dresses",
     "title": "Dresses",
-    "heroImage": "/images/categories/dresses.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869872/kyraastyle/categories/dresses.jpg",
     "description": "Contemporary occasion dresses blending traditional Indian craftsmanship with modern, flattering silhouettes.",
     "itemCount": 10
   },
   {
     "slug": "sharara-sets",
     "title": "Sharara Sets",
-    "heroImage": "/images/categories/sharara_sets.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869878/kyraastyle/categories/sharara_sets.jpg",
     "description": "Voluminous ruffled shararas, embellished peplum kurtis, and gossamer dupattas tailored for sangeet and festive nights.",
     "itemCount": 10
   },
   {
     "slug": "anarkalis",
     "title": "Anarkalis",
-    "heroImage": "/images/categories/anarkalis.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869871/kyraastyle/categories/anarkalis.jpg",
     "description": "Floor-sweeping flared Anarkalis woven from pure chanderi and raw silk, rich with dabka and marodi embroidery.",
     "itemCount": 10
   },
   {
     "slug": "indo-western",
     "title": "Indo-Western",
-    "heroImage": "/images/categories/indo_western.jpg",
+    "heroImage": "https://res.cloudinary.com/r3jgeild/image/upload/v1793869874/kyraastyle/categories/indo_western.jpg",
     "description": "Daring cape sets, asymmetrical draped skirts, and fusion pant suits bridging heritage artistry with modern runway flair.",
     "itemCount": 10
   }
@@ -74,11 +74,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/bestsellers/newarrival1.jpg",
-      "/images/bestsellers/newarrival1-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/Kurta1.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869788/kyraastyle/bestsellers/newarrival1-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif"
     ],
     "sizes": [
       "XS",
@@ -160,11 +160,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/bestsellers/black-kurti-set.webp",
-      "/images/bestsellers/black-kurti-set-hover.webp",
-      "/images/Insta_Img/Kurta2.avif",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1700834478902_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869783/kyraastyle/bestsellers/black-kurti-set.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869782/kyraastyle/bestsellers/black-kurti-set-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta2.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869888/kyraastyle/gallery/1700834478902_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -246,11 +246,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/bestsellers/newarrival8.jpg",
-      "/images/bestsellers/newarrival8-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/Insta_Img/top1.avif",
-      "/images/gallery/1702127509017_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869805/kyraastyle/bestsellers/newarrival8-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869889/kyraastyle/gallery/1702127509017_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -332,11 +332,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/bestsellers/newarrival5.jpg",
-      "/images/bestsellers/newarrival5-cloth.webp",
-      "/images/Insta_Img/salwar2.avif",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1727786502709_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869935/kyraastyle/Insta_Img/salwar2.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869891/kyraastyle/gallery/1727786502709_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -418,11 +418,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/bestsellers/white-kurti-set.webp",
-      "/images/bestsellers/white-kurti-set-hover.webp",
-      "/images/studio/anarkali_ivory.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1731228616233_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869813/kyraastyle/bestsellers/white-kurti-set.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869812/kyraastyle/bestsellers/white-kurti-set-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869967/kyraastyle/studio/anarkali_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869891/kyraastyle/gallery/1731228616233_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -504,11 +504,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/bestsellers/newarrival4.jpg",
-      "/images/bestsellers/newarrival4-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1731685940625_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869892/kyraastyle/gallery/1731685940625_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -590,11 +590,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/bestsellers/pink-salwar-suit.webp",
-      "/images/bestsellers/pink-salwar-suit-hover.webp",
-      "/images/studio/anarkali_wine_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1739016491239_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869811/kyraastyle/bestsellers/pink-salwar-suit.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869810/kyraastyle/bestsellers/pink-salwar-suit-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869970/kyraastyle/studio/anarkali_wine_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869893/kyraastyle/gallery/1739016491239_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -676,11 +676,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/bestsellers/green-unstitched.webp",
-      "/images/bestsellers/green-unstitched-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1744377005416_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869785/kyraastyle/bestsellers/green-unstitched.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869784/kyraastyle/bestsellers/green-unstitched-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869894/kyraastyle/gallery/1744377005416_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -762,11 +762,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/new_arrivals/arjan_dugal_model.jpg",
-      "/images/new_arrivals/arjan_dugal_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1748686379105_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869895/kyraastyle/gallery/1748686379105_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -848,11 +848,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/bestsellers/newarrival10.jpg",
-      "/images/bestsellers/newarrival10-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1748868168511_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869790/kyraastyle/bestsellers/newarrival10-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869896/kyraastyle/gallery/1748868168511_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -934,11 +934,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/featured_designs/design_01_crimson_lehenga.jpg",
-      "/images/new_arrivals/tarun_tahiliani_dress.jpg",
-      "/images/studio/lehenga_wine.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1753102090134_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869879/kyraastyle/featured_designs/design_01_crimson_lehenga.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869981/kyraastyle/studio/lehenga_wine.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869898/kyraastyle/gallery/1753102090134_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1020,11 +1020,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/studio/lehenga_emerald.jpg",
-      "/images/studio/swatches/embroidery_zari.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1757512373872_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869978/kyraastyle/studio/lehenga_emerald.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869985/kyraastyle/studio/swatches/embroidery_zari.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869899/kyraastyle/gallery/1757512373872_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1106,11 +1106,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/featured_designs/design_02_champagne_gown.jpg",
-      "/images/new_arrivals/varun_chakkilam_dress.jpg",
-      "/images/studio/lehenga_ivory.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1760451192926_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869979/kyraastyle/studio/lehenga_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869901/kyraastyle/gallery/1760451192926_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1192,11 +1192,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/studio/lehenga_pink.jpg",
-      "/images/new_arrivals/ridhi_mehra_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1760535286237_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869980/kyraastyle/studio/lehenga_pink.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869902/kyraastyle/gallery/1760535286237_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1278,11 +1278,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/studio/lehenga_blue.jpg",
-      "/images/featured_designs/design_07_midnight_sapphire.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1760622281461_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869977/kyraastyle/studio/lehenga_blue.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869885/kyraastyle/featured_designs/design_07_midnight_sapphire.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869903/kyraastyle/gallery/1760622281461_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1364,11 +1364,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/featured_designs/design_05_sunset_ochre.jpg",
-      "/images/new_arrivals/mahima_mahajan_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1762263082459_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869883/kyraastyle/featured_designs/design_05_sunset_ochre.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869904/kyraastyle/gallery/1762263082459_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1450,11 +1450,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/featured_designs/design_08_plum_velvet.jpg",
-      "/images/new_arrivals/devnaagri_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1765175490217_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869886/kyraastyle/featured_designs/design_08_plum_velvet.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869906/kyraastyle/gallery/1765175490217_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1536,11 +1536,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/new_arrivals/contrast_by_parth_model.jpg",
-      "/images/new_arrivals/contrast_by_parth_dress.jpg",
-      "/images/studio/lehenga_ivory.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1765175605696_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869946/kyraastyle/new_arrivals/contrast_by_parth_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869979/kyraastyle/studio/lehenga_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869907/kyraastyle/gallery/1765175605696_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1622,11 +1622,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/studio/lehenga_blue.jpg",
-      "/images/studio/swatches/fabric_banarasi.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1765803956139_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869977/kyraastyle/studio/lehenga_blue.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_banarasi.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869909/kyraastyle/gallery/1765803956139_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1708,11 +1708,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/featured_designs/design_06_blush_rose.jpg",
-      "/images/studio/swatches/fabric_organza.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1767613990017_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869884/kyraastyle/featured_designs/design_06_blush_rose.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_organza.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869910/kyraastyle/gallery/1767613990017_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1794,11 +1794,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/Insta_Img/Saree_Img1.avif",
-      "/images/studio/swatches/fabric_banarasi.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/saree.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_banarasi.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869867/kyraastyle/catalog/saree.png"
     ],
     "sizes": [
       "XS",
@@ -1880,11 +1880,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/Insta_Img/Saree_Img2.avif",
-      "/images/studio/swatches/fabric_raw_silk.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1773233750267_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869937/kyraastyle/Insta_Img/Saree_Img2.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869987/kyraastyle/studio/swatches/fabric_raw_silk.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869910/kyraastyle/gallery/1773233750267_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -1966,11 +1966,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/Insta_Img/Saree_Img3.avif",
-      "/images/studio/swatches/embroidery_floral.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1778763523813_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869939/kyraastyle/Insta_Img/Saree_Img3.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869983/kyraastyle/studio/swatches/embroidery_floral.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869912/kyraastyle/gallery/1778763523813_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2052,11 +2052,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/categories/sarees.jpg",
-      "/images/studio/swatches/fabric_organza.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1783086109987_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869877/kyraastyle/categories/sarees.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_organza.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869913/kyraastyle/gallery/1783086109987_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2138,11 +2138,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/occasions/wedding.jpg",
-      "/images/studio/swatches/embroidery_zari.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1784286673091_1.JPG"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869963/kyraastyle/occasions/wedding.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869985/kyraastyle/studio/swatches/embroidery_zari.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869915/kyraastyle/gallery/1784286673091_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2224,11 +2224,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/Insta_Img/Ethnic2.avif",
-      "/images/studio/swatches/fabric_raw_silk.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1785238003794_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869928/kyraastyle/Insta_Img/Ethnic2.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869987/kyraastyle/studio/swatches/fabric_raw_silk.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869916/kyraastyle/gallery/1785238003794_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2310,11 +2310,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/Insta_Img/Ethnic3.avif",
-      "/images/studio/swatches/embroidery_minimal.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1785935668153_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869929/kyraastyle/Insta_Img/Ethnic3.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869984/kyraastyle/studio/swatches/embroidery_minimal.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869918/kyraastyle/gallery/1785935668153_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2396,11 +2396,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/Insta_Img/Ethnic1.avif",
-      "/images/studio/swatches/fabric_banarasi.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1787324593924_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_banarasi.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869920/kyraastyle/gallery/1787324593924_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2482,11 +2482,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/Insta_Img/salwar1.avif",
-      "/images/studio/swatches/fabric_organza.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1788359220316_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_organza.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869922/kyraastyle/gallery/1788359220316_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2568,11 +2568,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/catalog/category-sarees.png",
-      "/images/studio/swatches/fabric_raw_silk.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1788798751230_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869828/kyraastyle/catalog/category-sarees.png",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869987/kyraastyle/studio/swatches/fabric_raw_silk.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869923/kyraastyle/gallery/1788798751230_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2654,11 +2654,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/bestsellers/newarrival2.jpg",
-      "/images/bestsellers/newarrival2-cloth.jpg",
-      "/images/studio/a_line_wine.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1790772297252_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869792/kyraastyle/bestsellers/newarrival2-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869976/kyraastyle/studio/a_line_wine.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869925/kyraastyle/gallery/1790772297252_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2740,11 +2740,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/bestsellers/newarrival4.jpg",
-      "/images/bestsellers/newarrival4-cloth.jpg",
-      "/images/studio/a_line_blue.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1791291609368_1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869971/kyraastyle/studio/a_line_blue.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869926/kyraastyle/gallery/1791291609368_1.jpg"
     ],
     "sizes": [
       "XS",
@@ -2826,11 +2826,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/featured_designs/design_02_champagne_gown.jpg",
-      "/images/new_arrivals/tarun_tahiliani_dress.jpg",
-      "/images/studio/a_line_ivory.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/reception.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869974/kyraastyle/studio/a_line_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869959/kyraastyle/occasions/reception.jpg"
     ],
     "sizes": [
       "XS",
@@ -2912,11 +2912,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/featured_designs/design_04_lilac_organza.jpg",
-      "/images/new_arrivals/mahima_mahajan_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival7.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869882/kyraastyle/featured_designs/design_04_lilac_organza.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869804/kyraastyle/bestsellers/newarrival7.jpg"
     ],
     "sizes": [
       "XS",
@@ -2998,11 +2998,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/featured_designs/design_05_sunset_ochre.jpg",
-      "/images/new_arrivals/contrast_by_parth_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/FUll frocks.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869883/kyraastyle/featured_designs/design_05_sunset_ochre.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869832/kyraastyle/catalog/FUll_frocks.png"
     ],
     "sizes": [
       "XS",
@@ -3084,11 +3084,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/featured_designs/design_06_blush_rose.jpg",
-      "/images/new_arrivals/ridhi_mehra_dress.jpg",
-      "/images/studio/a_line_pink.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/celebration_suits.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869884/kyraastyle/featured_designs/design_06_blush_rose.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869975/kyraastyle/studio/a_line_pink.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869958/kyraastyle/occasions/celebration_suits.jpg"
     ],
     "sizes": [
       "XS",
@@ -3170,11 +3170,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/featured_designs/design_08_plum_velvet.jpg",
-      "/images/new_arrivals/devnaagri_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/sangeet.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869886/kyraastyle/featured_designs/design_08_plum_velvet.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869960/kyraastyle/occasions/sangeet.jpg"
     ],
     "sizes": [
       "XS",
@@ -3256,11 +3256,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/studio/a_line_emerald.jpg",
-      "/images/featured_designs/design_03_emerald_anarkali.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-full-frocks.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869973/kyraastyle/studio/a_line_emerald.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869881/kyraastyle/featured_designs/design_03_emerald_anarkali.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869823/kyraastyle/catalog/category-full-frocks.png"
     ],
     "sizes": [
       "XS",
@@ -3342,11 +3342,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/studio/a_line_ivory.jpg",
-      "/images/new_arrivals/arjan_dugal_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/categories/gowns.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869974/kyraastyle/studio/a_line_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869873/kyraastyle/categories/gowns.jpg"
     ],
     "sizes": [
       "XS",
@@ -3428,11 +3428,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/bestsellers/newarrival1.jpg",
-      "/images/bestsellers/newarrival1-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/categories/dresses.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869788/kyraastyle/bestsellers/newarrival1-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869872/kyraastyle/categories/dresses.jpg"
     ],
     "sizes": [
       "XS",
@@ -3514,11 +3514,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/new_arrivals/contrast_by_parth_model.jpg",
-      "/images/new_arrivals/contrast_by_parth_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/Short Tops.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869946/kyraastyle/new_arrivals/contrast_by_parth_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869868/kyraastyle/catalog/Short_Tops.png"
     ],
     "sizes": [
       "XS",
@@ -3600,11 +3600,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/bestsellers/newarrival6.jpg",
-      "/images/bestsellers/newarrival6-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/top2.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869941/kyraastyle/Insta_Img/top2.avif"
     ],
     "sizes": [
       "XS",
@@ -3686,11 +3686,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/new_arrivals/ridhi_mehra_model.jpg",
-      "/images/new_arrivals/ridhi_mehra_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/top3.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869952/kyraastyle/new_arrivals/ridhi_mehra_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869942/kyraastyle/Insta_Img/top3.avif"
     ],
     "sizes": [
       "XS",
@@ -3772,11 +3772,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/new_arrivals/devnaagri_model.jpg",
-      "/images/new_arrivals/devnaagri_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-short-tops.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/devnaagri_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869829/kyraastyle/catalog/category-short-tops.png"
     ],
     "sizes": [
       "XS",
@@ -3858,11 +3858,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/bestsellers/ice-blue-unstitched.webp",
-      "/images/bestsellers/ice-blue-unstitched-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869787/kyraastyle/bestsellers/ice-blue-unstitched.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869786/kyraastyle/bestsellers/ice-blue-unstitched-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg"
     ],
     "sizes": [
       "XS",
@@ -3944,11 +3944,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/new_arrivals/tarun_tahiliani_model.jpg",
-      "/images/new_arrivals/tarun_tahiliani_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/shades_of_celebration.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869954/kyraastyle/new_arrivals/tarun_tahiliani_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869962/kyraastyle/occasions/shades_of_celebration.jpg"
     ],
     "sizes": [
       "XS",
@@ -4030,11 +4030,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/bestsellers/newarrival7.jpg",
-      "/images/bestsellers/newarrival7-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/new_arrivals/mahima_mahajan_model.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869804/kyraastyle/bestsellers/newarrival7.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869803/kyraastyle/bestsellers/newarrival7-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869949/kyraastyle/new_arrivals/mahima_mahajan_model.jpg"
     ],
     "sizes": [
       "XS",
@@ -4116,11 +4116,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/bestsellers/green-unstitched.webp",
-      "/images/bestsellers/green-unstitched-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-anarkali-suits.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869785/kyraastyle/bestsellers/green-unstitched.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869784/kyraastyle/bestsellers/green-unstitched-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869820/kyraastyle/catalog/category-anarkali-suits.png"
     ],
     "sizes": [
       "XS",
@@ -4202,11 +4202,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/new_arrivals/arjan_dugal_model.jpg",
-      "/images/new_arrivals/arjan_dugal_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival5.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg"
     ],
     "sizes": [
       "XS",
@@ -4288,11 +4288,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/new_arrivals/varun_chakkilam_model.jpg",
-      "/images/new_arrivals/varun_chakkilam_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival10.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869956/kyraastyle/new_arrivals/varun_chakkilam_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg"
     ],
     "sizes": [
       "XS",
@@ -4374,11 +4374,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/categories/sharara_sets.jpg",
-      "/images/studio/swatches/embroidery_zari.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/Salwar Suits.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869878/kyraastyle/categories/sharara_sets.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869985/kyraastyle/studio/swatches/embroidery_zari.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869865/kyraastyle/catalog/Salwar_Suits.png"
     ],
     "sizes": [
       "XS",
@@ -4460,11 +4460,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/bestsellers/pink-salwar-suit.webp",
-      "/images/bestsellers/pink-salwar-suit-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/celebration_suits.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869811/kyraastyle/bestsellers/pink-salwar-suit.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869810/kyraastyle/bestsellers/pink-salwar-suit-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869958/kyraastyle/occasions/celebration_suits.jpg"
     ],
     "sizes": [
       "XS",
@@ -4546,11 +4546,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/bestsellers/newarrival5.jpg",
-      "/images/bestsellers/newarrival5-cloth.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/occasions/bridesmaid_collective.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869957/kyraastyle/occasions/bridesmaid_collective.jpg"
     ],
     "sizes": [
       "XS",
@@ -4632,11 +4632,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/bestsellers/newarrival3.jpg",
-      "/images/bestsellers/newarrival3-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-salwar-suits.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869795/kyraastyle/bestsellers/newarrival3.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869794/kyraastyle/bestsellers/newarrival3-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869826/kyraastyle/catalog/category-salwar-suits.png"
     ],
     "sizes": [
       "XS",
@@ -4718,11 +4718,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/bestsellers/newarrival8.jpg",
-      "/images/bestsellers/newarrival8-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/salwar3.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869805/kyraastyle/bestsellers/newarrival8-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/salwar3.avif"
     ],
     "sizes": [
       "XS",
@@ -4804,11 +4804,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/Insta_Img/Ethnic2.avif",
-      "/images/studio/swatches/fabric_banarasi.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/categories/sharara_sets.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869928/kyraastyle/Insta_Img/Ethnic2.avif",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869986/kyraastyle/studio/swatches/fabric_banarasi.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869878/kyraastyle/categories/sharara_sets.jpg"
     ],
     "sizes": [
       "XS",
@@ -4890,11 +4890,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/bestsellers/white-kurti-set.webp",
-      "/images/bestsellers/white-kurti-set-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/chudi.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869813/kyraastyle/bestsellers/white-kurti-set.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869812/kyraastyle/bestsellers/white-kurti-set-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869830/kyraastyle/catalog/chudi.png"
     ],
     "sizes": [
       "XS",
@@ -4976,11 +4976,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/bestsellers/newarrival10.jpg",
-      "/images/bestsellers/newarrival10-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival2.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869790/kyraastyle/bestsellers/newarrival10-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg"
     ],
     "sizes": [
       "XS",
@@ -5062,11 +5062,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/bestsellers/newarrival6.jpg",
-      "/images/bestsellers/newarrival6-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/green-unstitched.webp"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869785/kyraastyle/bestsellers/green-unstitched.webp"
     ],
     "sizes": [
       "XS",
@@ -5148,11 +5148,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/bestsellers/newarrival5.jpg",
-      "/images/bestsellers/newarrival5-cloth.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-chudi.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869821/kyraastyle/catalog/category-chudi.png"
     ],
     "sizes": [
       "XS",
@@ -5234,11 +5234,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/bestsellers/newarrival3.jpg",
-      "/images/bestsellers/newarrival3-cloth.jpg",
-      "/images/studio/anarkali_emerald.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_03_emerald_anarkali.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869795/kyraastyle/bestsellers/newarrival3.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869794/kyraastyle/bestsellers/newarrival3-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869966/kyraastyle/studio/anarkali_emerald.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869881/kyraastyle/featured_designs/design_03_emerald_anarkali.jpg"
     ],
     "sizes": [
       "XS",
@@ -5320,11 +5320,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/bestsellers/newarrival6.jpg",
-      "/images/bestsellers/newarrival6-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/salwar1.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif"
     ],
     "sizes": [
       "XS",
@@ -5406,11 +5406,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/bestsellers/newarrival10.jpg",
-      "/images/bestsellers/newarrival10-cloth.jpg",
-      "/images/studio/anarkali_wine.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_08_plum_velvet.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869790/kyraastyle/bestsellers/newarrival10-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869969/kyraastyle/studio/anarkali_wine.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869886/kyraastyle/featured_designs/design_08_plum_velvet.jpg"
     ],
     "sizes": [
       "XS",
@@ -5492,11 +5492,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/new_arrivals/tarun_tahiliani_model.jpg",
-      "/images/new_arrivals/tarun_tahiliani_dress.jpg",
-      "/images/studio/anarkali_wine_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_01_crimson_lehenga.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869954/kyraastyle/new_arrivals/tarun_tahiliani_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869970/kyraastyle/studio/anarkali_wine_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869879/kyraastyle/featured_designs/design_01_crimson_lehenga.jpg"
     ],
     "sizes": [
       "XS",
@@ -5578,11 +5578,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/featured_designs/design_02_champagne_gown.jpg",
-      "/images/new_arrivals/varun_chakkilam_dress.jpg",
-      "/images/studio/anarkali_ivory.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/Anarkali Suits.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869967/kyraastyle/studio/anarkali_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869815/kyraastyle/catalog/Anarkali_Suits.png"
     ],
     "sizes": [
       "XS",
@@ -5664,11 +5664,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/studio/anarkali_pink.jpg",
-      "/images/new_arrivals/mahima_mahajan_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_06_blush_rose.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869968/kyraastyle/studio/anarkali_pink.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869884/kyraastyle/featured_designs/design_06_blush_rose.jpg"
     ],
     "sizes": [
       "XS",
@@ -5750,11 +5750,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/studio/anarkali_ivory.jpg",
-      "/images/new_arrivals/devnaagri_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/categories/anarkalis.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869967/kyraastyle/studio/anarkali_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869871/kyraastyle/categories/anarkalis.jpg"
     ],
     "sizes": [
       "XS",
@@ -5836,11 +5836,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/studio/anarkali_blue.jpg",
-      "/images/featured_designs/design_07_midnight_sapphire.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival4.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869965/kyraastyle/studio/anarkali_blue.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869885/kyraastyle/featured_designs/design_07_midnight_sapphire.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg"
     ],
     "sizes": [
       "XS",
@@ -5922,11 +5922,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/bestsellers/newarrival5.jpg",
-      "/images/bestsellers/newarrival5-cloth.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_05_sunset_ochre.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869883/kyraastyle/featured_designs/design_05_sunset_ochre.jpg"
     ],
     "sizes": [
       "XS",
@@ -6008,11 +6008,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/bestsellers/green-unstitched.webp",
-      "/images/bestsellers/green-unstitched-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/catalog/category-anarkali-suits.png"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869785/kyraastyle/bestsellers/green-unstitched.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869784/kyraastyle/bestsellers/green-unstitched-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869820/kyraastyle/catalog/category-anarkali-suits.png"
     ],
     "sizes": [
       "XS",
@@ -6094,11 +6094,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 42,
     "images": [
-      "/images/categories/indo_western.jpg",
-      "/images/featured_designs/design_07_midnight_sapphire.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1788940496674_swedsa1.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869874/kyraastyle/categories/indo_western.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869885/kyraastyle/featured_designs/design_07_midnight_sapphire.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869924/kyraastyle/gallery/1788940496674_swedsa1.jpg"
     ],
     "sizes": [
       "XS",
@@ -6180,11 +6180,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 59,
     "images": [
-      "/images/new_arrivals/tarun_tahiliani_model.jpg",
-      "/images/new_arrivals/tarun_tahiliani_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival2.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869954/kyraastyle/new_arrivals/tarun_tahiliani_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg"
     ],
     "sizes": [
       "XS",
@@ -6266,11 +6266,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 76,
     "images": [
-      "/images/studio/a_line_emerald.jpg",
-      "/images/new_arrivals/ridhi_mehra_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/gallery/1764257842151_DSC060281.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869973/kyraastyle/studio/a_line_emerald.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869905/kyraastyle/gallery/1764257842151_DSC060281.jpg"
     ],
     "sizes": [
       "XS",
@@ -6352,11 +6352,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 93,
     "images": [
-      "/images/studio/a_line_ivory.jpg",
-      "/images/new_arrivals/varun_chakkilam_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/white-kurti-set.webp"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869974/kyraastyle/studio/a_line_ivory.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869813/kyraastyle/bestsellers/white-kurti-set.webp"
     ],
     "sizes": [
       "XS",
@@ -6438,11 +6438,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 110,
     "images": [
-      "/images/new_arrivals/contrast_by_parth_model.jpg",
-      "/images/new_arrivals/contrast_by_parth_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival5.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869946/kyraastyle/new_arrivals/contrast_by_parth_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg"
     ],
     "sizes": [
       "XS",
@@ -6524,11 +6524,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 127,
     "images": [
-      "/images/studio/a_line_pink.jpg",
-      "/images/new_arrivals/mahima_mahajan_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival8.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869975/kyraastyle/studio/a_line_pink.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg"
     ],
     "sizes": [
       "XS",
@@ -6610,11 +6610,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 144,
     "images": [
-      "/images/new_arrivals/arjan_dugal_model.jpg",
-      "/images/new_arrivals/arjan_dugal_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/featured_designs/design_02_champagne_gown.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg"
     ],
     "sizes": [
       "XS",
@@ -6696,11 +6696,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.7,
     "reviewsCount": 161,
     "images": [
-      "/images/bestsellers/newarrival6.jpg",
-      "/images/bestsellers/newarrival6-cloth.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/Insta_Img/top1.avif"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif"
     ],
     "sizes": [
       "XS",
@@ -6782,11 +6782,11 @@ export const PRODUCTS: Product[] = [
     "rating": 5.0,
     "reviewsCount": 178,
     "images": [
-      "/images/studio/a_line_wine.jpg",
-      "/images/new_arrivals/devnaagri_dress.jpg",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/bestsellers/newarrival10.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869976/kyraastyle/studio/a_line_wine.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg"
     ],
     "sizes": [
       "XS",
@@ -6868,11 +6868,11 @@ export const PRODUCTS: Product[] = [
     "rating": 4.9,
     "reviewsCount": 195,
     "images": [
-      "/images/bestsellers/black-kurti-set.webp",
-      "/images/bestsellers/black-kurti-set-hover.webp",
-      "/images/studio/view_side.jpg",
-      "/images/studio/view_back.jpg",
-      "/images/categories/indo_western.jpg"
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869783/kyraastyle/bestsellers/black-kurti-set.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869782/kyraastyle/bestsellers/black-kurti-set-hover.webp",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg",
+      "https://res.cloudinary.com/r3jgeild/image/upload/v1793869874/kyraastyle/categories/indo_western.jpg"
     ],
     "sizes": [
       "XS",

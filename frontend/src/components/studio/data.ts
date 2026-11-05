@@ -111,10 +111,10 @@ export const getCoutureImage = (
   viewAngle: ViewAngle = 'front'
 ): string => {
   if (viewAngle === 'side') {
-    return '/images/studio/view_side.jpg';
+    return 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg';
   }
   if (viewAngle === 'back') {
-    return '/images/studio/view_back.jpg';
+    return 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg';
   }
 
   // Primary front variations
@@ -123,21 +123,21 @@ export const getCoutureImage = (
 
 // All images to preload for instantaneous zero-delay switching
 export const ALL_STUDIO_IMAGES: string[] = [
-  '/images/studio/anarkali_emerald.jpg',
-  '/images/studio/anarkali_wine.jpg',
-  '/images/studio/anarkali_blue.jpg',
-  '/images/studio/anarkali_pink.jpg',
-  '/images/studio/anarkali_ivory.jpg',
-  '/images/studio/lehenga_emerald.jpg',
-  '/images/studio/lehenga_wine.jpg',
-  '/images/studio/lehenga_blue.jpg',
-  '/images/studio/lehenga_pink.jpg',
-  '/images/studio/lehenga_ivory.jpg',
-  '/images/studio/a_line_emerald.jpg',
-  '/images/studio/a_line_wine.jpg',
-  '/images/studio/a_line_blue.jpg',
-  '/images/studio/a_line_pink.jpg',
-  '/images/studio/a_line_ivory.jpg',
-  '/images/studio/view_side.jpg',
-  '/images/studio/view_back.jpg'
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869966/kyraastyle/studio/anarkali_emerald.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869969/kyraastyle/studio/anarkali_wine.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869965/kyraastyle/studio/anarkali_blue.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869968/kyraastyle/studio/anarkali_pink.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869967/kyraastyle/studio/anarkali_ivory.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869978/kyraastyle/studio/lehenga_emerald.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869981/kyraastyle/studio/lehenga_wine.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869977/kyraastyle/studio/lehenga_blue.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869980/kyraastyle/studio/lehenga_pink.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869979/kyraastyle/studio/lehenga_ivory.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869973/kyraastyle/studio/a_line_emerald.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869976/kyraastyle/studio/a_line_wine.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869971/kyraastyle/studio/a_line_blue.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869975/kyraastyle/studio/a_line_pink.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869974/kyraastyle/studio/a_line_ivory.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869993/kyraastyle/studio/view_side.jpg',
+  'https://res.cloudinary.com/r3jgeild/image/upload/v1793869991/kyraastyle/studio/view_back.jpg'
 ];

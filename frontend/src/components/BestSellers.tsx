@@ -31,8 +31,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.9,
     reviewsCount: 148,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival1.jpg',
-    hoverImage: '/images/bestsellers/newarrival1-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869788/kyraastyle/bestsellers/newarrival1-cloth.jpg',
     description: 'A deeply considered embroidered suit from the Kyraa flagship edit featuring intricate zardozi needlework on midnight slub silk.'
   },
   {
@@ -47,8 +47,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 5.0,
     reviewsCount: 92,
     tag: 'TRENDING',
-    image: '/images/bestsellers/newarrival2.jpg',
-    hoverImage: '/images/bestsellers/newarrival2-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869792/kyraastyle/bestsellers/newarrival2-cloth.jpg',
     description: 'A rich evening silhouette crafted in deep crimson silk velvet, adorned with handcrafted dabka work and an imperial flared trail.'
   },
   {
@@ -63,8 +63,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.8,
     reviewsCount: 115,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival3.jpg',
-    hoverImage: '/images/bestsellers/newarrival3-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869795/kyraastyle/bestsellers/newarrival3.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869794/kyraastyle/bestsellers/newarrival3-cloth.jpg',
     description: 'A fluid bottle green pure raw silk Anarkali paired with a gossamer organza dupatta and heritage antique gold thread accents.'
   },
   {
@@ -79,8 +79,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.9,
     reviewsCount: 210,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival4.jpg',
-    hoverImage: '/images/bestsellers/newarrival4-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4-cloth.jpg',
     description: 'A midnight sapphire statement gown with hand-applied micro-sequins, structured corset bodice, and cascading pleated flare.'
   },
   {
@@ -95,8 +95,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.9,
     reviewsCount: 134,
     tag: 'READY TO SHIP',
-    image: '/images/bestsellers/newarrival5.jpg',
-    hoverImage: '/images/bestsellers/newarrival5-cloth.webp',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp',
     description: 'Warm champagne-gold raw silk kurta and flared palazzo set, tailored with refined scalloped hems and gota patti marodi embroidery.'
   },
   {
@@ -111,8 +111,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 5.0,
     reviewsCount: 86,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival6.jpg',
-    hoverImage: '/images/bestsellers/newarrival6-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg',
     description: 'Timeless jewel-toned teal Anarkali crafted from handloom chanderi silk with delicate pearl and resham thread embellishments.'
   },
   {
@@ -127,8 +127,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.9,
     reviewsCount: 167,
     tag: 'LIMITED EDITION',
-    image: '/images/bestsellers/newarrival7.jpg',
-    hoverImage: '/images/bestsellers/newarrival7-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869804/kyraastyle/bestsellers/newarrival7.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869803/kyraastyle/bestsellers/newarrival7-cloth.jpg',
     description: 'Ethereal lavender layered organza gown with subtle crystal accents, designed for grand receptions and celebratory cocktail evenings.'
   },
   {
@@ -143,8 +143,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.8,
     reviewsCount: 79,
     tag: 'TRENDING',
-    image: '/images/bestsellers/newarrival8.jpg',
-    hoverImage: '/images/bestsellers/newarrival8-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869805/kyraastyle/bestsellers/newarrival8-cloth.jpg',
     description: 'Fresh coral silk silhouette with botanical hand-embroidery, tailored pants, and a light-as-air printed floral organza drape.'
   },
   {
@@ -159,8 +159,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 5.0,
     reviewsCount: 104,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival9.jpg',
-    hoverImage: '/images/bestsellers/newarrival9-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869808/kyraastyle/bestsellers/newarrival9.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869807/kyraastyle/bestsellers/newarrival9-cloth.jpg',
     description: 'Understated opulence in pure ivory silk, intricately embellished with tone-on-tone resham embroidery and delicate gold highlights.'
   },
   {
@@ -175,8 +175,8 @@ const BEST_SELLERS: BestSellerProduct[] = [
     rating: 4.9,
     reviewsCount: 193,
     tag: 'BESTSELLER',
-    image: '/images/bestsellers/newarrival10.jpg',
-    hoverImage: '/images/bestsellers/newarrival10-cloth.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg',
+    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869790/kyraastyle/bestsellers/newarrival10-cloth.jpg',
     description: 'Majestic royal plum velvet and georgette Anarkali set, rich with antique gold zardozi motifs and a companion embroidered shawl.'
   }
 ];

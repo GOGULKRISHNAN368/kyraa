@@ -92,42 +92,42 @@ export const BULLET_MENU: BulletMenuItem[] = [
 export const SHOP_CATEGORIES = [
   {
     title: "Kurta Sets",
-    image: "/images/categories/kurta_sets.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869876/kyraastyle/categories/kurta_sets.jpg",
     link: "/collection/women/kurtas-sets"
   },
   {
     title: "Lehengas",
-    image: "/images/categories/lehengas.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869877/kyraastyle/categories/lehengas.jpg",
     link: "/collection/women/lehengas"
   },
   {
     title: "Sarees",
-    image: "/images/categories/sarees.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869877/kyraastyle/categories/sarees.jpg",
     link: "/collection/women/sarees"
   },
   {
     title: "Gowns",
-    image: "/images/categories/gowns.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869873/kyraastyle/categories/gowns.jpg",
     link: "/collection/women/gowns"
   },
   {
     title: "Dresses",
-    image: "/images/categories/dresses.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869872/kyraastyle/categories/dresses.jpg",
     link: "/collection/women/dresses"
   },
   {
     title: "Sharara Sets",
-    image: "/images/categories/sharara_sets.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869878/kyraastyle/categories/sharara_sets.jpg",
     link: "/collection/women/sharara-sets"
   },
   {
     title: "Anarkalis",
-    image: "/images/categories/anarkalis.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869871/kyraastyle/categories/anarkalis.jpg",
     link: "/collection/women/anarkalis"
   },
   {
     title: "Indo-Western",
-    image: "/images/categories/indo_western.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869874/kyraastyle/categories/indo_western.jpg",
     link: "/collection/women/indo-western"
   }
 ];
@@ -146,7 +146,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹1,85,000",
     originalPrice: "₹2,10,000",
     discount: "12% off",
-    image: "/images/featured_designs/design_01_crimson_lehenga.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869879/kyraastyle/featured_designs/design_01_crimson_lehenga.jpg",
     link: "#"
   },
   {
@@ -155,7 +155,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹1,25,000",
     originalPrice: "₹1,40,000",
     discount: "11% off",
-    image: "/images/featured_designs/design_02_champagne_gown.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869880/kyraastyle/featured_designs/design_02_champagne_gown.jpg",
     link: "#"
   },
   {
@@ -164,7 +164,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹46,500",
     originalPrice: "₹52,000",
     discount: "11% off",
-    image: "/images/featured_designs/design_03_emerald_anarkali.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869881/kyraastyle/featured_designs/design_03_emerald_anarkali.jpg",
     link: "#"
   },
   {
@@ -173,7 +173,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹48,000",
     originalPrice: "₹54,000",
     discount: "11% off",
-    image: "/images/featured_designs/design_04_lilac_organza.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869882/kyraastyle/featured_designs/design_04_lilac_organza.jpg",
     link: "#"
   },
   {
@@ -182,7 +182,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹52,900",
     originalPrice: "₹60,000",
     discount: "12% off",
-    image: "/images/featured_designs/design_05_sunset_ochre.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869883/kyraastyle/featured_designs/design_05_sunset_ochre.jpg",
     link: "#"
   },
   {
@@ -191,7 +191,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹54,000",
     originalPrice: "₹60,000",
     discount: "10% off",
-    image: "/images/featured_designs/design_06_blush_rose.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869884/kyraastyle/featured_designs/design_06_blush_rose.jpg",
     link: "#"
   },
   {
@@ -200,7 +200,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹1,45,000",
     originalPrice: "₹1,65,000",
     discount: "12% off",
-    image: "/images/featured_designs/design_07_midnight_sapphire.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869885/kyraastyle/featured_designs/design_07_midnight_sapphire.jpg",
     link: "#"
   },
   {
@@ -209,18 +209,18 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: "₹64,500",
     originalPrice: "₹72,000",
     discount: "10% off",
-    image: "/images/featured_designs/design_08_plum_velvet.jpg",
+    image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869886/kyraastyle/featured_designs/design_08_plum_velvet.jpg",
     link: "#"
   }
 ];
 
 export const SHOP_OCCASIONS = [
-  { title: "Celebration Suits", image: "/images/occasions/celebration_suits.jpg", link: "/collection/women/kurta-sets" },
-  { title: "The Bridesmaid Collective", image: "/images/occasions/bridesmaid_collective.jpg", link: "/wedding" },
-  { title: "The Shades of Celebration", image: "/images/occasions/shades_of_celebration.jpg", link: "/the-festive-shop" },
-  { title: "Wedding", image: "/images/occasions/wedding.jpg", link: "/wedding" },
-  { title: "Reception", image: "/images/occasions/reception.jpg", link: "/collection/women/lehengas" },
-  { title: "Sangeet", image: "/images/occasions/sangeet.jpg", link: "/collection/women/lehengas" }
+  { title: "Celebration Suits", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869958/kyraastyle/occasions/celebration_suits.jpg", link: "/collection/women/kurta-sets" },
+  { title: "The Bridesmaid Collective", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869957/kyraastyle/occasions/bridesmaid_collective.jpg", link: "/wedding" },
+  { title: "The Shades of Celebration", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869962/kyraastyle/occasions/shades_of_celebration.jpg", link: "/the-festive-shop" },
+  { title: "Wedding", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869963/kyraastyle/occasions/wedding.jpg", link: "/wedding" },
+  { title: "Reception", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869959/kyraastyle/occasions/reception.jpg", link: "/collection/women/lehengas" },
+  { title: "Sangeet", image: "https://res.cloudinary.com/r3jgeild/image/upload/v1793869960/kyraastyle/occasions/sangeet.jpg", link: "/collection/women/lehengas" }
 ];
 
 export const REVIEWS = [

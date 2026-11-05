@@ -9,32 +9,32 @@ interface OccasionCard {
 const OCCASIONS: Record<string, OccasionCard> = {
   suits: {
     title: 'Celebration Suits',
-    image: '/images/occasions/celebration_suits.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869958/kyraastyle/occasions/celebration_suits.jpg',
     link: '/collection/women/kurta-sets'
   },
   bridesmaid: {
     title: 'The Bridesmaid Collective',
-    image: '/images/occasions/bridesmaid_collective.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869957/kyraastyle/occasions/bridesmaid_collective.jpg',
     link: '/wedding'
   },
   shades: {
     title: 'The Shades of Celebration',
-    image: '/images/occasions/shades_of_celebration.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869962/kyraastyle/occasions/shades_of_celebration.jpg',
     link: '/the-festive-shop'
   },
   wedding: {
     title: 'Wedding',
-    image: '/images/occasions/wedding.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869963/kyraastyle/occasions/wedding.jpg',
     link: '/wedding'
   },
   reception: {
     title: 'Reception',
-    image: '/images/occasions/reception.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869959/kyraastyle/occasions/reception.jpg',
     link: '/collection/women/lehengas'
   },
   sangeet: {
     title: 'Sangeet',
-    image: '/images/occasions/sangeet.jpg',
+    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869960/kyraastyle/occasions/sangeet.jpg',
     link: '/collection/women/lehengas'
   }
 };

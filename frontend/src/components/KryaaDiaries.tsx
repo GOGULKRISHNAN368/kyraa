@@ -22,11 +22,11 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Priya Dharshini',
     initials: 'PD',
     followers: '3,645 followers',
-    mainImage: '/images/Insta_Img/top1.avif',
+    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
     thumbnails: [
-      '/images/Insta_Img/top1.avif',
-      '/images/Insta_Img/top2.avif',
-      '/images/Insta_Img/top3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869941/kyraastyle/Insta_Img/top2.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869942/kyraastyle/Insta_Img/top3.avif'
     ],
     plusCount: 31,
     likes: 1812,
@@ -41,11 +41,11 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Kavya Lakshmi',
     initials: 'KL',
     followers: '3,084 followers',
-    mainImage: '/images/Insta_Img/Kurta1.avif',
+    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
     thumbnails: [
-      '/images/Insta_Img/Kurta1.avif',
-      '/images/Insta_Img/Kurta2.avif',
-      '/images/Insta_Img/Kurta3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta2.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869932/kyraastyle/Insta_Img/Kurta3.avif'
     ],
     plusCount: 27,
     likes: 1248,
@@ -60,11 +60,11 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Meenakshi Sundaram',
     initials: 'MS',
     followers: '2,716 followers',
-    mainImage: '/images/Insta_Img/salwar1.avif',
+    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
     thumbnails: [
-      '/images/Insta_Img/salwar1.avif',
-      '/images/Insta_Img/salwar2.avif',
-      '/images/Insta_Img/salwar3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869935/kyraastyle/Insta_Img/salwar2.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/salwar3.avif'
     ],
     plusCount: 24,
     likes: 986,
@@ -79,11 +79,11 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Thenmozhi Rajan',
     initials: 'TR',
     followers: '4,152 followers',
-    mainImage: '/images/Insta_Img/Ethnic1.avif',
+    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
     thumbnails: [
-      '/images/Insta_Img/Ethnic1.avif',
-      '/images/Insta_Img/Ethnic2.avif',
-      '/images/Insta_Img/Ethnic3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869928/kyraastyle/Insta_Img/Ethnic2.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869929/kyraastyle/Insta_Img/Ethnic3.avif'
     ],
     plusCount: 25,
     likes: 2031,
@@ -98,11 +98,11 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Aarthi Karthik',
     initials: 'AK',
     followers: '1,978 followers',
-    mainImage: '/images/Insta_Img/Saree_Img1.avif',
+    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif',
     thumbnails: [
-      '/images/Insta_Img/Saree_Img1.avif',
-      '/images/Insta_Img/Saree_Img2.avif',
-      '/images/Insta_Img/Saree_Img3.avif'
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869937/kyraastyle/Insta_Img/Saree_Img2.avif',
+      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869939/kyraastyle/Insta_Img/Saree_Img3.avif'
     ],
     plusCount: 27,
     likes: 1574,
@@ -118,11 +118,11 @@ export const KryaaDiaries: React.FC = () => {
   // Active index 2 corresponds to Meenakshi Sundaram as shown in user's screenshot!
   const [activeIndex, setActiveIndex] = useState(2);
   const [selectedImages, setSelectedImages] = useState<Record<string, string>>({
-    priya: '/images/Insta_Img/top1.avif',
-    kavya: '/images/Insta_Img/Kurta1.avif',
-    meenakshi: '/images/Insta_Img/salwar1.avif',
-    thenmozhi: '/images/Insta_Img/Ethnic1.avif',
-    aarthi: '/images/Insta_Img/Saree_Img1.avif'
+    priya: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
+    kavya: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
+    meenakshi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
+    thenmozhi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
+    aarthi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif'
   });
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>({});
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>(() => {
