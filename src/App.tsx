@@ -11,10 +11,7 @@ import { FeaturedProducts } from './components/FeaturedProducts';
 import { ShopByOccasion } from './components/ShopByOccasion';
 import { CuratedSection } from './components/CuratedSection';
 import { TrustRibbon } from './components/TrustRibbon';
-import { InstagramSection } from './components/InstagramSection';
 import { ReviewsSection } from './components/ReviewsSection';
-import { StoresSection } from './components/StoresSection';
-import { MagazineSection } from './components/MagazineSection';
 import { InsiderAccess } from './components/InsiderAccess';
 import { Footer } from './components/Footer';
 
@@ -50,32 +47,23 @@ export const App: React.FC = () => {
         {/* 9. Featured Designs & Bestsellers */}
         <FeaturedProducts />
 
-        {/* 9. Shop By Occasion */}
+        {/* 10. Shop By Occasion */}
         <ShopByOccasion />
 
-        {/* 10. Curated Collections, Wedding Edit & Celebrity Closet */}
+        {/* 11. Curated Collections, Kryaa Diaries & Celebrity Closet */}
         <CuratedSection />
 
-        {/* 11. Reasons to Buy (RTB) Trust Ribbon */}
+        {/* 12. Reasons to Buy (RTB) Trust Ribbon */}
         <TrustRibbon />
 
-        {/* 12. Shop Instagram (@azafashions) */}
-        <InstagramSection />
-
-        {/* 13. Customer Reviews and Ratings */}
+        {/* 13. Customer Reviews and Ratings with Auto-Scroll Marquee */}
         <ReviewsSection />
 
-        {/* 14. Our Flagship Boutiques */}
-        <StoresSection />
-
-        {/* 15. Aza Magazine Editorials */}
-        <MagazineSection />
-
-        {/* 16. Get Insider Access (VIP Newsletter) */}
+        {/* 14. Get Insider Access (VIP Newsletter) */}
         <InsiderAccess />
       </main>
 
-      {/* 17. Comprehensive Luxury Footer */}
+      {/* 15. Comprehensive Luxury Footer */}
       <Footer />
     </div>
   );
