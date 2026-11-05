@@ -8,7 +8,7 @@ export const HeaderDesktop: React.FC = () => {
   const [currency, setCurrency] = useState('INR (₹)');
 
   return (
-    <header className="sticky top-0 z-30 hidden lg:block bg-white border-b border-gray-100 shadow-xs">
+    <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
       {/* Main Bar */}
       <div className="wrapperContainer flex items-center justify-between h-[64px]">
         {/* Left: Brand Logo & Currency */}
@@ -30,7 +30,7 @@ export const HeaderDesktop: React.FC = () => {
               <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
             </button>
             {currencyOpen && (
-              <div className="absolute left-0 mt-2 w-32 bg-white border border-gray-200 shadow-lg rounded-sm py-1 z-50 text-xs">
+              <div className="absolute left-0 mt-2 w-32 bg-white border border-gray-200 shadow-lg rounded-sm py-1 z-[110] text-xs">
                 {['INR (₹)', 'USD ($)', 'GBP (£)', 'EUR (€)', 'AED (د.إ)', 'CAD ($)', 'AUD ($)'].map((curr) => (
                   <button
                     key={curr}
@@ -162,7 +162,7 @@ export const HeaderDesktop: React.FC = () => {
           <div
             onMouseEnter={() => setActiveDropdown(activeDropdown)}
             onMouseLeave={() => setActiveDropdown(null)}
-            className="absolute top-full left-0 w-full bg-white border-t border-gray-200 shadow-2xl py-8 px-16 z-40 transition-all duration-200"
+            className="absolute top-full left-0 w-full bg-white border-t border-gray-200 shadow-2xl py-8 px-16 z-[110] transition-all duration-200"
           >
             <div className="wrapperContainer grid grid-cols-5 gap-8 text-xs">
               <div>

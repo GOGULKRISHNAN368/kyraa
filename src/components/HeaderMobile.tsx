@@ -8,7 +8,7 @@ export const HeaderMobile: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 lg:hidden bg-white shadow-[0px_1px_3px_0px_rgba(66,66,66,0.12)]">
+      <header className="sticky top-0 z-[100] lg:hidden bg-white shadow-[0px_1px_3px_0px_rgba(66,66,66,0.12)]">
         {/* Top Icons Bar */}
         <div className="flex items-center justify-between px-3 pt-3 pb-2.5">
           {/* Left: Hamburger + Logo + Currency */}
@@ -124,7 +124,7 @@ export const HeaderMobile: React.FC = () => {
 
       {/* Slide-over Mobile Navigation Drawer */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-[120] flex lg:hidden">
           {/* Backdrop */}
           <div
             onClick={() => setMenuOpen(false)}

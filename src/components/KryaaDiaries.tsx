@@ -202,7 +202,7 @@ export const KryaaDiaries: React.FC = () => {
   };
 
   return (
-    <div className="w-full py-8 lg:py-12 bg-white relative select-none">
+    <div className="w-full py-8 lg:py-12 bg-white relative select-none isolate">
       {/* ================= TITLE & SUBTITLE ================= */}
       <div className="text-center mb-8 sm:mb-12">
         <h2 className="font-serif text-3xl sm:text-4xl text-[#1a1a1a] tracking-tight font-normal">
@@ -228,33 +228,33 @@ export const KryaaDiaries: React.FC = () => {
             // Compute positions
             let leftPercent = 50;
             let scale = 1.0;
-            let zIndex = 30;
+            let zIndex = 5;
             let opacity = 1.0;
 
             if (offset === 0) {
               leftPercent = 50;
               scale = 1.0;
-              zIndex = 30;
+              zIndex = 5;
               opacity = 1.0;
             } else if (offset === -1) {
               leftPercent = 28;
               scale = 0.77;
-              zIndex = 20;
+              zIndex = 3;
               opacity = 0.92;
             } else if (offset === 1) {
               leftPercent = 72;
               scale = 0.77;
-              zIndex = 20;
+              zIndex = 3;
               opacity = 0.92;
             } else if (offset === -2) {
               leftPercent = 10;
               scale = 0.55;
-              zIndex = 10;
+              zIndex = 1;
               opacity = 0.78;
             } else if (offset === 2) {
               leftPercent = 90;
               scale = 0.55;
-              zIndex = 10;
+              zIndex = 1;
               opacity = 0.78;
             }
 
@@ -373,7 +373,7 @@ export const KryaaDiaries: React.FC = () => {
                           }}
                           aria-label="Previous look"
                           title="Previous look"
-                          className="absolute left-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
+                          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                         >
                           <svg
                             className="w-7 h-7 sm:w-8 sm:h-8"
@@ -395,7 +395,7 @@ export const KryaaDiaries: React.FC = () => {
                           }}
                           aria-label="Next look"
                           title="Next look"
-                          className="absolute right-2 top-1/2 -translate-y-1/2 z-30 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-1 text-white hover:scale-115 active:scale-90 transition-transform cursor-pointer drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]"
                         >
                           <svg
                             className="w-7 h-7 sm:w-8 sm:h-8"
