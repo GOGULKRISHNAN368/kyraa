@@ -72,7 +72,7 @@ export const CoutureControls: React.FC<CoutureControlsProps> = ({
       `Embroidery: ${activeEmbroidery.name}\n\n` +
       `I would like to request an atelier consultation with your master couture stylist.`
     );
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    window.open(`https://wa.me/918754170514?text=${text}`, '_blank');
   };
 
   return (

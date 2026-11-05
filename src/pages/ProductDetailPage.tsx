@@ -506,13 +506,13 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
 
                 <a
-                  href={`https://wa.me/919876543210?text=Hello%20KYRAA%20Style,%20I%20am%20interested%20in%20${encodeURIComponent(product.name)}%20(${product.id})`}
+                  href={`https://wa.me/918754170514?text=Hello%20KYRAA%20Style,%20I%20am%20interested%20in%20${encodeURIComponent(product.name)}%20(${product.id})`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 border border-gray-300 hover:border-[#25D366] hover:bg-[#25D366]/5 text-gray-800 text-xs font-medium rounded-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                  <span>Consult Personal Stylist on WhatsApp</span>
+                  <span>Consult Personal Stylist on WhatsApp (+91 8754170514)</span>
                 </a>
               </div>
 

@@ -28,12 +28,12 @@ export const TopStrip: React.FC = () => {
           <span>
             For styling assistance &amp; customizations, WhatsApp us at{' '}
             <a
-              href="https://api.whatsapp.com/send?phone=918291990059"
+              href="https://api.whatsapp.com/send?phone=918754170514"
               target="_blank"
               rel="noreferrer"
               className="text-black font-medium underline hover:text-[#c5a880] transition-colors"
             >
-              +91-8291990059
+              +91-8754170514
             </a>
           </span>
         </div>

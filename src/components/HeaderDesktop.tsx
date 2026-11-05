@@ -122,11 +122,11 @@ export const HeaderDesktop: React.FC = () => {
 
           {/* WhatsApp */}
           <a
-            href="https://api.whatsapp.com/send?phone=918291990059"
+            href="https://api.whatsapp.com/send?phone=918754170514"
             target="_blank"
             rel="noreferrer"
             className="flex items-center hover:scale-105 transition-transform"
-            title="WhatsApp Styling Assistance"
+            title="WhatsApp Styling Assistance (+91 8754170514)"
           >
             <span
               className="bgImages w-6 h-6"

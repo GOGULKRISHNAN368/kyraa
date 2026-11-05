@@ -203,7 +203,7 @@ export const FeaturedProducts: React.FC = () => {
                     const text = encodeURIComponent(
                       `Hello! I'm interested in "${selectedProduct.name}" by ${selectedProduct.designer} (${selectedProduct.price}) from the Featured Designs collection.`
                     );
-                    window.open(`https://wa.me/?text=${text}`, '_blank');
+                    window.open(`https://wa.me/918754170514?text=${text}`, '_blank');
                   }}
                   className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#c5a880] to-[#e6d5b8] hover:from-[#d8c3a5] hover:to-[#f0e4cf] text-black text-xs font-semibold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >

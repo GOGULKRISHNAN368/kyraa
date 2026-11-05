@@ -242,7 +242,7 @@ export const BespokeAtelier: React.FC = () => {
                 {/* WhatsApp & Design CTA */}
                 <div className="flex items-center gap-2.5">
                   <a
-                    href={`https://wa.me/918291990059?text=${whatsappMessage}`}
+                    href={`https://wa.me/918754170514?text=${whatsappMessage}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#c5a880] hover:bg-[#b0936b] text-[#12100e] text-xs font-semibold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-lg active:scale-95"
@@ -328,7 +328,7 @@ export const BespokeAtelier: React.FC = () => {
                   </div>
                 </div>
                 <a
-                  href={`https://wa.me/918291990059?text=${whatsappMessage}`}
+                  href={`https://wa.me/918754170514?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white text-white hover:text-black text-[10px] font-semibold uppercase tracking-wider transition-colors flex items-center gap-1"

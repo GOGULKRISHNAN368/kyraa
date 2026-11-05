@@ -497,13 +497,13 @@ export const BestSellers: React.FC = () => {
                   Add To Bag
                 </button>
                 <a
-                  href={`https://wa.me/919876543210?text=Hello%20KYRAA%20Style,%20I%20am%20interested%20in%20${encodeURIComponent(selectedProduct.name)}`}
+                  href={`https://wa.me/918754170514?text=Hello%20KYRAA%20Style,%20I%20am%20interested%20in%20${encodeURIComponent(selectedProduct.name)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2 border border-gray-200 hover:border-[#25D366] hover:bg-[#25D366]/5 text-gray-700 rounded-xs text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                  Chat With Stylist on WhatsApp
+                  Chat With Stylist on WhatsApp (+91 8754170514)
                 </a>
               </div>
             </div>

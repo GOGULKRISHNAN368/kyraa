@@ -234,13 +234,13 @@ export const HeaderMobile: React.FC = () => {
                 <span>View Shopping Bag ({totalCount})</span>
               </button>
               <a
-                href="https://api.whatsapp.com/send?phone=918291990059"
+                href="https://api.whatsapp.com/send?phone=918754170514"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2.5 text-green-700 font-medium"
               >
                 <Phone className="w-4 h-4" />
-                <span>WhatsApp Styling Support</span>
+                <span>WhatsApp Styling Support (+91 8754170514)</span>
               </a>
             </div>
           </div>
