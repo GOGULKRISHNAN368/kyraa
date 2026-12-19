@@ -99,5 +99,3 @@ export function Avatar3D(props: any) {
     </group>
   );
 }
-
-useGLTF.preload('/models/663e84d22bf045a79933e198.glb');

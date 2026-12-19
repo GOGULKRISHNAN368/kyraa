@@ -27,6 +27,7 @@ import {
   getAllProducts
 } from '../data/productsData';
 import { productService } from '../services/productService';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { Product, ProductSize, ProductColor } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { SizeGuideModal } from '../components/common/SizeGuideModal';
@@ -255,8 +256,10 @@ export const ProductDetailPage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={img}
+                      src={optimizeCloudinaryUrl(img, 240)}
                       alt={`${product.name} angle ${idx + 1}`}
+                      loading={idx < 5 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="w-full h-full object-cover object-top"
                     />
                     <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[8px] font-mono px-1 rounded-xs">
@@ -278,8 +281,11 @@ export const ProductDetailPage: React.FC = () => {
                 >
                   <img
                     id="main-product-image"
-                    src={product.images[selectedImageIndex]}
+                    src={optimizeCloudinaryUrl(product.images[selectedImageIndex], 1200)}
                     alt={product.name}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className={`w-full h-full object-cover object-top transition-transform duration-200 ease-out ${
                       isZooming ? 'scale-175' : 'scale-100'
                     }`}
@@ -730,9 +736,10 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <div className="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
-                        src={rel.images[0]}
+                        src={optimizeCloudinaryUrl(rel.images[0], 600)}
                         alt={rel.name}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                       {rel.tag && (
@@ -800,9 +807,10 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <div className="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
-                        src={item.images[0]}
+                        src={optimizeCloudinaryUrl(item.images[0], 600)}
                         alt={item.name}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>

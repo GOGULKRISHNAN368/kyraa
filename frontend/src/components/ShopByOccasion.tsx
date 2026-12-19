@@ -1,4 +1,5 @@
 import React from 'react';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 interface OccasionCard {
   title: string;
@@ -60,8 +61,10 @@ export const ShopByOccasion: React.FC = () => {
               className="group relative w-full h-full block rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={OCCASIONS.suits.image}
+                src={optimizeCloudinaryUrl(OCCASIONS.suits.image, 800)}
                 alt={OCCASIONS.suits.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
               />
             </a>
@@ -74,8 +77,10 @@ export const ShopByOccasion: React.FC = () => {
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={OCCASIONS.bridesmaid.image}
+                src={optimizeCloudinaryUrl(OCCASIONS.bridesmaid.image, 800)}
                 alt={OCCASIONS.bridesmaid.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
               />
             </a>
@@ -85,8 +90,10 @@ export const ShopByOccasion: React.FC = () => {
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={OCCASIONS.wedding.image}
+                src={optimizeCloudinaryUrl(OCCASIONS.wedding.image, 800)}
                 alt={OCCASIONS.wedding.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
               />
             </a>
@@ -99,8 +106,10 @@ export const ShopByOccasion: React.FC = () => {
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={OCCASIONS.shades.image}
+                src={optimizeCloudinaryUrl(OCCASIONS.shades.image, 800)}
                 alt={OCCASIONS.shades.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
               />
             </a>
@@ -111,8 +120,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.reception.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.reception.image, 480)}
                   alt={OCCASIONS.reception.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -122,8 +133,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.sangeet.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.sangeet.image, 480)}
                   alt={OCCASIONS.sangeet.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -142,8 +155,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.suits.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.suits.image, 600)}
                   alt={OCCASIONS.suits.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -156,8 +171,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.bridesmaid.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.bridesmaid.image, 600)}
                   alt={OCCASIONS.bridesmaid.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -167,8 +184,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.shades.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.shades.image, 600)}
                   alt={OCCASIONS.shades.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -184,8 +203,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.wedding.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.wedding.image, 600)}
                   alt={OCCASIONS.wedding.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -198,8 +219,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.reception.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.reception.image, 480)}
                   alt={OCCASIONS.reception.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>
@@ -212,8 +235,10 @@ export const ShopByOccasion: React.FC = () => {
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={OCCASIONS.sangeet.image}
+                  src={optimizeCloudinaryUrl(OCCASIONS.sangeet.image, 480)}
                   alt={OCCASIONS.sangeet.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
                 />
               </a>

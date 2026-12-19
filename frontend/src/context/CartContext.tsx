@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product, ProductSize, ProductColor } from '../types/product';
 
 export interface CartItem {
@@ -28,18 +28,30 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 const CART_STORAGE_KEY = 'kyraa_cart_items_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Always start empty so SSR HTML and first client render match during hydration.
+  const [items, setItems] = useState<CartItem[]>([]);
+  const hasLoadedStorageRef = useRef(false);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setItems(parsed);
+        }
+      }
+    } catch {
+      // Ignore corrupt storage or privacy-mode errors
+    } finally {
+      hasLoadedStorageRef.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedStorageRef.current) return;
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch (e) {

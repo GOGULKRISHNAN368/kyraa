@@ -1,18 +1,23 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { HomePage } from './pages/HomePage';
-import { CategoryPage } from './pages/CategoryPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
 
-export const App: React.FC = () => {
+const CategoryPage = lazy(() =>
+  import('./pages/CategoryPage').then((module) => ({ default: module.CategoryPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((module) => ({ default: module.ProductDetailPage }))
+);
+
+export const AppRoutes: React.FC = () => {
   return (
-    <BrowserRouter>
-      <CartProvider>
-        <ScrollToTop />
-        <CartDrawer />
+    <CartProvider>
+      <ScrollToTop />
+      <CartDrawer />
+      <Suspense fallback={<div className="min-h-screen bg-white" />}>
         <Routes>
           {/* 1. Preserved Homepage */}
           <Route path="/" element={<HomePage />} />
@@ -31,7 +36,15 @@ export const App: React.FC = () => {
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </CartProvider>
+      </Suspense>
+    </CartProvider>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 };

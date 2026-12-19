@@ -1,4 +1,5 @@
 import React from 'react';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export interface CustomerReview {
   name: string;
@@ -73,10 +74,11 @@ export const ReviewsSection: React.FC = () => {
           <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-[380px] overflow-hidden bg-[#231f20] flex items-center justify-center">
             {/* Background Image */}
             <img
-              src="https://res.cloudinary.com/r3jgeild/image/upload/v1793869964/kyraastyle/reviews/review-image.png"
+              src={optimizeCloudinaryUrl('https://res.cloudinary.com/r3jgeild/image/upload/v1793869964/kyraastyle/reviews/review-image.png', 900)}
               alt="Women wearing embroidered ethnic outfits"
               className="absolute inset-0 w-full h-full object-cover object-top filter brightness-95"
               loading="lazy"
+              decoding="async"
             />
 
             {/* Gradient Overlay for Readability */}

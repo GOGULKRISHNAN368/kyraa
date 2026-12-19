@@ -22,6 +22,7 @@ import {
   CATEGORIES
 } from '../data/productsData';
 import { productService } from '../services/productService';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { Product, ProductCategory, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { TopStrip } from '../components/TopStrip';
@@ -72,6 +73,11 @@ export const CategoryPage: React.FC = () => {
   const [desktopFilterVisible, setDesktopFilterVisible] = useState(true);
   const [gridCols, setGridCols] = useState<3 | 4>(4);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
+
+  const revealHoverImage = (id: string) => {
+    setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [quickViewSize, setQuickViewSize] = useState<ProductSize | null>(null);
   const [quickViewError, setQuickViewError] = useState(false);
@@ -596,11 +602,15 @@ export const CategoryPage: React.FC = () => {
                       : 'md:grid-cols-3 xl:grid-cols-4'
                   } gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10`}
                 >
-                  {filteredProducts.map((product) => {
+                  {filteredProducts.map((product, idx) => {
                     const isWishlisted = wishlist.includes(product.id);
+                    const isAboveFold = idx < 4;
                     return (
                       <div
                         key={product.id}
+                        onMouseEnter={() => revealHoverImage(product.id)}
+                        onTouchStart={() => revealHoverImage(product.id)}
+                        onFocus={() => revealHoverImage(product.id)}
                         className="group flex flex-col cursor-pointer select-none"
                       >
                         {/* Image Container with Tall Portrait Aspect Ratio & Clean Hover Swap */}
@@ -608,19 +618,23 @@ export const CategoryPage: React.FC = () => {
                           <Link to={`/product/${product.slug}`} className="block w-full h-full">
                             {/* Primary Image */}
                             <img
-                              src={product.images[0]}
+                              src={optimizeCloudinaryUrl(product.images[0], 720)}
                               alt={product.name}
-                              loading="lazy"
+                              loading={isAboveFold ? 'eager' : 'lazy'}
+                              fetchPriority={idx === 0 ? 'high' : undefined}
+                              decoding="async"
                               className="w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
                             />
 
-                            {/* Secondary Image on Hover */}
-                            <img
-                              src={product.clothImage || product.images[1] || product.images[0]}
-                              alt={`${product.name} alternate view`}
-                              loading="lazy"
-                              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
-                            />
+                            {/* Secondary Image on Hover (deferred until interaction) */}
+                            {revealedHover[product.id] && (
+                              <img
+                                src={optimizeCloudinaryUrl(product.clothImage || product.images[1] || product.images[0], 720)}
+                                alt={`${product.name} alternate view`}
+                                decoding="async"
+                                className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
+                              />
+                            )}
                           </Link>
 
                           {/* Tag / Badge */}
@@ -843,8 +857,9 @@ export const CategoryPage: React.FC = () => {
             {/* Left Image */}
             <div className="md:w-1/2 aspect-[3/4] bg-neutral-100 relative">
               <img
-                src={quickViewProduct.images[0]}
+                src={optimizeCloudinaryUrl(quickViewProduct.images[0], 900)}
                 alt={quickViewProduct.name}
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
             </div>

@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { Sparkles, ShieldCheck, Compass, HeartHandshake } from 'lucide-react';
 import { CoutureDesignState, DressStyleId, FabricId, ColorId, EmbroideryId, ViewAngle } from './types';
 import { AtelierWelcomeCard } from './AtelierWelcomeCard';
 import { CoutureControls } from './CoutureControls';
-import { Avatar3DViewer } from './Avatar3DViewer';
+
+const LazyAvatar3DViewer = lazy(() =>
+  import('./Avatar3DViewer').then((module) => ({ default: module.Avatar3DViewer }))
+);
 
 const DEFAULT_DESIGN: CoutureDesignState = {
   style: 'anarkali',
@@ -13,12 +16,63 @@ const DEFAULT_DESIGN: CoutureDesignState = {
   viewAngle: 'front'
 };
 
+const ViewerPlaceholder: React.FC = () => (
+  <div className="relative w-full h-full min-h-[380px] sm:min-h-[460px] lg:min-h-[600px] rounded-xl sm:rounded-2xl overflow-hidden bg-[#0c0a09] border border-white/10 shadow-2xl flex flex-col items-center justify-center text-gray-400 select-none">
+    <div className="w-8 h-8 border-2 border-[#c5a880] border-t-transparent rounded-full animate-spin mb-2" />
+    <span className="text-xs tracking-wider uppercase text-[#c5a880]">Loading 3D Runway Model...</span>
+  </div>
+);
+
 export const FashionStudio: React.FC = () => {
   const [design, setDesign] = useState<CoutureDesignState>(DEFAULT_DESIGN);
   // On desktop: whether the customization options are revealed (true) or the initial story/welcome is shown (false)
   const [isDesktopCustomizing, setIsDesktopCustomizing] = useState<boolean>(false);
   // On mobile: whether the controls drawer is open
   const [isMobileControlsOpen, setIsMobileControlsOpen] = useState<boolean>(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  // Start false on both SSR and initial client render to guarantee hydration parity.
+  const [shouldLoad3D, setShouldLoad3D] = useState<boolean>(false);
+
+  // Load Three.js + 3D model only when section nears viewport or user navigates to #virtual-studio
+  useEffect(() => {
+    if (shouldLoad3D) return;
+
+    if (window.location.hash === '#virtual-studio') {
+      setShouldLoad3D(true);
+      return;
+    }
+
+    const handleHashChange = () => {
+      if (window.location.hash === '#virtual-studio') {
+        setShouldLoad3D(true);
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+
+    const target = sectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setShouldLoad3D(true);
+      return () => window.removeEventListener('hashchange', handleHashChange);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad3D(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+
+    observer.observe(target);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [shouldLoad3D]);
 
   const updateStyle = (style: DressStyleId) => setDesign((prev) => ({ ...prev, style, viewAngle: 'front' }));
   const updateFabric = (fabric: FabricId) => setDesign((prev) => ({ ...prev, fabric }));
@@ -31,7 +85,11 @@ export const FashionStudio: React.FC = () => {
   };
 
   return (
-    <section className="py-6 sm:py-8 lg:py-10 bg-[#0c0a09] text-white relative overflow-hidden" id="virtual-studio">
+    <section
+      ref={sectionRef}
+      className="py-6 sm:py-8 lg:py-10 bg-[#0c0a09] text-white relative overflow-hidden"
+      id="virtual-studio"
+    >
       {/* Ambient Runway Glow */}
       <div className="absolute top-0 left-1/4 w-[450px] h-[450px] bg-[#c5a880]/6 rounded-full blur-[110px] pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-[#0c452e]/8 rounded-full blur-[120px] pointer-events-none" />
@@ -57,12 +115,18 @@ export const FashionStudio: React.FC = () => {
           {/* Order 1 on mobile so user sees the 3D model first */}
           <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col lg:h-full">
             <div className="h-[390px] sm:h-[460px] lg:h-full">
-              <Avatar3DViewer
-                color={design.color}
-                fabric={design.fabric}
-                viewAngle={design.viewAngle}
-                onUpdateViewAngle={updateViewAngle}
-              />
+              {shouldLoad3D ? (
+                <Suspense fallback={<ViewerPlaceholder />}>
+                  <LazyAvatar3DViewer
+                    color={design.color}
+                    fabric={design.fabric}
+                    viewAngle={design.viewAngle}
+                    onUpdateViewAngle={updateViewAngle}
+                  />
+                </Suspense>
+              ) : (
+                <ViewerPlaceholder />
+              )}
             </div>
 
             {/* Mobile-Only "Design Now" Toggle Button */}
@@ -89,7 +153,7 @@ export const FashionStudio: React.FC = () => {
               {!isDesktopCustomizing ? (
                 <AtelierWelcomeCard
                   design={design}
-                  onStartDesigning={() => setIsDesktopCustomizing(true)}
+                  onStartDesigning={() => {}}
                 />
               ) : (
                 <CoutureControls

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export interface LookbookPost {
   id: string;
@@ -356,10 +357,11 @@ export const KryaaDiaries: React.FC = () => {
                   {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
-                      src={currentMain}
+                      src={optimizeCloudinaryUrl(currentMain, 640)}
                       alt={post.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
-                      loading={Math.abs(offset) <= 1 ? 'eager' : 'lazy'}
+                      loading="lazy"
+                      decoding="async"
                     />
 
                     {/* Left and Right Arrows on the active center card's main photo */}
@@ -427,10 +429,11 @@ export const KryaaDiaries: React.FC = () => {
                           }`}
                         >
                           <img
-                            src={thumb}
+                            src={optimizeCloudinaryUrl(thumb, 240)}
                             alt=""
                             className="w-full h-full object-cover"
                             loading="lazy"
+                            decoding="async"
                           />
 
                           {/* +Count Scrim on the bottom thumbnail */}
@@ -665,8 +668,10 @@ export const KryaaDiaries: React.FC = () => {
                 {/* Column 1: Main Image */}
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
-                    src={currentMain}
+                    src={optimizeCloudinaryUrl(currentMain, 640)}
                     alt={post.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   {/* Left and Right arrows placed directly on Column 1 */}
@@ -720,8 +725,10 @@ export const KryaaDiaries: React.FC = () => {
                         className="relative flex-1 overflow-hidden bg-gray-200 cursor-pointer"
                       >
                         <img
-                          src={thumb}
+                          src={optimizeCloudinaryUrl(thumb, 240)}
                           alt=""
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                         {isLast && (

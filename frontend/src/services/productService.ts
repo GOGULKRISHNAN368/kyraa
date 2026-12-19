@@ -1,12 +1,14 @@
 import { Product, CategoryMeta } from '../types/product';
-import {
-  CATEGORIES as fallbackCategories,
-  PRODUCTS as fallbackProducts,
-  getProductsByCategory as getLocalByCategory,
-  getProductBySlug as getLocalBySlug,
-  getCategoryMeta as getLocalCategoryMeta,
-  getRelatedProducts as getLocalRelated
-} from '../data/productsData';
+
+type LocalProductsModule = typeof import('../data/productsData');
+let localProductsPromise: Promise<LocalProductsModule> | null = null;
+
+function loadLocalProductsData(): Promise<LocalProductsModule> {
+  if (!localProductsPromise) {
+    localProductsPromise = import('../data/productsData');
+  }
+  return localProductsPromise;
+}
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -183,11 +185,12 @@ export const productService = {
       console.warn('[ProductService] Backend API unreachable, using local data fallback:', err);
     }
 
-    // Graceful fallback to existing local dataset
+    // Graceful fallback to existing local dataset (loaded lazily only if API is unreachable)
+    const localData = await loadLocalProductsData();
     if (params?.category) {
-      return getLocalByCategory(params.category);
+      return localData.getProductsByCategory(params.category);
     }
-    return fallbackProducts;
+    return localData.PRODUCTS;
   },
 
   /**
@@ -278,7 +281,8 @@ export const productService = {
       console.warn(`[ProductService] Failed to fetch product '${slug}' from API, falling back:`, err);
     }
 
-    return getLocalBySlug(slug);
+    const localData = await loadLocalProductsData();
+    return localData.getProductBySlug(slug);
   },
 
   /**
@@ -300,11 +304,13 @@ export const productService = {
       console.warn('[ProductService] Failed to fetch related products from API, falling back:', err);
     }
 
-    const currentLocal = getLocalBySlug(productId) || fallbackProducts.find((p) => p.id === productId);
+    const localData = await loadLocalProductsData();
+    const currentLocal =
+      localData.getProductBySlug(productId) || localData.PRODUCTS.find((p) => p.id === productId);
     if (currentLocal) {
-      return getLocalRelated(currentLocal, limit);
+      return localData.getRelatedProducts(currentLocal, limit);
     }
-    return fallbackProducts.slice(0, limit);
+    return localData.PRODUCTS.slice(0, limit);
   },
 
   /**
@@ -335,7 +341,8 @@ export const productService = {
       console.warn('[ProductService] Failed to fetch categories from API, falling back:', err);
     }
 
-    return fallbackCategories;
+    const localData = await loadLocalProductsData();
+    return localData.CATEGORIES;
   },
 
   /**
@@ -363,6 +370,7 @@ export const productService = {
       console.warn(`[ProductService] Failed to fetch category '${slug}' from API, falling back:`, err);
     }
 
-    return getLocalCategoryMeta(slug);
+    const localData = await loadLocalProductsData();
+    return localData.getCategoryMeta(slug);
   }
 };
