@@ -1,0 +1,82 @@
+const Address = require('../models/Address');
+const BagItem = require('../models/BagItem');
+const Order = require('../models/Order');
+const User = require('../models/User');
+const { getProduct, getPriceSummary, getOrderSnapshot } = require('../services/commerce');
+
+exports.createOrder = async (req, res, next) => {
+  try {
+    const address = await Address.findOne({ _id: req.body.addressId, user: req.user._id }).lean();
+    if (!address) return res.status(400).json({ success: false, error: 'Choose a saved delivery address before continuing.' });
+
+    const bagItems = await BagItem.find({ user: req.user._id }).lean();
+    if (!bagItems.length) return res.status(400).json({ success: false, error: 'Your bag is empty.' });
+
+    const items = [];
+    for (const bagItem of bagItems) {
+      const product = await getProduct(bagItem.productId);
+      if (!product) {
+        return res.status(409).json({ success: false, error: 'A product in your bag is no longer available.' });
+      }
+      if (!product.sizes.includes(bagItem.size)) {
+        return res.status(409).json({ success: false, error: `The selected size for ${product.name} is no longer available.` });
+      }
+      const color = (product.colours || []).find((entry) => entry.name === bagItem.color);
+      if (!color) {
+        return res.status(409).json({ success: false, error: `The selected colour for ${product.name} is no longer available.` });
+      }
+      if (Number(product.stock || 0) < bagItem.quantity) {
+        return res.status(409).json({ success: false, error: `Only ${Number(product.stock || 0)} ${product.name} item(s) are available.` });
+      }
+      const unitPrice = Number(product.price);
+      items.push({
+        productId: product.productId,
+        name: product.name,
+        image: (product.images || []).map((image) => typeof image === 'string' ? image : image.url).find(Boolean) || product.thumbnail || '',
+        size: bagItem.size,
+        color: color.name,
+        quantity: bagItem.quantity,
+        unitPrice,
+        lineTotal: unitPrice * bagItem.quantity
+      });
+    }
+
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+    const priceSummary = getPriceSummary(subtotal, req.body.couponCode);
+    const estimatedDelivery = new Date();
+    estimatedDelivery.setDate(estimatedDelivery.getDate() + 7);
+    const order = await Order.create({
+      user: req.user._id,
+      address: address._id,
+      addressSnapshot: getOrderSnapshot(address),
+      items,
+      ...priceSummary,
+      estimatedDelivery,
+      status: 'pending',
+      paymentStatus: 'pending'
+    });
+
+    res.status(201).json({ success: true, data: order });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getOrder = async (req, res, next) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id }).lean();
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
+    res.status(200).json({ success: true, data: order });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.listOrders = async (req, res, next) => {
+  try {
+    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(50).lean();
+    res.status(200).json({ success: true, data: orders });
+  } catch (error) { next(error); }
+};
+
+exports.getUserForOrder = async (userId) => User.findById(userId).select('fullName email mobile').lean();

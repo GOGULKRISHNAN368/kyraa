@@ -23,7 +23,7 @@ import {
 } from '../data/productsData';
 import { productService } from '../services/productService';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
-import { Product, ProductCategory, ProductSize } from '../types/product';
+import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
@@ -80,6 +80,7 @@ export const CategoryPage: React.FC = () => {
   };
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [quickViewSize, setQuickViewSize] = useState<ProductSize | null>(null);
+  const [quickViewColor, setQuickViewColor] = useState<ProductColor | null>(null);
   const [quickViewError, setQuickViewError] = useState(false);
 
   // Accordion open/close state for sidebar sections
@@ -675,6 +676,7 @@ export const CategoryPage: React.FC = () => {
                                 e.stopPropagation();
                                 setQuickViewProduct(product);
                                 setQuickViewSize(null);
+                                setQuickViewColor(null);
                                 setQuickViewError(false);
                               }}
                               className="w-full py-2 bg-white text-black text-[11px] font-bold uppercase tracking-widest shadow-md hover:bg-black hover:text-white transition-colors cursor-pointer text-center"
@@ -891,17 +893,38 @@ export const CategoryPage: React.FC = () => {
                   {quickViewProduct.description}
                 </p>
 
+                <div className="mt-4">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-900">
+                    Colour{quickViewColor ? `: ${quickViewColor.name}` : ''}
+                  </span>
+                  <div className="flex items-center gap-2 mt-2">
+                    {quickViewProduct.colours.map((color) => (
+                      <button
+                        key={color.name}
+                        type="button"
+                        onClick={() => {
+                          setQuickViewColor(color);
+                          setQuickViewError(false);
+                        }}
+                        aria-label={`Select ${color.name}`}
+                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+                          quickViewColor?.name === color.name ? 'border-[#6B1D2F] ring-2 ring-[#6B1D2F]/20' : 'border-gray-300'
+                        }`}
+                        style={{ backgroundColor: color.hex }}
+                      >
+                        {quickViewColor?.name === color.name && <Check className="w-3 h-3 text-white drop-shadow" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Size Selector */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-gray-900">
                       Select Size
                     </span>
-                    {quickViewError && (
-                      <span className="text-[10px] text-red-600 font-medium">
-                        * Please choose a size
-                      </span>
-                    )}
+                    {quickViewError && <span className="text-[10px] text-red-600 font-medium">* Choose a colour and size</span>}
                   </div>
                   <div className="flex gap-1.5 flex-wrap">
                     {quickViewProduct.sizes.map((sz) => (
@@ -928,13 +951,18 @@ export const CategoryPage: React.FC = () => {
               <div className="mt-6 space-y-2 pt-4 border-t border-gray-100">
                 <button
                   onClick={() => {
-                    if (!quickViewSize) {
+                    if (!quickViewSize || !quickViewColor) {
                       setQuickViewError(true);
                       return;
                     }
-                    addToCart(quickViewProduct, quickViewSize);
-                    setQuickViewProduct(null);
-                    openCart();
+                    void addToCart(quickViewProduct, quickViewSize, quickViewColor).then((added) => {
+                      if (added) {
+                        setQuickViewProduct(null);
+                        openCart();
+                      } else {
+                        openCart();
+                      }
+                    });
                   }}
                   className="w-full py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >

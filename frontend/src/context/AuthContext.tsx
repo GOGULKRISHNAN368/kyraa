@@ -1,0 +1,101 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { AuthUser, authApi } from '../services/checkoutService';
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  isLoading: boolean;
+  error: string | null;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  register: (input: { fullName: string; email: string; mobile: string; password: string }) => Promise<AuthUser>;
+  googleLogin: (credential: string) => Promise<{ user: AuthUser; isNewUser: boolean }>;
+  resetPassword: (token: string, password: string) => Promise<AuthUser>;
+  logout: () => Promise<void>;
+  updateProfile: (input: { fullName: string; email: string; mobile: string }) => Promise<AuthUser>;
+  refreshUser: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const currentUser = await authApi.me();
+      setUser(currentUser);
+      setError(null);
+    } catch (requestError) {
+      if (requestError instanceof Error && 'status' in requestError && requestError.status === 401) {
+        setUser(null);
+        setError(null);
+      } else {
+        console.error('[Auth] Could not restore the customer session:', requestError);
+        setError('We could not verify your session. Please refresh and try again.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshUser();
+  }, [refreshUser]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const currentUser = await authApi.login(email, password);
+    setUser(currentUser);
+    setError(null);
+    return currentUser;
+  }, []);
+
+  const register = useCallback(async (input: {
+    fullName: string;
+    email: string;
+    mobile: string;
+    password: string;
+  }) => {
+    const currentUser = await authApi.register(input);
+    setUser(currentUser);
+    setError(null);
+    return currentUser;
+  }, []);
+
+  const logout = useCallback(async () => {
+    await authApi.logout();
+    setUser(null);
+  }, []);
+
+  const googleLogin = useCallback(async (credential: string) => {
+    const result = await authApi.google(credential);
+    setUser(result.user);
+    setError(null);
+    return result;
+  }, []);
+
+  const resetPassword = useCallback(async (token: string, password: string) => {
+    const currentUser = await authApi.resetPassword(token, password);
+    setUser(currentUser);
+    setError(null);
+    return currentUser;
+  }, []);
+
+  const updateProfile = useCallback(async (input: { fullName: string; email: string; mobile: string }) => {
+    const updatedUser = await authApi.updateMe(input);
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, isLoading, error, login, register, googleLogin, resetPassword, logout, updateProfile, refreshUser }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
+}

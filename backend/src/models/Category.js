@@ -64,7 +64,7 @@ const CategorySchema = new mongoose.Schema(
 );
 
 // Pre-save middleware to keep name/title and image.url/heroImage aligned
-CategorySchema.pre('save', function (next) {
+CategorySchema.pre('save', function () {
   if (this.name && !this.title) {
     this.title = this.name;
   } else if (this.title && !this.name) {
@@ -82,8 +82,6 @@ CategorySchema.pre('save', function (next) {
     if (!this.image) this.image = {};
     this.image.alt = `${this.name} category image`;
   }
-
-  next();
 });
 
 module.exports = mongoose.model('Category', CategorySchema);

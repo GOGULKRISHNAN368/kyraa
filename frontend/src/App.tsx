@@ -1,7 +1,11 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
+import { AuthProvider } from './context/AuthContext';
+import { AuthModalProvider } from './context/AuthModalContext';
+import { AuthModal } from './components/AuthModal';
 import { CartDrawer } from './components/cart/CartDrawer';
+import { ProtectedCheckoutRoute } from './components/checkout/ProtectedCheckoutRoute';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { HomePage } from './pages/HomePage';
 
@@ -11,14 +15,25 @@ const CategoryPage = lazy(() =>
 const ProductDetailPage = lazy(() =>
   import('./pages/ProductDetailPage').then((module) => ({ default: module.ProductDetailPage }))
 );
+const BagPage = lazy(() => import('./pages/BagPage').then((module) => ({ default: module.BagPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })));
+const CheckoutDetailsPage = lazy(() => import('./pages/CheckoutDetailsPage'));
+const CheckoutPaymentPage = lazy(() => import('./pages/CheckoutPaymentPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+const OrderFailurePage = lazy(() => import('./pages/OrderFailurePage'));
+const OrdersPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.OrdersPage })));
+const SavedAddressesPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.SavedAddressesPage })));
 
 export const AppRoutes: React.FC = () => {
   return (
-    <CartProvider>
-      <ScrollToTop />
-      <CartDrawer />
-      <Suspense fallback={<div className="min-h-screen bg-white" />}>
-        <Routes>
+    <AuthProvider>
+      <CartProvider>
+        <AuthModalProvider>
+        <ScrollToTop />
+        <CartDrawer />
+        <AuthModal />
+        <Suspense fallback={<div className="min-h-screen bg-white" />}>
+          <Routes>
           {/* 1. Preserved Homepage */}
           <Route path="/" element={<HomePage />} />
 
@@ -33,11 +48,54 @@ export const AppRoutes: React.FC = () => {
           <Route path="/product/:slug" element={<ProductDetailPage />} />
           <Route path="/collection/women/:category/:slug" element={<ProductDetailPage />} />
 
+          <Route path="/bag" element={<BagPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/orders" element={<ProtectedCheckoutRoute><OrdersPage /></ProtectedCheckoutRoute>} />
+          <Route path="/addresses" element={<ProtectedCheckoutRoute><SavedAddressesPage /></ProtectedCheckoutRoute>} />
+          <Route
+            path="/checkout/address"
+            element={<ProtectedCheckoutRoute requireBag><CheckoutDetailsPage /></ProtectedCheckoutRoute>}
+          />
+          <Route
+            path="/checkout/details"
+            element={
+              <ProtectedCheckoutRoute requireBag>
+                <CheckoutDetailsPage />
+              </ProtectedCheckoutRoute>
+            }
+          />
+          <Route
+            path="/checkout/payment"
+            element={
+              <ProtectedCheckoutRoute requireBag>
+                <CheckoutPaymentPage />
+              </ProtectedCheckoutRoute>
+            }
+          />
+          <Route
+            path="/order-success/:orderId"
+            element={
+              <ProtectedCheckoutRoute>
+                <OrderSuccessPage />
+              </ProtectedCheckoutRoute>
+            }
+          />
+          <Route
+            path="/order-failed/:orderId"
+            element={
+              <ProtectedCheckoutRoute>
+                <OrderFailurePage />
+              </ProtectedCheckoutRoute>
+            }
+          />
+
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-    </CartProvider>
+          </Routes>
+        </Suspense>
+        </AuthModalProvider>
+      </CartProvider>
+    </AuthProvider>
   );
 };
 

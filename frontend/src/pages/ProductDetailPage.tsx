@@ -77,8 +77,11 @@ export const ProductDetailPage: React.FC = () => {
   // Selection States
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(null);
   const [sizeError, setSizeError] = useState(false);
-  const [selectedColor, setSelectedColor] = useState<ProductColor>(product.colours[0]);
+  const [selectedColor, setSelectedColor] = useState<ProductColor | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [isAddingToBag, setIsAddingToBag] = useState(false);
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
+  const [colorError, setColorError] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
   // Modals & Pincode
@@ -102,7 +105,8 @@ export const ProductDetailPage: React.FC = () => {
     setSelectedImageIndex(0);
     setSelectedSize(null);
     setSizeError(false);
-    setSelectedColor(product.colours[0]);
+    setSelectedColor(null);
+    setColorError(false);
     setQuantity(1);
     setPincodeStatus(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -148,28 +152,43 @@ export const ProductDetailPage: React.FC = () => {
   };
 
   // Add to Bag action
-  const handleAddToBag = () => {
-    if (!selectedSize) {
-      setSizeError(true);
+  const handleAddToBag = async () => {
+    if (!selectedSize || !selectedColor) {
+      setSizeError(!selectedSize);
+      setColorError(!selectedColor);
       const el = document.getElementById('size-selector-section');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setSizeError(false);
-    addToCart(product, selectedSize, selectedColor, quantity);
+    setColorError(false);
+    setIsAddingToBag(true);
+    try {
+      const added = await addToCart(product, selectedSize, selectedColor, quantity);
+      if (!added) openCart();
+    } finally {
+      setIsAddingToBag(false);
+    }
   };
 
   // Buy Now action
-  const handleBuyNow = () => {
-    if (!selectedSize) {
-      setSizeError(true);
+  const handleBuyNow = async () => {
+    if (!selectedSize || !selectedColor) {
+      setSizeError(!selectedSize);
+      setColorError(!selectedColor);
       const el = document.getElementById('size-selector-section');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setSizeError(false);
-    addToCart(product, selectedSize, selectedColor, quantity);
-    openCart();
+    setColorError(false);
+    setIsBuyingNow(true);
+    try {
+      const added = await addToCart(product, selectedSize, selectedColor, quantity);
+      openCart();
+    } finally {
+      setIsBuyingNow(false);
+    }
   };
 
   // Pincode validation
@@ -233,6 +252,11 @@ export const ProductDetailPage: React.FC = () => {
               <span className="text-gray-950 font-medium truncate max-w-xs">{product.name}</span>
             </nav>
           </div>
+          {colorError && (
+            <p className="text-xs text-red-600 font-medium mt-2">
+              Please select a colour before adding to bag.
+            </p>
+          )}
         </div>
 
         {/* ================= 3. MAIN PRODUCT DETAIL LAYOUT ================= */}
@@ -424,23 +448,26 @@ export const ProductDetailPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-gray-800">
-                    Colour: <strong className="text-gray-950 font-bold">{selectedColor.name}</strong>
+                    Colour: <strong className="text-gray-950 font-bold">{selectedColor?.name || 'Select a colour'}</strong>
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   {product.colours.map((color) => (
                     <button
                       key={color.name}
-                      onClick={() => setSelectedColor(color)}
+                      onClick={() => {
+                        setSelectedColor(color);
+                        setColorError(false);
+                      }}
                       className={`group relative w-8 h-8 rounded-full border-2 transition-all cursor-pointer flex items-center justify-center ${
-                        selectedColor.name === color.name
+                        selectedColor?.name === color.name
                           ? 'border-[#6B1D2F] scale-110 shadow-xs ring-2 ring-[#6B1D2F]/20'
                           : 'border-gray-300 hover:scale-105'
                       }`}
                       style={{ backgroundColor: color.hex }}
                       title={color.name}
                     >
-                      {selectedColor.name === color.name && (
+                      {selectedColor?.name === color.name && (
                         <Check className="w-3.5 h-3.5 text-white drop-shadow-sm" />
                       )}
                     </button>
@@ -519,18 +546,20 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={handleAddToBag}
+                    disabled={isAddingToBag || isBuyingNow}
                     className="w-full py-3.5 bg-[#6B1D2F] hover:bg-[#521422] text-white text-xs font-semibold uppercase tracking-widest rounded-xs flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add To Bag</span>
+                    <span>{isAddingToBag ? 'Adding...' : 'Add To Bag'}</span>
                   </button>
 
                   <button
                     onClick={handleBuyNow}
+                    disabled={isAddingToBag || isBuyingNow}
                     className="w-full py-3.5 bg-[#1a1a1a] hover:bg-[#333] text-white text-xs font-semibold uppercase tracking-widest rounded-xs flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                   >
                     <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-                    <span>Buy Now</span>
+                    <span>{isBuyingNow ? 'Adding...' : 'Buy Now'}</span>
                   </button>
                 </div>
 
@@ -848,10 +877,11 @@ export const ProductDetailPage: React.FC = () => {
         <div className="flex gap-2">
           <button
             onClick={handleAddToBag}
+            disabled={isAddingToBag || isBuyingNow}
             className="px-5 py-2.5 bg-[#6B1D2F] text-white text-xs font-semibold uppercase tracking-wider rounded-xs flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Add To Bag</span>
+            <span>{isAddingToBag ? 'Adding...' : 'Add To Bag'}</span>
           </button>
         </div>
       </div>

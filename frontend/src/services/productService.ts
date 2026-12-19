@@ -1,4 +1,5 @@
 import { Product, CategoryMeta } from '../types/product';
+import { API_BASE_URL, apiUrl } from './apiConfig';
 
 type LocalProductsModule = typeof import('../data/productsData');
 let localProductsPromise: Promise<LocalProductsModule> | null = null;
@@ -9,8 +10,6 @@ function loadLocalProductsData(): Promise<LocalProductsModule> {
   }
   return localProductsPromise;
 }
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 export interface ProductFilterParams {
   category?: string;
@@ -160,7 +159,7 @@ export const productService = {
    */
   async getProducts(params?: ProductFilterParams): Promise<Product[]> {
     try {
-      const url = new URL(`${API_BASE_URL}/products`);
+      const url = apiUrl('/products');
       if (params) {
         Object.entries(params).forEach(([key, value]) => {
           if (value !== undefined && value !== null && value !== '') {
@@ -198,7 +197,7 @@ export const productService = {
    */
   async getBestSellers(category?: string): Promise<Product[]> {
     try {
-      const url = new URL(`${API_BASE_URL}/products/collections/best-sellers`);
+      const url = apiUrl('/products/collections/best-sellers');
       if (category && category !== 'all') {
         url.searchParams.append('category', category);
       }

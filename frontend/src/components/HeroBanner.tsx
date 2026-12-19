@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HERO_BANNERS } from '../data';
+import { API_BASE_URL } from '../services/apiConfig';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   buildCloudinarySrcSet,
@@ -7,7 +8,6 @@ import {
   optimizeCloudinaryUrl
 } from '../utils/cloudinaryImage';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const BANNERS_CACHE_KEY = 'kyraa_hero_banners_v1';
 
 // Matches wrapperContainer width (max 1440px with responsive horizontal padding)

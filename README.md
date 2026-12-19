@@ -50,6 +50,7 @@ cd backend
 npm install
 npm run dev
 ```
+The backend requires Node.js 20.19.0 or newer.
 * **Health Check**: `http://localhost:5000/api/health`
 * **Categories API**: `http://localhost:5000/api/categories`
 * **Products API**: `http://localhost:5000/api/products?category=lehengas`
@@ -79,19 +80,38 @@ PORT=5000
 NODE_ENV=development
 FRONTEND_URL=http://localhost:5173
 
-# MongoDB Atlas Database URI
-MONGODB_URI=mongodb+srv://kyraastyle_db_user:Kyraastyle1127@kyraastyle.oanhrda.mongodb.net/kyraastyle?retryWrites=true&w=majority
+MONGODB_URI=<your MongoDB connection string>
+JWT_SECRET=<random secret with at least 32 characters>
+COOKIE_SAME_SITE=lax
 
-# Cloudinary Image Management
-CLOUDINARY_CLOUD_NAME=r3jgeild
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+# Razorpay (use test keys for development)
+RAZORPAY_KEY_ID=<your Razorpay key ID>
+RAZORPAY_KEY_SECRET=<your Razorpay key secret>
+ENABLE_COD=true
+
+# Optional order email (SMTP)
+SMTP_HOST=<your SMTP host>
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<your SMTP username>
+SMTP_PASSWORD=<your SMTP password>
+EMAIL_FROM=<verified sender address>
+
+# Optional pricing settings
+FREE_SHIPPING_THRESHOLD=5000
+SHIPPING_FEE=199
+ORDER_COUPON_CODE=KYRAA10
+ORDER_COUPON_PERCENT=10
 ```
 
 ### Frontend (`frontend/.env`)
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
 ```
+
+Copy `backend/.env.example` to `backend/.env` and set your own credentials before running the API. Configure `FRONTEND_URL` with the exact deployed storefront origin (and `COOKIE_SAME_SITE=none` when the API is hosted on a different site; HTTPS is required in that case). MongoDB Atlas transactions are required when finalizing orders. Run the existing product migration if the database does not yet contain the storefront products.
+Order line items are stored as immutable snapshots embedded in each MongoDB order document; the customer's mutable bag is stored in the `bag_items` collection.
+If any MongoDB URI previously committed in documentation is still active, rotate its database credentials before deployment.
 
 ---
 
@@ -111,6 +131,20 @@ VITE_API_BASE_URL=http://localhost:5000/api
 | `DELETE`| `/api/products/:id` | Delete product (Admin) |
 | `POST` | `/api/upload` | Upload image to Cloudinary folder (Admin) |
 | `DELETE`| `/api/upload/:publicId` | Delete asset from Cloudinary (Admin) |
+| `POST` | `/api/auth/register` | Register a customer |
+| `POST` | `/api/auth/login` | Sign in with a rate-limited password endpoint |
+| `POST` | `/api/auth/logout` | Clear the customer session cookie |
+| `GET` | `/api/auth/me` | Get the signed-in customer |
+| `GET/POST/PUT/DELETE` | `/api/bag` | Read and update the signed-in bag |
+| `POST` | `/api/bag/merge` | Merge a guest bag after sign-in |
+| `POST` | `/api/bag/quote` | Validate guest bag prices and coupon |
+| `GET/POST/PUT/DELETE` | `/api/addresses` | Manage saved delivery addresses |
+| `POST` | `/api/orders/create` | Revalidate price and stock and create a pending order |
+| `POST` | `/api/payments/create` | Create Razorpay payment or place a COD order |
+| `POST` | `/api/payments/verify` | Verify Razorpay signature and finalize an order |
+| `POST` | `/api/payments/fail` | Record a failed or dismissed Razorpay attempt |
+| `GET` | `/api/payments/options` | Get enabled payment methods |
+| `GET` | `/api/orders/:id` | Read the signed-in customer's order |
 
 ---
 

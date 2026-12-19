@@ -1,8 +1,13 @@
 require('dotenv').config();
+const dns = require('node:dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+dns.setDefaultResultOrder('ipv4first');
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 const path = require('path');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -11,15 +16,18 @@ const productRoutes = require('./routes/productRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const authRoutes = require('./routes/authRoutes');
+const commerceRoutes = require('./routes/commerceRoutes');
 
 // Connect to MongoDB Atlas
 connectDB();
 
 const app = express();
 
-// Body Parser
+// Body and cookie parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser());
 
 // CORS configuration
 const configuredOrigins = process.env.FRONTEND_URL
@@ -33,10 +41,21 @@ const defaultAllowed = [
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5175',
   'https://kyraastyle.vercel.app',
+  'https://kyraastyle.com',
+  'https://www.kyraastyle.com',
   'https://admin-five-theta-33.vercel.app'
 ];
 
 const allowedOrigins = [...new Set([...configuredOrigins, ...defaultAllowed])];
+
+app.use((req, res, next) => {
+  const changesState = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+  const origin = req.get('Origin');
+  if (changesState && origin && !allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+    return res.status(403).json({ success: false, error: 'Request origin is not allowed.' });
+  }
+  next();
+});
 
 app.use(
   cors({
@@ -45,15 +64,10 @@ app.use(
       if (!origin) return callback(null, true);
       
       const cleanOrigin = origin.replace(/\/$/, '');
-      if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app') ||
-        cleanOrigin.includes('localhost')
-      ) {
-        callback(null, true);
-      } else {
-        callback(null, true); // Dev-friendly permissive CORS
-      }
+      if (allowedOrigins.includes(cleanOrigin)) return callback(null, true);
+      const error = new Error('Origin is not allowed by CORS.');
+      error.statusCode = 403;
+      callback(error);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -67,12 +81,13 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'online',
+app.get(['/health', '/api/health'], (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  res.status(databaseConnected ? 200 : 503).json({
+    status: databaseConnected ? 'online' : 'degraded',
     timestamp: new Date().toISOString(),
     service: 'Kyraa Luxury Fashion Backend API',
-    mongoConnection: 'Connected to MongoDB Atlas'
+    mongoConnection: databaseConnected ? 'Connected to MongoDB Atlas' : 'Database unavailable'
   });
 });
 
@@ -81,6 +96,8 @@ app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api', commerceRoutes);
 
 // Root Welcome
 app.get('/', (req, res) => {
@@ -90,7 +107,12 @@ app.get('/', (req, res) => {
     documentation: {
       health: '/api/health',
       products: '/api/products',
-      categories: '/api/categories'
+      categories: '/api/categories',
+      auth: '/api/auth',
+      bag: '/api/bag',
+      addresses: '/api/addresses',
+      orders: '/api/orders',
+      payments: '/api/payments'
     }
   });
 });

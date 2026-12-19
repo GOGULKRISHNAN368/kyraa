@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NAV_CATEGORIES } from '../data';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { useAuthModal } from '../context/AuthModalContext';
 import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, Menu, Search, Camera, ChevronDown } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('WOMEN');
   const { totalCount, openCart } = useCart();
+  const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const mobileCategories = [
     { title: 'Kurta Sets', slug: 'kurtas-sets' },
@@ -143,12 +147,7 @@ export const HeaderMobile: React.FC = () => {
             <div className="p-4 bg-gray-50 border-b border-gray-200">
               <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Kyraa</p>
               <div className="flex gap-2">
-                <button
-                  onClick={() => setMenuOpen(false)}
-                  className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors"
-                >
-                  Sign In
-                </button>
+                <button type="button" onClick={() => { setMenuOpen(false); if (!user) openAuthModal(); }} className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors">{user ? `Hi, ${user.fullName.split(' ')[0]}` : 'Sign In'}</button>
                 <button
                   onClick={() => {
                     setMenuOpen(false);
