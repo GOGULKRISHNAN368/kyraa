@@ -7,7 +7,7 @@ export const BulletMenu: React.FC = () => {
     <section className="bg-white py-3 border-b border-gray-100 lg:hidden">
       <div className="wrapperContainer">
         <div className="flex items-center gap-3 overflow-x-auto scrollbar-none px-1 py-1 justify-start">
-          {BULLET_MENU.map((item) => (
+          {BULLET_MENU.map((item, idx) => (
             <Link
               key={item.id}
               to={item.url}
@@ -17,7 +17,11 @@ export const BulletMenu: React.FC = () => {
                 <img
                   src={item.image}
                   alt={item.title}
-                  loading="lazy"
+                  width={68}
+                  height={68}
+                  loading={idx < 6 ? 'eager' : 'lazy'}
+                  fetchPriority={idx < 6 ? 'low' : undefined}
+                  decoding="async"
                   className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
                 />
               </div>

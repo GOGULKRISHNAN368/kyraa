@@ -12,9 +12,8 @@
   }
 }
 
-/* Sprite Sheet Icons */
+/* Sprite Sheet Icons (asset /images/aza_sprite_sheet.png not present; omitted to prevent 216 kB SPA HTML fallback request) */
 .bgImages {
-  background-image: url('/images/aza_sprite_sheet.png');
   background-size: 764px 493px;
   background-repeat: no-repeat;
   display: inline-block;
@@ -91,4 +90,10 @@
 
 .reviews-marquee-track:hover {
   animation-play-state: paused;
+}
+
+/* Defer layout/paint for strictly off-screen homepage sections (preserves exact layout & SEO) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { SHOP_CATEGORIES } from '../data';
 import { productService } from '../services/productService';
 import { CategoryMeta } from '../types/product';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export const ShopByCategory: React.FC = () => {
   const [categories, setCategories] = useState<Array<{ title: string; image: string; link: string; slug?: string }>>(
@@ -61,9 +62,10 @@ export const ShopByCategory: React.FC = () => {
               {/* Arched dome container with larger height */}
               <div className="w-full aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
                 <img
-                  src={cat.image}
+                  src={optimizeCloudinaryUrl(cat.image, 400)}
                   alt={cat.title}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
                 />
               </div>
@@ -96,9 +98,10 @@ export const ShopByCategory: React.FC = () => {
             >
               <div className="w-full aspect-[1/1.3] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs">
                 <img
-                  src={cat.image}
+                  src={optimizeCloudinaryUrl(cat.image, 400)}
                   alt={cat.title}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

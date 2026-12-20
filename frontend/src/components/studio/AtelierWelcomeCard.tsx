@@ -13,10 +13,10 @@ import { DRESS_STYLES, FABRICS, COLORS, EMBROIDERIES } from './data';
 
 interface AtelierWelcomeCardProps {
   design: CoutureDesignState;
-  onStartDesigning: () => void;
+  onStartDesigning?: () => void;
 }
 
-export const AtelierWelcomeCard: React.FC<AtelierWelcomeCardProps> = ({ design, onStartDesigning }) => {
+export const AtelierWelcomeCard: React.FC<AtelierWelcomeCardProps> = ({ design }) => {
   const currentStyle = DRESS_STYLES.find((s) => s.id === design.style) || DRESS_STYLES[0];
   const currentFabric = FABRICS.find((f) => f.id === design.fabric) || FABRICS[0];
   const currentColor = COLORS.find((c) => c.id === design.color) || COLORS[0];
@@ -134,9 +134,14 @@ export const AtelierWelcomeCard: React.FC<AtelierWelcomeCardProps> = ({ design, 
           <span className="text-[10px] text-gray-400 font-mono shrink-0 ml-2">{currentFabric.name}</span>
         </div>
 
-        {/* Primary Action Button: "Design The Dress" */}
+        {/* Primary Action Button: "Design The Dress" (kept visible & styled, intentionally inactive) */}
         <button
-          onClick={onStartDesigning}
+          type="button"
+          aria-disabled="true"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
           className="w-full py-3 px-5 rounded-xl font-serif text-xs sm:text-sm tracking-widest uppercase font-semibold transition-all duration-300 flex items-center justify-center gap-2.5 shadow-xl cursor-pointer bg-gradient-to-r from-[#c5a880] via-[#ebdcc6] to-[#c5a880] text-[#12100e] hover:brightness-105 hover:shadow-[#c5a880]/20 active:scale-[0.99] border border-[#f0e4cf]"
         >
           <Scissors className="w-4 h-4 text-[#12100e]" />

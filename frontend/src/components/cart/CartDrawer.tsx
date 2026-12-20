@@ -4,11 +4,12 @@ import { useCart } from '../../context/CartContext';
 import { Link } from 'react-router-dom';
 
 export const CartDrawer: React.FC = () => {
-  const { items, isCartOpen, closeCart, removeFromCart, updateQuantity, subtotal, totalCount } = useCart();
+  const { items, isCartOpen, closeCart, removeFromCart, updateQuantity, subtotal, totalCount, cartError, clearCartError, isUpdating } = useCart();
 
   if (!isCartOpen) return null;
 
   const freeShippingThreshold = 5000;
+  const shipping = subtotal >= freeShippingThreshold ? 0 : 199;
   const progressToFreeShipping = Math.min(100, (subtotal / freeShippingThreshold) * 100);
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
 
@@ -62,6 +63,12 @@ export const CartDrawer: React.FC = () => {
 
         {/* Cart Items List */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 divide-y divide-gray-100">
+          {cartError && (
+            <div role="alert" className="flex items-start justify-between gap-2 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              <span>{cartError}</span>
+              <button type="button" onClick={clearCartError} aria-label="Dismiss bag error" className="font-semibold">×</button>
+            </div>
+          )}
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-16 px-4">
               <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mb-4 text-[#b38e5d]">
@@ -103,6 +110,7 @@ export const CartDrawer: React.FC = () => {
                       </span>
                       <button
                         onClick={() => removeFromCart(item.id)}
+                        disabled={isUpdating}
                         className="text-gray-400 hover:text-red-600 transition-colors cursor-pointer p-0.5"
                         title="Remove item"
                       >
@@ -136,6 +144,7 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex items-center border border-gray-200 rounded-xs">
                       <button
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        disabled={isUpdating}
                         className="w-6 h-6 flex items-center justify-center text-gray-600 hover:bg-gray-100 text-xs cursor-pointer"
                       >
                         -
@@ -145,6 +154,7 @@ export const CartDrawer: React.FC = () => {
                       </span>
                       <button
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        disabled={isUpdating}
                         className="w-6 h-6 flex items-center justify-center text-gray-600 hover:bg-gray-100 text-xs cursor-pointer"
                       >
                         +
@@ -178,23 +188,33 @@ export const CartDrawer: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span>Estimated Shipping</span>
-                <span className="font-semibold text-emerald-700">FREE</span>
+                <span className={shipping === 0 ? 'font-semibold text-emerald-700' : 'font-medium text-gray-900'}>
+                  {shipping === 0 ? 'FREE' : `₹${shipping.toLocaleString('en-IN')}`}
+                </span>
               </div>
               <div className="flex justify-between text-sm font-semibold text-gray-950 pt-2 border-t border-gray-200">
                 <span>Total Amount (INR)</span>
-                <span>₹{subtotal.toLocaleString('en-IN')}</span>
+                <span>₹{(subtotal + shipping).toLocaleString('en-IN')}</span>
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                alert(`Proceeding to checkout for ${totalCount} item(s) totalling ₹${subtotal.toLocaleString('en-IN')}`);
-              }}
-              className="w-full py-3 bg-[#6B1D2F] hover:bg-[#521422] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
-            >
-              <span>Proceed to Checkout</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/bag"
+                onClick={closeCart}
+                className="py-3 border border-[#6B1D2F] text-[#6B1D2F] rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center"
+              >
+                View Bag
+              </Link>
+              <Link
+                to="/checkout/details"
+                onClick={closeCart}
+                className="py-3 bg-[#6B1D2F] hover:bg-[#521422] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
+              >
+                Checkout
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500 font-light">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />

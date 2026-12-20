@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { productService } from '../services/productService';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 interface NewArrivalItem {
   id: number;
@@ -108,7 +109,12 @@ const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
 export const NewArrivals: React.FC = () => {
   const [items, setItems] = useState<NewArrivalItem[]>(NEW_ARRIVALS_DATA);
   const [activeCard, setActiveCard] = useState<number | null>(null);
+  const [revealedCards, setRevealedCards] = useState<Record<number, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const revealCardDress = useCallback((id: number) => {
+    setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -315,7 +321,13 @@ export const NewArrivals: React.FC = () => {
                         }
                       : {}
                   }
-                  onClick={() => setActiveCard((prev) => (prev === item.id ? null : item.id))}
+                  onClick={() => {
+                    revealCardDress(item.id);
+                    setActiveCard((prev) => (prev === item.id ? null : item.id));
+                  }}
+                  onMouseEnter={() => revealCardDress(item.id)}
+                  onTouchStart={() => revealCardDress(item.id)}
+                  onFocus={() => revealCardDress(item.id)}
                   onMouseMove={(e) => handleMouseMove(e, item.id)}
                   onMouseLeave={() => {
                     handleMouseLeave();
@@ -326,7 +338,7 @@ export const NewArrivals: React.FC = () => {
                   <div className="relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
                     {/* Model Image (Visible by default) */}
                     <img
-                      src={item.modelImage}
+                      src={optimizeCloudinaryUrl(item.modelImage, 640)}
                       alt={`${item.designer} Model`}
                       className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
                         isActive
@@ -334,19 +346,22 @@ export const NewArrivals: React.FC = () => {
                           : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'
                       }`}
                       loading="lazy"
+                      decoding="async"
                     />
 
-                    {/* Dress Image (Visible on Hover / Touch) */}
-                    <img
-                      src={item.dressImage}
-                      alt={`${item.designer} Cloth`}
-                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
-                        isActive
-                          ? 'opacity-100 scale-100'
-                          : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
-                      }`}
-                      loading="lazy"
-                    />
+                    {/* Dress Image (Deferred until hover/touch/focus to avoid downloading 2x images on load) */}
+                    {revealedCards[item.id] && (
+                      <img
+                        src={optimizeCloudinaryUrl(item.dressImage, 640)}
+                        alt={`${item.designer} Cloth`}
+                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
+                          isActive
+                            ? 'opacity-100 scale-100'
+                            : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
+                        }`}
+                        decoding="async"
+                      />
+                    )}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
                     <div

@@ -291,7 +291,7 @@ const ProductSchema = new mongoose.Schema(
 );
 
 // Pre-save hook to synchronize matching fields, discount, and thumbnail
-ProductSchema.pre('save', function (next) {
+ProductSchema.pre('save', function () {
   // Sync brand and designer
   if (this.brand && !this.designer) {
     this.designer = this.brand;
@@ -371,8 +371,6 @@ ProductSchema.pre('save', function (next) {
   if (!this.sku && this.productId) {
     this.sku = this.productId.toUpperCase();
   }
-
-  next();
 });
 
 // Compound and text indexes for rapid search and querying

@@ -40,35 +40,55 @@ export const HomePage: React.FC = () => {
         <ShopByCategory />
 
         {/* 7. New Arrivals (Interactive Touch/Hover Model to Dress Swap) */}
-        <NewArrivals />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 560px' }}>
+          <NewArrivals />
+        </div>
 
         {/* 8. KYRAA Bespoke Atelier: 3D Virtual Dress Designing Studio */}
-        <FashionStudio />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 760px' }}>
+          <FashionStudio />
+        </div>
 
         {/* 9. Featured Designs & Bestsellers */}
-        <FeaturedProducts />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 820px' }}>
+          <FeaturedProducts />
+        </div>
 
         {/* 10. Shop By Occasion */}
-        <ShopByOccasion />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 560px' }}>
+          <ShopByOccasion />
+        </div>
 
         {/* 11. Kryaa Diaries (Instagram 3D Coverflow Lookbook) */}
-        <KryaaDiaries />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 760px' }}>
+          <KryaaDiaries />
+        </div>
 
         {/* 12. Best Sellers Carousel */}
-        <BestSellers />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 680px' }}>
+          <BestSellers />
+        </div>
 
         {/* 13. Reasons to Buy (RTB) Trust Ribbon */}
-        <TrustRibbon />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 160px' }}>
+          <TrustRibbon />
+        </div>
 
         {/* 14. Customer Reviews and Ratings with Auto-Scroll Marquee */}
-        <ReviewsSection />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 480px' }}>
+          <ReviewsSection />
+        </div>
 
         {/* 15. Get Insider Access (VIP Newsletter) */}
-        <InsiderAccess />
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 240px' }}>
+          <InsiderAccess />
+        </div>
       </main>
 
       {/* 16. Comprehensive Luxury Footer */}
-      <Footer />
+      <div className="cv-auto" style={{ containIntrinsicSize: 'auto 420px' }}>
+        <Footer />
+      </div>
     </div>
   );
 };

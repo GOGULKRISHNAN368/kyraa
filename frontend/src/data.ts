@@ -36,8 +36,8 @@ export const HERO_BANNERS: BannerItem[] = [
     subtitle: "New arrivals from India's leading designers",
     designersList: "PAULMI & HARSH | SHEETAL BATRA | TARUN TAHILIANI | PAYAL & ZINAL | RIDHI MEHRA",
     buttonText: "SHOP NOW >",
-    image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
-    mobileImage: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
+    image: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
+    mobileImage: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg",
     link: "/collection/women/lehengas"
   },
   {
@@ -45,8 +45,8 @@ export const HERO_BANNERS: BannerItem[] = [
     subtitle: "Breathtaking bridal couture and grooms wear",
     designersList: "SABYASACHI | SEEMA GUJRAL | ANITA DONGRE | AMIT AGGARWAL",
     buttonText: "EXPLORE EDIT >",
-    image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg",
-    mobileImage: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg",
+    image: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg",
+    mobileImage: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg",
     link: "/wedding"
   },
   {
@@ -54,8 +54,8 @@ export const HERO_BANNERS: BannerItem[] = [
     subtitle: "Celebratory silhouettes woven with heritage charm",
     designersList: "RITU KUMAR | MASABA | ABHINAV MISHRA | PAYAL SINGHAL",
     buttonText: "SHOP FESTIVE >",
-    image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg",
-    mobileImage: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg",
+    image: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg",
+    mobileImage: "https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg",
     link: "/the-festive-shop"
   }
 ];
@@ -74,19 +74,19 @@ export const PRIMARY_NAV = [
 ];
 
 export const BULLET_MENU: BulletMenuItem[] = [
-  { id: 17, title: "New", url: "/new", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_New.jpg" },
-  { id: 74, title: "Kurta Sets", url: "/collection/women/kurta-sets", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Kurta-Sets.jpg" },
-  { id: 25, title: "Lehengas", url: "/collection/women/lehengas", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Lehengas.jpg" },
-  { id: 23, title: "Sarees", url: "/collection/women/sarees", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Sarees.jpg" },
-  { id: 16, title: "Ready To Ship", url: "/ready-to-ship/women", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Ready-to-Ship.jpg" },
-  { id: 21, title: "Wedding", url: "/wedding", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Wedding.jpg" },
-  { id: 15, title: "Indo-Western", url: "/women/indo-western", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Indo-Western.jpg" },
-  { id: 14, title: "Western Wear", url: "/women/western-wear", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Western_Wear.jpg" },
-  { id: 26, title: "Festive", url: "/the-festive-shop", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women.jpg" },
-  { id: 76, title: "Kyraastyle Exclusive", url: "/women/kyraastyle-exclusives", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Aza_Exclusive.jpg" },
-  { id: 22, title: "Dresses", url: "/collection/women/dresses", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Dresses-Nav-Bar-new.jpg" },
-  { id: 24, title: "Designers", url: "/designers", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Designers-5th-June.jpg" },
-  { id: 20, title: "On Sale", url: "/on-sale", image: "https://static3.azafashions.com/uploads/bullet_menu_images/Women_Sale.jpg" }
+  { id: 17, title: "New", url: "/new", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_New.jpg" },
+  { id: 74, title: "Kurta Sets", url: "/collection/women/kurta-sets", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Kurta-Sets.jpg" },
+  { id: 25, title: "Lehengas", url: "/collection/women/lehengas", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Lehengas.jpg" },
+  { id: 23, title: "Sarees", url: "/collection/women/sarees", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Sarees.jpg" },
+  { id: 16, title: "Ready To Ship", url: "/ready-to-ship/women", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Ready-to-Ship.jpg" },
+  { id: 21, title: "Wedding", url: "/wedding", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Wedding.jpg" },
+  { id: 15, title: "Indo-Western", url: "/women/indo-western", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Indo-Western.jpg" },
+  { id: 14, title: "Western Wear", url: "/women/western-wear", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Western_Wear.jpg" },
+  { id: 26, title: "Festive", url: "/the-festive-shop", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women.jpg" },
+  { id: 76, title: "Kyraastyle Exclusive", url: "/women/kyraastyle-exclusives", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Aza_Exclusive.jpg" },
+  { id: 22, title: "Dresses", url: "/collection/women/dresses", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Dresses-Nav-Bar-new.jpg" },
+  { id: 24, title: "Designers", url: "/designers", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Designers-5th-June.jpg" },
+  { id: 20, title: "On Sale", url: "/on-sale", image: "https://static3.azafashions.com/tr:w-140/uploads/bullet_menu_images/Women_Sale.jpg" }
 ];
 
 export const SHOP_CATEGORIES = [

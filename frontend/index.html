@@ -5,10 +5,31 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Kyraa Fashions: Designer Clothes Online</title>
-    <!-- Google Fonts: Playfair Display & Be Vietnam Pro -->
+    <!-- Preconnect & preload initial LCP hero banner (matches HERO_BANNERS[0] on desktop & mobile) -->
+    <link rel="preconnect" href="https://static3.azafashions.com">
+    <link rel="preconnect" href="https://res.cloudinary.com">
+    <link
+      rel="preload"
+      as="image"
+      href="https://static3.azafashions.com/tr:w-1440/uploads/landing_page_section_content_image/1792414628042women-just-in.jpg"
+      fetchpriority="high"
+    >
+    <!-- Google Fonts: Playfair Display & Be Vietnam Pro (non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link
+      rel="preload"
+      as="style"
+      fetchpriority="low"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    >
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet"
+      >
+    </noscript>
   </head>
   <body class="bg-white text-[#1a1a1a] antialiased selection:bg-[#c5a880] selection:text-white">
     <div id="root"></div>

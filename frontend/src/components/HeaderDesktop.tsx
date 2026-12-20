@@ -2,13 +2,18 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRIMARY_NAV } from '../data';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { useAuthModal } from '../context/AuthModalContext';
 import { ChevronDown, MapPin, User, Heart, ShoppingBag, Search, Camera, MessageCircle } from 'lucide-react';
 
 export const HeaderDesktop: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [currencyOpen, setCurrencyOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [currency, setCurrency] = useState('INR (₹)');
   const { totalCount, openCart } = useCart();
+  const { user, logout } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   return (
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
@@ -76,12 +81,17 @@ export const HeaderDesktop: React.FC = () => {
           </Link>
 
           {/* User Account */}
-          <button
-            className="text-gray-700 hover:text-black transition-colors cursor-pointer"
-            title="Account"
-          >
-            <User className="w-[19px] h-[19px] stroke-[1.6]" />
-          </button>
+          <div className="relative">
+            <button type="button" onClick={() => user ? setAccountOpen((open) => !open) : openAuthModal()} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100" title="Account" aria-label="Account">
+              {user ? <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#6B1D2F] text-xs font-semibold text-white">{user.fullName.charAt(0).toUpperCase()}</span> : <User className="w-[19px] h-[19px] stroke-[1.6]" />}
+            </button>
+            {accountOpen && user && <div className="absolute right-0 top-full z-[120] mt-2 w-48 rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
+              <p className="truncate px-3 py-2 text-xs font-medium text-gray-800">{user.fullName}</p>
+              <Link to="/orders" onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-xs text-gray-600 hover:bg-gray-50">My Orders</Link>
+              <Link to="/addresses" onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-xs text-gray-600 hover:bg-gray-50">Addresses</Link>
+              <button type="button" onClick={() => { setAccountOpen(false); void logout(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-[#6B1D2F] hover:bg-gray-50">Logout</button>
+            </div>}
+          </div>
 
           {/* Wishlist */}
           <Link

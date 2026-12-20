@@ -1,0 +1,216 @@
+import type { CartItem } from '../context/CartContext';
+import type { Product } from '../types/product';
+import { API_BASE_URL } from './apiConfig';
+
+
+export interface AuthUser {
+  id: string;
+  fullName: string;
+  email: string;
+  mobile: string;
+  avatar?: string;
+}
+
+export interface BagLine {
+  id: string;
+  product: Product;
+  size: string;
+  color: string;
+  quantity: number;
+}
+
+export interface BagSummary {
+  items: BagLine[];
+  subtotal: number;
+  shipping: number;
+  discount: number;
+  total: number;
+  couponCode: string;
+}
+
+export interface ShippingAddress {
+  _id: string;
+  fullName: string;
+  mobile: string;
+  pincode: string;
+  addressLine1: string;
+  addressLine2: string;
+  landmark: string;
+  city: string;
+  state: string;
+  type: 'Home' | 'Work';
+  isDefault: boolean;
+}
+
+export interface CommerceOrder {
+  _id: string;
+  address: string;
+  items: Array<{
+    productId: string;
+    name: string;
+    image: string;
+    size: string;
+    color: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>;
+  addressSnapshot: Omit<ShippingAddress, '_id' | 'isDefault'>;
+  subtotal: number;
+  shipping: number;
+  discount: number;
+  couponCode: string;
+  total: number;
+  status: 'pending' | 'paid' | 'confirmed' | 'failed';
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  paymentMethod: 'razorpay' | 'cod';
+  estimatedDelivery: string;
+  confirmationEmailSent?: boolean;
+  createdAt?: string;
+}
+
+export interface AddressInput extends Omit<ShippingAddress, '_id' | 'isDefault'> {
+  isDefault?: boolean;
+}
+
+export interface RazorpayOrder {
+  orderId: string;
+  razorpayOrderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+}
+
+export class CheckoutApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'CheckoutApiError';
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set('Accept', 'application/json');
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+      credentials: 'include'
+    });
+  } catch {
+    throw new CheckoutApiError("Can't reach the server. Please try again.", 0);
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.success === false) {
+    throw new CheckoutApiError(
+      result?.error || `The request could not be completed (${response.status}).`,
+      response.status
+    );
+  }
+  return result?.data as T;
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  body: JSON.stringify(body)
+});
+
+export const authApi = {
+  me: () => request<{ user: AuthUser }>('/auth/me').then((result) => result.user),
+  login: (email: string, password: string) =>
+    request<{ user: AuthUser }>('/auth/login', json({ email, password })).then((result) => result.user),
+  register: (input: { fullName: string; email: string; mobile: string; password: string }) =>
+    request<{ user: AuthUser }>('/auth/register', json(input)).then((result) => result.user),
+  google: (credential: string) =>
+    request<{ user: AuthUser; isNewUser: boolean }>('/auth/google', json({ credential })),
+  requestPasswordReset: (email: string) =>
+    request<{ message: string }>('/auth/password/forgot', json({ email })),
+  resetPassword: (token: string, password: string) =>
+    request<{ user: AuthUser }>('/auth/password/reset', json({ token, password })).then((result) => result.user),
+  logout: () => request<void>('/auth/logout', json({})),
+  updateMe: (input: { fullName: string; email: string; mobile: string }) =>
+    request<{ user: AuthUser }>('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+      headers: { 'Content-Type': 'application/json' }
+    }).then((result) => result.user)
+};
+
+const bagPayload = (items: CartItem[]) => ({
+  items: items.map((item) => ({
+    productId: item.product.id,
+    size: item.selectedSize,
+    color: item.selectedColor.name,
+    quantity: item.quantity
+  }))
+});
+
+export const checkoutApi = {
+  quoteBag: (items: CartItem[], couponCode = '') =>
+    request<Omit<BagSummary, 'items'>>('/bag/quote', {
+      ...json({
+        ...bagPayload(items),
+        couponCode
+      })
+    }),
+  getBag: (couponCode = '') =>
+    request<BagSummary>(`/bag${couponCode ? `?couponCode=${encodeURIComponent(couponCode)}` : ''}`),
+  addBagItem: (item: CartItem) =>
+    request<BagSummary>('/bag', {
+      ...json({
+        productId: item.product.id,
+        size: item.selectedSize,
+        color: item.selectedColor.name,
+        quantity: item.quantity
+      })
+    }),
+  mergeBag: (items: CartItem[]) =>
+    request<BagSummary>('/bag/merge', json(bagPayload(items))),
+  updateBagItem: (id: string, quantity: number) =>
+    request<BagSummary>(`/bag/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ quantity }),
+      headers: { 'Content-Type': 'application/json' }
+    }),
+  removeBagItem: (id: string) =>
+    request<BagSummary>(`/bag/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  clearBag: () => request<BagSummary>('/bag', { method: 'DELETE' }),
+  listAddresses: () => request<ShippingAddress[]>('/addresses'),
+  createAddress: (input: AddressInput) =>
+    request<ShippingAddress>('/addresses', json(input)),
+  updateAddress: (id: string, input: AddressInput) =>
+    request<ShippingAddress>(`/addresses/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+      headers: { 'Content-Type': 'application/json' }
+    }),
+  deleteAddress: (id: string) =>
+    request<void>(`/addresses/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  createOrder: (addressId: string, couponCode: string) =>
+    request<CommerceOrder>('/orders/create', json({ addressId, couponCode })),
+  getOrder: (id: string) => request<CommerceOrder>(`/orders/${encodeURIComponent(id)}`),
+  listOrders: () => request<CommerceOrder[]>('/orders'),
+  paymentOptions: () =>
+    request<{ codEnabled: boolean; razorpayEnabled: boolean }>('/payments/options'),
+  createPayment: (orderId: string, method: 'razorpay' | 'cod') =>
+    request<RazorpayOrder | { orderId: string; method: 'cod'; emailSent: boolean }>(
+      '/payments/create',
+      json({ orderId, method })
+    ),
+  verifyPayment: (details: {
+    orderId: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }) => request<{ orderId: string; emailSent: boolean }>('/payments/verify', json(details)),
+  failPayment: (orderId: string, razorpayOrderId: string) =>
+    request<void>('/payments/fail', json({ orderId, razorpayOrderId }))
+};

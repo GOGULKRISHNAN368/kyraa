@@ -3,10 +3,16 @@ import { Link } from 'react-router-dom';
 import { FEATURED_PRODUCTS, ProductItem } from '../data';
 import { productService } from '../services/productService';
 import { Heart } from 'lucide-react';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export const FeaturedProducts: React.FC = () => {
   const [items, setItems] = useState<ProductItem[]>(FEATURED_PRODUCTS);
   const [wishlist, setWishlist] = useState<Record<number, boolean>>({});
+  const [revealedHover, setRevealedHover] = useState<Record<number, boolean>>({});
+
+  const revealHoverImage = (idx: number) => {
+    setRevealedHover((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -71,6 +77,9 @@ export const FeaturedProducts: React.FC = () => {
               <Link
                 key={idx}
                 to={product.link}
+                onMouseEnter={() => revealHoverImage(idx)}
+                onTouchStart={() => revealHoverImage(idx)}
+                onFocus={() => revealHoverImage(idx)}
                 className={`group flex-col cursor-pointer select-none transition-transform hover:-translate-y-1 ${
                   idx >= 4 ? 'hidden md:flex' : 'flex'
                 }`}
@@ -78,19 +87,20 @@ export const FeaturedProducts: React.FC = () => {
                 {/* Product Image Container (Consistent 3:4 Aspect Ratio) */}
                 <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
-                    src={product.image}
+                    src={optimizeCloudinaryUrl(product.image, 720)}
                     alt={product.name}
                     loading="lazy"
+                    decoding="async"
                     className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
                       product.clothImage ? 'group-hover:opacity-0' : 'group-hover:scale-104'
                     }`}
                   />
 
-                  {product.clothImage && (
+                  {product.clothImage && revealedHover[idx] && (
                     <img
-                      src={product.clothImage}
+                      src={optimizeCloudinaryUrl(product.clothImage, 720)}
                       alt={`${product.name} cloth detail`}
-                      loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
                     />
                   )}

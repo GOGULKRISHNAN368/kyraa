@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { productService } from '../services/productService';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export interface BestSellerProduct {
   id: string;
@@ -190,7 +191,12 @@ export const BestSellers: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<BestSellerProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('M');
   const [apiProducts, setApiProducts] = useState<BestSellerProduct[] | null>(null);
+  const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const revealHoverImage = (id: string) => {
+    setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   // Sync with MongoDB collections API
   useEffect(() => {
@@ -337,6 +343,9 @@ export const BestSellers: React.FC = () => {
                 <div
                   key={product.id}
                   onClick={() => setSelectedProduct(product)}
+                  onMouseEnter={() => revealHoverImage(product.id)}
+                  onTouchStart={() => revealHoverImage(product.id)}
+                  onFocus={() => revealHoverImage(product.id)}
                   className="group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
                 >
                   {/* Image Container with Fabric Detail Hover Swap */}
@@ -344,19 +353,22 @@ export const BestSellers: React.FC = () => {
                     
                     {/* Primary Model Photo */}
                     <img
-                      src={product.image}
+                      src={optimizeCloudinaryUrl(product.image, 640)}
                       alt={product.name}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top transition-opacity duration-700 ease-out group-hover:opacity-0"
                     />
 
-                    {/* Secondary Fabric/Cloth Zoom Photo on Hover */}
-                    <img
-                      src={product.hoverImage}
-                      alt={`${product.name} fabric detail`}
-                      loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
-                    />
+                    {/* Secondary Fabric/Cloth Zoom Photo on Hover (deferred until interaction) */}
+                    {revealedHover[product.id] && (
+                      <img
+                        src={optimizeCloudinaryUrl(product.hoverImage, 640)}
+                        alt={`${product.name} fabric detail`}
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+                      />
+                    )}
 
                     {/* Tag / Badge */}
                     <div className="absolute top-2.5 left-2.5 z-10">
@@ -460,8 +472,9 @@ export const BestSellers: React.FC = () => {
             {/* Product Image Preview */}
             <div className="w-full md:w-1/2 aspect-[3/4] relative bg-neutral-100 overflow-hidden">
               <img
-                src={selectedProduct.image}
+                src={optimizeCloudinaryUrl(selectedProduct.image, 900)}
                 alt={selectedProduct.name}
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute top-3 left-3">
