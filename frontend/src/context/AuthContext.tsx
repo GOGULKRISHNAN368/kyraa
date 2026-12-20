@@ -6,7 +6,7 @@ interface AuthContextValue {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<AuthUser>;
-  register: (input: { fullName: string; email: string; mobile: string; password: string }) => Promise<AuthUser>;
+  register: (input: { fullName: string; email: string; mobile?: string; password: string }) => Promise<AuthUser>;
   googleLogin: (credential: string) => Promise<{ user: AuthUser; isNewUser: boolean }>;
   resetPassword: (token: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -53,7 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = useCallback(async (input: {
     fullName: string;
     email: string;
-    mobile: string;
+    mobile?: string;
     password: string;
   }) => {
     const currentUser = await authApi.register(input);

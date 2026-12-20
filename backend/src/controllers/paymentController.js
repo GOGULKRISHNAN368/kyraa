@@ -73,7 +73,7 @@ const finalizeOrder = async (orderId, paymentId, method, razorpayDetails = {}) =
 const sendConfirmation = async (order) => {
   let user;
   try {
-    user = await getUserForOrder(order.user);
+    user = await getUserForOrder(order.user, order);
   } catch (error) {
     console.error(`[Order email] Could not load customer for order ${order._id}:`, error.message);
     return false;

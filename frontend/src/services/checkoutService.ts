@@ -127,7 +127,7 @@ export const authApi = {
   me: () => request<{ user: AuthUser }>('/auth/me').then((result) => result.user),
   login: (email: string, password: string) =>
     request<{ user: AuthUser }>('/auth/login', json({ email, password })).then((result) => result.user),
-  register: (input: { fullName: string; email: string; mobile: string; password: string }) =>
+  register: (input: { fullName: string; email: string; mobile?: string; password: string }) =>
     request<{ user: AuthUser }>('/auth/register', json(input)).then((result) => result.user),
   google: (credential: string) =>
     request<{ user: AuthUser; isNewUser: boolean }>('/auth/google', json({ credential })),

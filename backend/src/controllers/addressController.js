@@ -1,5 +1,12 @@
 const Address = require('../models/Address');
 
+const normalizeIndianMobile = (value) => {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  return digits;
+};
+const validIndianMobile = (value) => /^[6-9]\d{9}$/.test(value);
+
 const addressFields = [
   'fullName',
   'mobile',
@@ -15,12 +22,14 @@ const addressFields = [
 const validateAddress = (input) => {
   const address = {};
   for (const field of addressFields) {
-    address[field] = String(input[field] || '').trim();
+    address[field] = field === 'mobile'
+      ? normalizeIndianMobile(input[field])
+      : String(input[field] || '').trim();
   }
   address.type = address.type || 'Home';
 
   if (address.fullName.length < 2 || address.fullName.length > 120) return 'Enter the recipient name.';
-  if (!/^\+?[0-9 ()-]{8,18}$/.test(address.mobile)) return 'Enter a valid mobile number.';
+  if (!validIndianMobile(address.mobile)) return 'Enter a valid 10-digit Indian mobile number.';
   if (!/^\d{6}$/.test(address.pincode)) return 'Enter a valid 6-digit pincode.';
   if (!address.addressLine1 || address.addressLine1.length > 200) return 'Enter address line 1.';
   if (address.addressLine2.length > 200 || address.landmark.length > 120) return 'Address details are too long.';
@@ -48,6 +57,10 @@ exports.createAddress = async (req, res, next) => {
     const isDefault = req.body.isDefault === true || !hasAddresses;
     if (isDefault) await Address.updateMany({ user: req.user._id }, { $set: { isDefault: false } });
     const address = await Address.create({ ...validated, user: req.user._id, isDefault });
+    if (!String(req.user.mobile || '').trim()) {
+      req.user.mobile = validated.mobile;
+      await req.user.save();
+    }
     res.status(201).json({ success: true, data: address });
   } catch (error) {
     next(error);
@@ -66,6 +79,10 @@ exports.updateAddress = async (req, res, next) => {
     if (isDefault) await Address.updateMany({ user: req.user._id }, { $set: { isDefault: false } });
     Object.assign(address, validated, { isDefault });
     await address.save();
+    if (!String(req.user.mobile || '').trim()) {
+      req.user.mobile = validated.mobile;
+      await req.user.save();
+    }
     res.status(200).json({ success: true, data: address });
   } catch (error) {
     next(error);

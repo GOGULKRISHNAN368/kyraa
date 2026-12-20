@@ -4,10 +4,21 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const { getProduct, getPriceSummary, getOrderSnapshot } = require('../services/commerce');
 
+const normalizeIndianMobile = (value) => {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  return digits;
+};
+const validIndianMobile = (value) => /^[6-9]\d{9}$/.test(value);
+
 exports.createOrder = async (req, res, next) => {
   try {
     const address = await Address.findOne({ _id: req.body.addressId, user: req.user._id }).lean();
     if (!address) return res.status(400).json({ success: false, error: 'Choose a saved delivery address before continuing.' });
+    const addressMobile = normalizeIndianMobile(address.mobile);
+    if (!validIndianMobile(addressMobile)) {
+      return res.status(400).json({ success: false, error: 'Add a valid 10-digit Indian mobile number to the delivery address before continuing.' });
+    }
 
     const bagItems = await BagItem.find({ user: req.user._id }).lean();
     if (!bagItems.length) return res.status(400).json({ success: false, error: 'Your bag is empty.' });
@@ -48,7 +59,7 @@ exports.createOrder = async (req, res, next) => {
     const order = await Order.create({
       user: req.user._id,
       address: address._id,
-      addressSnapshot: getOrderSnapshot(address),
+      addressSnapshot: getOrderSnapshot({ ...address, mobile: addressMobile }),
       items,
       ...priceSummary,
       estimatedDelivery,
@@ -79,4 +90,8 @@ exports.listOrders = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.getUserForOrder = async (userId) => User.findById(userId).select('fullName email mobile').lean();
+exports.getUserForOrder = async (userId, order) => {
+  const user = await User.findById(userId).select('fullName email mobile').lean();
+  if (!user) return null;
+  return { ...user, mobile: user.mobile || order?.addressSnapshot?.mobile || '' };
+};

@@ -207,7 +207,7 @@ const CheckoutPaymentPage: React.FC = () => {
         prefill: {
           name: user?.fullName || '',
           email: user?.email || '',
-          contact: user?.mobile || ''
+          contact: user?.mobile || activeAddress?.mobile || ''
         },
         method: {
           upi: paymentMethod === 'upi',

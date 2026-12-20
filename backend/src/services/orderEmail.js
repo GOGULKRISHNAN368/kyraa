@@ -28,6 +28,7 @@ exports.sendOrderConfirmation = async (user, order) => {
   const itemRows = order.items
     .map((item) => `${item.quantity} × ${item.name} (${item.size}, ${item.color}) — ₹${item.lineTotal.toLocaleString('en-IN')}`)
     .join('\n');
+  const mobile = String(user.mobile || order.addressSnapshot?.mobile || '').trim();
   await mailer.sendMail({
     from: process.env.EMAIL_FROM || process.env.SMTP_USER,
     to: user.email,
@@ -43,7 +44,8 @@ exports.sendOrderConfirmation = async (user, order) => {
       itemRows,
       '',
       'Delivery address:',
-      `${order.addressSnapshot.fullName}, ${order.addressSnapshot.addressLine1}, ${order.addressSnapshot.city}, ${order.addressSnapshot.state} ${order.addressSnapshot.pincode}`
+      `${order.addressSnapshot.fullName}, ${order.addressSnapshot.addressLine1}, ${order.addressSnapshot.city}, ${order.addressSnapshot.state} ${order.addressSnapshot.pincode}`,
+      ...(mobile ? [`Mobile: ${mobile}`] : [])
     ].join('\n')
   });
   return true;

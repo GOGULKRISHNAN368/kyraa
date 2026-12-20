@@ -19,6 +19,13 @@ const EMPTY_ADDRESS: AddressInput = {
   type: 'Home'
 };
 
+const normalizeIndianMobile = (value: string) => {
+  let digits = value.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  return digits;
+};
+const isValidIndianMobile = (value: string) => /^[6-9]\d{9}$/.test(normalizeIndianMobile(value));
+
 const CheckoutDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, updateProfile } = useAuth();
@@ -38,11 +45,11 @@ const CheckoutDetailsPage: React.FC = () => {
 
   useEffect(() => {
     if (!user) return;
-    setProfile({ fullName: user.fullName, email: user.email, mobile: user.mobile });
+    setProfile({ fullName: user.fullName, email: user.email, mobile: normalizeIndianMobile(user.mobile || '') });
     setAddress((current) => ({
       ...current,
       fullName: current.fullName || user.fullName,
-      mobile: current.mobile || user.mobile
+      mobile: current.mobile || normalizeIndianMobile(user.mobile || '')
     }));
     setCouponCode(sessionStorage.getItem('kyraa_checkout_coupon') || '');
 
@@ -55,6 +62,11 @@ const CheckoutDetailsPage: React.FC = () => {
         if (selected) {
           setSelectedAddressId(selected._id);
           setIsAddingAddress(false);
+          setProfile((current) => ({
+            ...current,
+            mobile: isValidIndianMobile(current.mobile) ? normalizeIndianMobile(current.mobile) : normalizeIndianMobile(selected.mobile || '')
+          }));
+          setAddress((current) => ({ ...current, mobile: current.mobile || normalizeIndianMobile(selected.mobile || '') }));
         } else {
           setIsAddingAddress(true);
         }
@@ -118,18 +130,31 @@ const CheckoutDetailsPage: React.FC = () => {
     setIsSaving(true);
     try {
       if (!user) throw new Error('Please sign in again to continue.');
-      await updateProfile(profile);
+      if (!isValidIndianMobile(profile.mobile)) throw new Error('Enter a valid 10-digit Indian mobile number.');
 
       let chosenAddress = addresses.find((entry) => entry._id === selectedAddressId);
       if (isAddingAddress || !chosenAddress) {
         const created = await checkoutApi.createAddress({
           ...address,
+          mobile: isValidIndianMobile(address.mobile) ? normalizeIndianMobile(address.mobile) : normalizeIndianMobile(profile.mobile),
           isDefault: addresses.length === 0 || address.isDefault === true
         });
         setAddresses((current) => [created, ...current]);
         chosenAddress = created;
+      } else if (!isValidIndianMobile(chosenAddress.mobile)) {
+        chosenAddress = await checkoutApi.updateAddress(chosenAddress._id, {
+          ...chosenAddress,
+          mobile: normalizeIndianMobile(profile.mobile)
+        });
+        setAddresses((current) => current.map((entry) => entry._id === chosenAddress?._id ? chosenAddress! : entry));
       }
       if (!chosenAddress) throw new Error('Please choose a delivery address.');
+      if (!isValidIndianMobile(chosenAddress.mobile)) throw new Error('Add a valid 10-digit Indian mobile number to the delivery address.');
+
+      const profileMobile = isValidIndianMobile(user.mobile || '')
+        ? normalizeIndianMobile(user.mobile || '')
+        : normalizeIndianMobile(chosenAddress.mobile);
+      await updateProfile({ ...profile, mobile: profileMobile });
 
       sessionStorage.setItem('kyraa_selected_address', chosenAddress._id);
       navigate('/checkout/payment');
@@ -160,7 +185,8 @@ const CheckoutDetailsPage: React.FC = () => {
             </label>
             <label className="text-xs text-gray-700 sm:col-span-2">
               Mobile number
-              <input required type="tel" value={profile.mobile} onChange={(event) => setProfile({ ...profile, mobile: event.target.value })} className="mt-1.5 w-full border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#6B1D2F]" />
+              <input required type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={profile.mobile} onChange={(event) => { const mobile = event.target.value.replace(/\D/g, '').slice(0, 10); setProfile({ ...profile, mobile }); setAddress((current) => ({ ...current, mobile })); }} aria-describedby="checkout-mobile-hint" className="mt-1.5 w-full border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#6B1D2F]" />
+              <span id="checkout-mobile-hint" className="mt-1 block text-[10px] text-gray-500">Enter a 10-digit Indian mobile number.</span>
             </label>
           </div>
         </section>
@@ -214,7 +240,7 @@ const CheckoutDetailsPage: React.FC = () => {
                 </label>
                 <label className="text-xs text-gray-700">
                   Mobile number
-                  <input required type="tel" value={address.mobile} onChange={(event) => updateAddressField('mobile', event.target.value)} className="mt-1.5 w-full border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#6B1D2F]" />
+                  <input required type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={address.mobile} onChange={(event) => updateAddressField('mobile', event.target.value.replace(/\D/g, '').slice(0, 10))} className="mt-1.5 w-full border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#6B1D2F]" />
                 </label>
                 <label className="text-xs text-gray-700 sm:col-span-2">
                   Pincode
