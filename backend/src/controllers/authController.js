@@ -2,11 +2,52 @@ const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const { getJwtSecret } = require('../middleware/requireAuth');
 const { sendPasswordReset } = require('../services/orderEmail');
 
 const COOKIE_NAME = 'kyraa_session';
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const googleOAuthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+const GOOGLE_NETWORK_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'EPIPE', 'EACCES', 'UND_ERR_CONNECT_TIMEOUT']);
+
+const isGoogleNetworkError = (error) => {
+  let current = error;
+  while (current) {
+    if (GOOGLE_NETWORK_CODES.has(current.code)) return true;
+    current = current.cause;
+  }
+  return false;
+};
+
+const logGoogleVerificationError = (error, attempt) => {
+  if (process.env.NODE_ENV !== 'development') return;
+  const cause = error?.cause || error;
+  console.error('[Google Auth] ID token verification failed', {
+    attempt,
+    message: error?.message,
+    code: cause?.code,
+    hostname: cause?.hostname,
+    syscall: cause?.syscall,
+    cause: cause?.message
+  });
+};
+
+const verifyGoogleCredential = async (credential) => {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
+      return ticket.getPayload();
+    } catch (error) {
+      logGoogleVerificationError(error, attempt);
+      if (!isGoogleNetworkError(error)) return { invalidToken: true };
+      if (attempt === 3) return { networkFailure: true };
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+  return { networkFailure: true };
+};
 
 const cookieOptions = () => {
   const sameSite = (process.env.COOKIE_SAME_SITE || 'lax').toLowerCase();
@@ -39,21 +80,13 @@ const createSession = (res, user) => {
 
 exports.googleLogin = async (req, res, next) => {
   try {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
     const credential = String(req.body.credential || '');
-    if (!clientId) return res.status(503).json({ success: false, error: 'Google sign-in is not configured.' });
-    if (!credential || credential.length > 10000) return res.status(400).json({ success: false, error: 'Google sign-in could not be verified.' });
-
-    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!response.ok) return res.status(401).json({ success: false, error: 'Google sign-in could not be verified. Please try again.' });
-    const claims = await response.json();
-    const expiry = Number(claims.exp);
-    const issuerValid = ['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss);
-    if (claims.aud !== clientId || !issuerValid || !Number.isFinite(expiry) || expiry <= Math.floor(Date.now() / 1000) || claims.email_verified !== 'true' || !claims.sub || !validEmail(claims.email)) {
-      return res.status(401).json({ success: false, error: 'Google sign-in could not be verified. Please try again.' });
+    if (!GOOGLE_CLIENT_ID) return res.status(503).json({ success: false, error: "Can't reach Google to verify sign-in, please try again" });
+    if (!credential || credential.length > 10000) return res.status(401).json({ success: false, error: 'Invalid Google token' });
+    const claims = await verifyGoogleCredential(credential);
+    if (claims?.networkFailure) return res.status(503).json({ success: false, error: "Can't reach Google to verify sign-in, please try again" });
+    if (!claims || claims.invalidToken || claims.email_verified !== true || !claims.sub || !validEmail(claims.email)) {
+      return res.status(401).json({ success: false, error: 'Invalid Google token' });
     }
 
     const email = normalizeEmail(claims.email);
