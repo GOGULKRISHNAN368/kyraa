@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
+import './KryaaDiaries.css';
 
 export interface LookbookPost {
   id: string;
@@ -336,13 +337,13 @@ export const KryaaDiaries: React.FC = () => {
                 </header>
 
                 {/* 2. Image Grid: Exactly 2 Columns (Column 1: Main Image, Column 2: 3 Stacked Thumbnails) */}
-                <div className="grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
+                <div className="diaries-desktop-image-grid grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[310px] lg:h-[330px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
                   {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
                       src={optimizeCloudinaryUrl(currentMain, 600)}
                       alt={post.mainImageAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
+                      className="diaries-collage-photo w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-102"
                       loading="lazy"
                       decoding="async"
                     />
@@ -414,7 +415,7 @@ export const KryaaDiaries: React.FC = () => {
                       <img
                             src={optimizeCloudinaryUrl(thumb, 600)}
                             alt={post.thumbnailAlts[tIdx]}
-                            className="w-full h-full object-cover"
+                            className="diaries-collage-photo w-full h-full object-cover object-top"
                             loading="lazy"
                             decoding="async"
                           />
@@ -647,7 +648,7 @@ export const KryaaDiaries: React.FC = () => {
               </header>
 
               {/* Image Grid: Exactly 2 Columns (Column 1: Main Image with Arrows, Column 2: 3 Stacked Thumbnails) */}
-              <div className="grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[290px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
+              <div className="diaries-mobile-image-grid grid grid-cols-[minmax(0,74fr)_minmax(0,26fr)] w-full h-[290px] bg-gray-50 gap-[2px] p-[2px] overflow-hidden">
                 {/* Column 1: Main Image */}
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
@@ -655,7 +656,7 @@ export const KryaaDiaries: React.FC = () => {
                     alt={post.mainImageAlt}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover"
+                    className="diaries-collage-photo w-full h-full object-cover object-top"
                   />
                   {/* Left and Right arrows placed directly on Column 1 */}
                   <button
@@ -712,10 +713,10 @@ export const KryaaDiaries: React.FC = () => {
                           alt={post.thumbnailAlts[tIdx]}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover"
+                          className="diaries-collage-photo w-full h-full object-cover object-top"
                         />
                         {isLast && (
-                          <div className="absolute inset-0 bg-black/55 flex items-center justify-center text-white font-semibold text-xs font-mono">
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent flex items-end justify-center pb-2 text-white font-semibold text-xs font-mono">
                             +{post.plusCount}
                           </div>
                         )}
