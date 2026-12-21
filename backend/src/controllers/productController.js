@@ -58,6 +58,12 @@ exports.getProducts = async (req, res, next) => {
     if (category && category !== 'all') {
       query.category = normalizeCategorySlug(category);
     }
+    const activeCategorySlugs = await Category.find({ isActive: true }).distinct('slug');
+    if (category && category !== 'all') {
+      if (!activeCategorySlugs.includes(query.category)) query._id = { $exists: false };
+    } else {
+      query.category = { $in: activeCategorySlugs };
+    }
 
     // Collection filter
     if (collection) {
@@ -321,6 +327,8 @@ exports.getCategoryProducts = async (req, res, next) => {
   try {
     const { categorySlug } = req.params;
     const normalized = normalizeCategorySlug(categorySlug);
+    const categoryIsActive = await Category.exists({ slug: normalized, isActive: true });
+    if (!categoryIsActive) return res.status(200).json({ success: true, count: 0, category: normalized, data: [] });
 
     const products = await Product.find({
       category: normalized,
@@ -347,7 +355,8 @@ exports.getBestSellers = async (req, res, next) => {
     const { category, limit = 20 } = req.query;
     const query = {
       'collections.isBestSeller': true,
-      status: 'active'
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') }
     };
 
     if (category && category !== 'all') {
@@ -380,7 +389,8 @@ exports.getNewArrivals = async (req, res, next) => {
         { badge: 'New Arrival' },
         { tag: 'NEW ARRIVAL' }
       ],
-      status: 'active'
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') }
     })
       .sort({ createdAt: -1 })
       .limit(parseInt(limit, 10))
@@ -403,7 +413,8 @@ exports.getFeatured = async (req, res, next) => {
     const { limit = 20 } = req.query;
     const products = await Product.find({
       'collections.isFeatured': true,
-      status: 'active'
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') }
     })
       .sort({ createdAt: -1 })
       .limit(parseInt(limit, 10))

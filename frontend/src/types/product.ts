@@ -1,12 +1,4 @@
-export type ProductCategory =
-  | 'kurtas-sets'
-  | 'lehengas'
-  | 'sarees'
-  | 'gowns'
-  | 'dresses'
-  | 'sharara-sets'
-  | 'anarkalis'
-  | 'indo-western';
+export type ProductCategory = string;
 
 export type ProductSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
 
@@ -23,6 +15,7 @@ export interface ProductSpecification {
 export interface Product {
   id: string;
   slug: string;
+  createdAt?: string;
   name: string;
   category: ProductCategory;
   categoryTitle: string;

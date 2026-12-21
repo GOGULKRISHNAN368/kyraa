@@ -50,10 +50,6 @@ export function normalizeProduct(doc: any): Product {
   if (imageUrls.length === 0 && doc.thumbnail) {
     imageUrls.push(doc.thumbnail);
   }
-  if (imageUrls.length === 0) {
-    imageUrls.push('/images/bestsellers/newarrival1.jpg');
-  }
-
   // Specifications normalizer
   const specs = Array.isArray(doc.specifications)
     ? doc.specifications.map((s: any) => ({
@@ -104,6 +100,7 @@ export function normalizeProduct(doc: any): Product {
     id: doc.productId || doc.id || doc._id,
     name: doc.name,
     slug: doc.slug,
+    createdAt: doc.createdAt,
     category: doc.category,
     categoryTitle: doc.categoryTitle || doc.category || '',
     brand: doc.brand || doc.designer || 'KYRAA ATELIER',

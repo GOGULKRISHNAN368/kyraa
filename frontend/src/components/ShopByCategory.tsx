@@ -1,43 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { SHOP_CATEGORIES } from '../data';
-import { productService } from '../services/productService';
-import { CategoryMeta } from '../types/product';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export const ShopByCategory: React.FC = () => {
-  const [categories, setCategories] = useState<Array<{ title: string; image: string; link: string; slug?: string }>>(
-    SHOP_CATEGORIES
-  );
+  const { categories, products } = useHomepageCatalog();
+  const cards = categories.map((category) => ({
+    title: category.name || category.title || category.slug,
+    product: products.find((item) => item.category === category.slug && item.images[0]),
+    image: products.find((item) => item.category === category.slug && item.images[0])?.images[0] || '',
+    link: `/collection/women/${category.slug}`,
+    slug: category.slug
+  })).filter((category) => category.image);
 
-  useEffect(() => {
-    let isMounted = true;
-    productService.getCategories()
-      .then((data: CategoryMeta[]) => {
-        if (isMounted && data && data.length > 0) {
-          const mapped = data
-            .filter((c) => c.isActive !== false)
-            .map((c) => ({
-              title: c.name || c.title,
-              image: c.heroImage,
-              link: `/collection/women/${c.slug}`,
-              slug: c.slug
-            }));
-          if (mapped.length > 0) {
-            setCategories(mapped);
-          }
-        }
-      })
-      .catch((err) => {
-        console.warn('[ShopByCategory] Live categories fetch error, using fallback:', err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (!categories.length) return null;
+  if (!cards.length) return null;
 
   return (
     <section className="py-8 lg:py-14 bg-white">
@@ -53,7 +29,7 @@ export const ShopByCategory: React.FC = () => {
 
         {/* 8-Card Centered Row with Larger Arched Proportions */}
         <div className="grid grid-cols-8 gap-3.5 xl:gap-5 justify-center items-start">
-          {categories.map((cat, idx) => (
+          {cards.map((cat, idx) => (
             <Link
               key={cat.slug || idx}
               to={cat.link}
@@ -62,8 +38,8 @@ export const ShopByCategory: React.FC = () => {
               {/* Arched dome container with larger height */}
               <div className="w-full aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
                 <img
-                  src={optimizeCloudinaryUrl(cat.image, 400)}
-                  alt={cat.title}
+                  src={optimizeCloudinaryUrl(cat.image, 600)}
+                  alt={cat.product?.name || cat.title}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
@@ -90,7 +66,7 @@ export const ShopByCategory: React.FC = () => {
 
         {/* Mobile Grid */}
         <div className="grid grid-cols-4 gap-2.5">
-          {categories.map((cat, idx) => (
+          {cards.map((cat, idx) => (
             <Link
               key={cat.slug || idx}
               to={cat.link}
@@ -98,8 +74,8 @@ export const ShopByCategory: React.FC = () => {
             >
               <div className="w-full aspect-[1/1.3] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs">
                 <img
-                  src={optimizeCloudinaryUrl(cat.image, 400)}
-                  alt={cat.title}
+                  src={optimizeCloudinaryUrl(cat.image, 600)}
+                  alt={cat.product?.name || cat.title}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover"

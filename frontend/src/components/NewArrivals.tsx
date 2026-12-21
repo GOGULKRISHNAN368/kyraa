@@ -1,151 +1,35 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { productService } from '../services/productService';
+import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
-interface NewArrivalItem {
-  id: number;
-  designer: string;
-  category: string;
-  price: string;
-  originalPrice: string;
-  discount: string;
-  modelImage: string;
-  dressImage: string;
-  link: string;
-}
-
-const NEW_ARRIVALS_DATA: NewArrivalItem[] = [
-  {
-    id: 1,
-    designer: 'Arjan Dugal',
-    category: 'Embroidered Silk Couture Gown',
-    price: '₹58,500',
-    originalPrice: '₹65,000',
-    discount: '10% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg',
-    link: '/designers/arjan-dugal'
-  },
-  {
-    id: 2,
-    designer: 'Mahima Mahajan',
-    category: 'Lilac Pastel Organza Gown',
-    price: '₹48,000',
-    originalPrice: '₹54,000',
-    discount: '11% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869949/kyraastyle/new_arrivals/mahima_mahajan_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/mahima_mahajan_dress.jpg',
-    link: '/designers/mahima-mahajan'
-  },
-  {
-    id: 3,
-    designer: 'Contrast By Parth',
-    category: 'Amber Sunset Pleated Gown',
-    price: '₹52,900',
-    originalPrice: '₹60,000',
-    discount: '12% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869946/kyraastyle/new_arrivals/contrast_by_parth_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869945/kyraastyle/new_arrivals/contrast_by_parth_dress.jpg',
-    link: '/designers/contrast-by-parth'
-  },
-  {
-    id: 4,
-    designer: 'Varun Chakkilam',
-    category: 'Ivory Champagne Bridal Gown',
-    price: '₹1,25,000',
-    originalPrice: '₹1,40,000',
-    discount: '11% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869956/kyraastyle/new_arrivals/varun_chakkilam_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869955/kyraastyle/new_arrivals/varun_chakkilam_dress.jpg',
-    link: '/designers/varun-chakkilam'
-  },
-  {
-    id: 5,
-    designer: 'Devnaagri',
-    category: 'Royal Plum Velvet Embroidered Gown',
-    price: '₹64,500',
-    originalPrice: '₹72,000',
-    discount: '10% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869948/kyraastyle/new_arrivals/devnaagri_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869947/kyraastyle/new_arrivals/devnaagri_dress.jpg',
-    link: '/designers/devnaagri'
-  },
-  {
-    id: 6,
-    designer: 'Ridhi Mehra',
-    category: 'Blush Rose Ruffled Chiffon Gown',
-    price: '₹54,000',
-    originalPrice: '₹60,000',
-    discount: '10% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869952/kyraastyle/new_arrivals/ridhi_mehra_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869951/kyraastyle/new_arrivals/ridhi_mehra_dress.jpg',
-    link: '/designers/ridhi-mehra'
-  },
-  {
-    id: 7,
-    designer: 'Tarun Tahiliani',
-    category: 'Midnight Sapphire Corset Gown',
-    price: '₹1,45,000',
-    originalPrice: '₹1,65,000',
-    discount: '12% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869954/kyraastyle/new_arrivals/tarun_tahiliani_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869953/kyraastyle/new_arrivals/tarun_tahiliani_dress.jpg',
-    link: '/designers/tarun-tahiliani'
-  },
-  {
-    id: 8,
-    designer: 'Paulmi & Harsh',
-    category: 'Emerald Scalloped Couture Gown',
-    price: '₹46,200',
-    originalPrice: '₹52,000',
-    discount: '11% off',
-    modelImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869944/kyraastyle/new_arrivals/arjan_dugal_model.jpg',
-    dressImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869943/kyraastyle/new_arrivals/arjan_dugal_dress.jpg',
-    link: '/designers/paulmi-harsh'
-  }
-];
-
 export const NewArrivals: React.FC = () => {
-  const [items, setItems] = useState<NewArrivalItem[]>(NEW_ARRIVALS_DATA);
-  const [activeCard, setActiveCard] = useState<number | null>(null);
-  const [revealedCards, setRevealedCards] = useState<Record<number, boolean>>({});
+  const { products } = useHomepageCatalog();
+  const items = selectNewArrivals(products, 5).map((product) => ({
+    id: product.id,
+    designer: product.designer || product.brand || 'KYRAA ATELIER',
+    category: product.name,
+    price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
+    originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
+    discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
+    modelImage: product.images[0],
+    dressImage: product.images[1] || product.images[0],
+    link: '/product/' + product.slug,
+    tag: product.tag || ''
+  }));
+  const [activeCard, setActiveCard] = useState<string | null>(null);
+  const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  const revealCardDress = useCallback((id: number) => {
+  const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const isAnimatingRef = useRef(false);
 
-  // Sync with MongoDB New Arrivals
-  useEffect(() => {
-    let isMounted = true;
-    productService.getNewArrivals().then((prods) => {
-      if (isMounted && prods && prods.length > 0) {
-        const mapped: NewArrivalItem[] = prods.map((p, idx) => ({
-          id: idx + 1,
-          designer: p.designer || p.brand || 'KYRAA ATELIER',
-          category: p.name,
-          price: `₹${p.price.toLocaleString('en-IN')}`,
-          originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
-          discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
-          modelImage: p.images[0] || '',
-          dressImage: p.clothImage || p.hoverImage || p.images[1] || p.images[0] || '',
-          link: `/product/${p.slug}`
-        }));
-        setItems(mapped);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   // Hover 3D tilt tracking for cursor
-  const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   // Update 3D transforms for cards based on horizontal position in viewport
@@ -180,7 +64,11 @@ export const NewArrivals: React.FC = () => {
     const { scrollLeft, scrollWidth, clientWidth } = container;
     setCanScrollLeft(scrollLeft > 15);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
-  }, [hoveredCardId]);
+  }, [hoveredCardId, items]);
+
+  useEffect(() => {
+    requestAnimationFrame(update3DTransforms);
+  }, [items, update3DTransforms]);
 
   useEffect(() => {
     update3DTransforms();
@@ -239,7 +127,7 @@ export const NewArrivals: React.FC = () => {
   };
 
   // 3D Tilt on mouse move
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, id: number) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, id: string) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -254,6 +142,8 @@ export const NewArrivals: React.FC = () => {
     setTilt({ x: 0, y: 0 });
     update3DTransforms();
   };
+
+  if (!items.length) return null;
 
   return (
     <section className="py-8 lg:py-14 bg-white relative overflow-hidden">
@@ -338,8 +228,8 @@ export const NewArrivals: React.FC = () => {
                   <div className="relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
                     {/* Model Image (Visible by default) */}
                     <img
-                      src={optimizeCloudinaryUrl(item.modelImage, 640)}
-                      alt={`${item.designer} Model`}
+                      src={optimizeCloudinaryUrl(item.modelImage, 600)}
+                      alt={item.category}
                       className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
                         isActive
                           ? 'opacity-0 scale-95'
@@ -352,8 +242,8 @@ export const NewArrivals: React.FC = () => {
                     {/* Dress Image (Deferred until hover/touch/focus to avoid downloading 2x images on load) */}
                     {revealedCards[item.id] && (
                       <img
-                        src={optimizeCloudinaryUrl(item.dressImage, 640)}
-                        alt={`${item.designer} Cloth`}
+                        src={optimizeCloudinaryUrl(item.dressImage, 600)}
+                        alt={`${item.category} gallery image`}
                         className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
                           isActive
                             ? 'opacity-100 scale-100'
@@ -405,18 +295,13 @@ export const NewArrivals: React.FC = () => {
                       {item.category}
                     </span>
 
+                    {item.tag && <span className="mt-1 text-[10px] font-semibold tracking-wide text-[#8c6b3e] uppercase">{item.tag}</span>}
                     {/* Price Row: Current Price + Strikethrough Original + Green Discount */}
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[13px] sm:text-[14px] font-bold text-[#1a1a1a]">
-                        {item.price}
-                      </span>
-                      <span className="text-[11px] sm:text-[12px] text-gray-400 line-through">
-                        {item.originalPrice}
-                      </span>
-                      <span className="text-[11px] sm:text-[12px] font-semibold text-[#2e7d32]">
-                        ({item.discount})
-                      </span>
-                    </div>
+                    {(item.price || item.originalPrice || item.discount) && <div className="flex items-center gap-2 mt-1">
+                      {item.price && <span className="text-[13px] sm:text-[14px] font-bold text-[#1a1a1a]">{item.price}</span>}
+                      {item.originalPrice && <span className="text-[11px] sm:text-[12px] text-gray-400 line-through">{item.originalPrice}</span>}
+                      {item.discount && <span className="text-[11px] sm:text-[12px] font-semibold text-[#2e7d32]">({item.discount})</span>}
+                    </div>}
                   </div>
                 </div>
               );

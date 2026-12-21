@@ -1,13 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
-import { productService } from '../services/productService';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export interface BestSellerProduct {
   id: string;
   name: string;
   designer: string;
-  category: 'anarkalis' | 'gowns' | 'salwars' | 'kurtis';
+  category: string;
   categoryLabel: string;
   price: string;
   originalPrice: string;
@@ -20,231 +20,27 @@ export interface BestSellerProduct {
   description: string;
 }
 
-const BEST_SELLERS: BestSellerProduct[] = [
-  {
-    id: 'midnight-garden-suit',
-    name: 'Midnight Garden Embroidered Suit',
-    designer: 'KYRAA ATELIER',
-    category: 'salwars',
-    categoryLabel: 'Salwar & Churidar Sets',
-    price: '₹8,490',
-    originalPrice: '₹10,990',
-    discount: '23% off',
-    rating: 4.9,
-    reviewsCount: 148,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869788/kyraastyle/bestsellers/newarrival1-cloth.jpg',
-    description: 'A deeply considered embroidered suit from the Kyraa flagship edit featuring intricate zardozi needlework on midnight slub silk.'
-  },
-  {
-    id: 'ruby-heirloom-gown',
-    name: 'Ruby Heirloom Evening Gown',
-    designer: 'VARUN CHAKKILAM',
-    category: 'gowns',
-    categoryLabel: 'Full Frocks & Gowns',
-    price: '₹12,990',
-    originalPrice: '₹16,500',
-    discount: '21% off',
-    rating: 5.0,
-    reviewsCount: 92,
-    tag: 'TRENDING',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869792/kyraastyle/bestsellers/newarrival2-cloth.jpg',
-    description: 'A rich evening silhouette crafted in deep crimson silk velvet, adorned with handcrafted dabka work and an imperial flared trail.'
-  },
-  {
-    id: 'emerald-garden-anarkali',
-    name: 'Emerald Garden Anarkali',
-    designer: 'PAULMI & HARSH',
-    category: 'anarkalis',
-    categoryLabel: 'Anarkali Suits',
-    price: '₹11,490',
-    originalPrice: '₹14,200',
-    discount: '19% off',
-    rating: 4.8,
-    reviewsCount: 115,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869795/kyraastyle/bestsellers/newarrival3.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869794/kyraastyle/bestsellers/newarrival3-cloth.jpg',
-    description: 'A fluid bottle green pure raw silk Anarkali paired with a gossamer organza dupatta and heritage antique gold thread accents.'
-  },
-  {
-    id: 'sapphire-embroidered-gown',
-    name: 'Sapphire Embroidered Gown',
-    designer: 'SEEMA GUJRAL',
-    category: 'gowns',
-    categoryLabel: 'Evening Gowns',
-    price: '₹13,990',
-    originalPrice: '₹17,500',
-    discount: '20% off',
-    rating: 4.9,
-    reviewsCount: 210,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4-cloth.jpg',
-    description: 'A midnight sapphire statement gown with hand-applied micro-sequins, structured corset bodice, and cascading pleated flare.'
-  },
-  {
-    id: 'golden-hour-suit',
-    name: 'Golden Hour Celebration Suit',
-    designer: 'TARUN TAHILIANI',
-    category: 'salwars',
-    categoryLabel: 'Salwar Suits',
-    price: '₹9,990',
-    originalPrice: '₹12,800',
-    discount: '22% off',
-    rating: 4.9,
-    reviewsCount: 134,
-    tag: 'READY TO SHIP',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869798/kyraastyle/bestsellers/newarrival5-cloth.webp',
-    description: 'Warm champagne-gold raw silk kurta and flared palazzo set, tailored with refined scalloped hems and gota patti marodi embroidery.'
-  },
-  {
-    id: 'teal-blossom-anarkali',
-    name: 'Teal Blossom Anarkali',
-    designer: 'RIDHI MEHRA',
-    category: 'anarkalis',
-    categoryLabel: 'Anarkali Suits',
-    price: '₹10,990',
-    originalPrice: '₹13,500',
-    discount: '18% off',
-    rating: 5.0,
-    reviewsCount: 86,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869802/kyraastyle/bestsellers/newarrival6.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869800/kyraastyle/bestsellers/newarrival6-cloth.jpg',
-    description: 'Timeless jewel-toned teal Anarkali crafted from handloom chanderi silk with delicate pearl and resham thread embellishments.'
-  },
-  {
-    id: 'lavender-dream-gown',
-    name: 'Lavender Dream Cascading Gown',
-    designer: 'MAHIMA MAHAJAN',
-    category: 'gowns',
-    categoryLabel: 'Full Frocks & Gowns',
-    price: '₹12,490',
-    originalPrice: '₹15,900',
-    discount: '21% off',
-    rating: 4.9,
-    reviewsCount: 167,
-    tag: 'LIMITED EDITION',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869804/kyraastyle/bestsellers/newarrival7.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869803/kyraastyle/bestsellers/newarrival7-cloth.jpg',
-    description: 'Ethereal lavender layered organza gown with subtle crystal accents, designed for grand receptions and celebratory cocktail evenings.'
-  },
-  {
-    id: 'coral-garden-look',
-    name: 'Coral Garden Festive Look',
-    designer: 'DEVNAAGRI',
-    category: 'kurtis',
-    categoryLabel: 'Short Tops & Sets',
-    price: '₹11,990',
-    originalPrice: '₹14,900',
-    discount: '19% off',
-    rating: 4.8,
-    reviewsCount: 79,
-    tag: 'TRENDING',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869805/kyraastyle/bestsellers/newarrival8-cloth.jpg',
-    description: 'Fresh coral silk silhouette with botanical hand-embroidery, tailored pants, and a light-as-air printed floral organza drape.'
-  },
-  {
-    id: 'ivory-lumiere-set',
-    name: 'Ivory Lumière Embroidered Set',
-    designer: 'CONTRAST BY PARTH',
-    category: 'kurtis',
-    categoryLabel: 'Kurti Sets',
-    price: '₹14,990',
-    originalPrice: '₹18,500',
-    discount: '19% off',
-    rating: 5.0,
-    reviewsCount: 104,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869808/kyraastyle/bestsellers/newarrival9.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869807/kyraastyle/bestsellers/newarrival9-cloth.jpg',
-    description: 'Understated opulence in pure ivory silk, intricately embellished with tone-on-tone resham embroidery and delicate gold highlights.'
-  },
-  {
-    id: 'plum-royale-anarkali',
-    name: 'Plum Royale Anarkali Suit',
-    designer: 'RITU KUMAR',
-    category: 'anarkalis',
-    categoryLabel: 'Anarkali Suits',
-    price: '₹13,490',
-    originalPrice: '₹16,800',
-    discount: '20% off',
-    rating: 4.9,
-    reviewsCount: 193,
-    tag: 'BESTSELLER',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg',
-    hoverImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869790/kyraastyle/bestsellers/newarrival10-cloth.jpg',
-    description: 'Majestic royal plum velvet and georgette Anarkali set, rich with antique gold zardozi motifs and a companion embroidered shawl.'
-  }
-];
-
-type CategoryFilter = 'all' | 'anarkalis' | 'gowns' | 'salwars' | 'kurtis';
+type CategoryFilter = string;
 
 export const BestSellers: React.FC = () => {
+  const { products, categories } = useHomepageCatalog();
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [selectedProduct, setSelectedProduct] = useState<BestSellerProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('M');
-  const [apiProducts, setApiProducts] = useState<BestSellerProduct[] | null>(null);
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const revealHoverImage = (id: string) => {
-    setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-  };
-
-  // Sync with MongoDB collections API
-  useEffect(() => {
-    let isMounted = true;
-    productService.getBestSellers(activeCategory).then((items) => {
-      if (isMounted && items && items.length > 0) {
-        const mapped: BestSellerProduct[] = items.map((p) => {
-          let catKey: 'anarkalis' | 'gowns' | 'salwars' | 'kurtis' = 'anarkalis';
-          const c = (p.category || '').toLowerCase();
-          if (c.includes('gown')) catKey = 'gowns';
-          else if (c.includes('salwar') || c.includes('sharara')) catKey = 'salwars';
-          else if (c.includes('kurta') || c.includes('dress')) catKey = 'kurtis';
-          else if (c.includes('anarkali')) catKey = 'anarkalis';
-
-          return {
-            id: p.slug || p.id,
-            name: p.name,
-            designer: p.designer || p.brand || 'KYRAA ATELIER',
-            category: catKey,
-            categoryLabel: p.categoryTitle || p.category,
-            price: `₹${p.price.toLocaleString('en-IN')}`,
-            originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
-            discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
-            rating: p.rating,
-            reviewsCount: p.reviewsCount,
-            tag: p.tag || '',
-            image: p.images[0] || '',
-            hoverImage: p.clothImage || p.hoverImage || p.images[1] || p.images[0] || '',
-            description: p.description
-          };
-        });
-        setApiProducts(mapped);
-      } else if (isMounted && items && items.length === 0 && activeCategory !== 'all') {
-        setApiProducts([]);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [activeCategory]);
-
-  const filteredProducts = apiProducts !== null
-    ? (activeCategory === 'all'
-        ? apiProducts
-        : apiProducts.filter((p) => p.category === activeCategory))
-    : (activeCategory === 'all'
-        ? BEST_SELLERS
-        : BEST_SELLERS.filter((p) => p.category === activeCategory));
+  const catalogProducts = products.filter((product) => product.collections?.isBestSeller || product.tag?.toUpperCase() === 'BESTSELLER');
+  const filteredProducts: BestSellerProduct[] = catalogProducts.filter((product) => activeCategory === 'all' || product.category === activeCategory).map((product) => ({
+    id: product.id, name: product.name, designer: product.designer || product.brand || 'KYRAA ATELIER', category: product.category,
+    categoryLabel: categories.find((category) => category.slug === product.category)?.name || categories.find((category) => category.slug === product.category)?.title || product.category,
+    price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
+    originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
+    discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
+    rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.images[1] || '', description: product.description
+  }));
+  const revealHoverImage = (id: string) => setRevealedHover((prev) => prev[id] ? prev : { ...prev, [id]: true });
+  if (!filteredProducts.length) return null;
 
   const toggleWishlist = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -288,10 +84,7 @@ export const BestSellers: React.FC = () => {
           <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap mt-6">
             {[
               { key: 'all', label: 'All Bestsellers' },
-              { key: 'anarkalis', label: 'Anarkali Suits' },
-              { key: 'gowns', label: 'Evening Gowns' },
-              { key: 'salwars', label: 'Salwar Sets' },
-              { key: 'kurtis', label: 'Kurti Sets' }
+              ...categories.map((category) => ({ key: category.slug, label: category.name || category.title || category.slug }))
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -353,7 +146,7 @@ export const BestSellers: React.FC = () => {
                     
                     {/* Primary Model Photo */}
                     <img
-                      src={optimizeCloudinaryUrl(product.image, 640)}
+                      src={optimizeCloudinaryUrl(product.image, 600)}
                       alt={product.name}
                       loading="lazy"
                       decoding="async"
@@ -363,8 +156,8 @@ export const BestSellers: React.FC = () => {
                     {/* Secondary Fabric/Cloth Zoom Photo on Hover (deferred until interaction) */}
                     {revealedHover[product.id] && (
                       <img
-                        src={optimizeCloudinaryUrl(product.hoverImage, 640)}
-                        alt={`${product.name} fabric detail`}
+                        src={optimizeCloudinaryUrl(product.hoverImage, 600)}
+                        alt={`${product.name} gallery image`}
                         decoding="async"
                         className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
                       />
@@ -430,17 +223,11 @@ export const BestSellers: React.FC = () => {
                     </div>
 
                     {/* Price with discount */}
-                    <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                      <span className="text-xs sm:text-sm font-semibold text-gray-950">
-                        {product.price}
-                      </span>
-                      <span className="text-[10px] sm:text-xs text-gray-400 line-through">
-                        {product.originalPrice}
-                      </span>
-                      <span className="text-[10px] font-semibold text-emerald-700">
-                        {product.discount}
-                      </span>
-                    </div>
+                    {(product.price || product.originalPrice || product.discount) && <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                      {product.price && <span className="text-xs sm:text-sm font-semibold text-gray-950">{product.price}</span>}
+                      {product.originalPrice && <span className="text-[10px] sm:text-xs text-gray-400 line-through">{product.originalPrice}</span>}
+                      {product.discount && <span className="text-[10px] font-semibold text-emerald-700">{product.discount}</span>}
+                    </div>}
                   </div>
                 </div>
               );
@@ -472,7 +259,7 @@ export const BestSellers: React.FC = () => {
             {/* Product Image Preview */}
             <div className="w-full md:w-1/2 aspect-[3/4] relative bg-neutral-100 overflow-hidden">
               <img
-                src={optimizeCloudinaryUrl(selectedProduct.image, 900)}
+                src={optimizeCloudinaryUrl(selectedProduct.image, 600)}
                 alt={selectedProduct.name}
                 decoding="async"
                 className="w-full h-full object-cover object-top"
@@ -507,17 +294,11 @@ export const BestSellers: React.FC = () => {
                 </div>
 
                 {/* Price */}
-                <div className="mt-3 flex items-baseline gap-2.5">
-                  <span className="text-lg font-bold text-gray-950">
-                    {selectedProduct.price}
-                  </span>
-                  <span className="text-xs text-gray-400 line-through">
-                    {selectedProduct.originalPrice}
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-xs">
-                    {selectedProduct.discount}
-                  </span>
-                </div>
+                {(selectedProduct.price || selectedProduct.originalPrice || selectedProduct.discount) && <div className="mt-3 flex items-baseline gap-2.5">
+                  {selectedProduct.price && <span className="text-lg font-bold text-gray-950">{selectedProduct.price}</span>}
+                  {selectedProduct.originalPrice && <span className="text-xs text-gray-400 line-through">{selectedProduct.originalPrice}</span>}
+                  {selectedProduct.discount && <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-xs">{selectedProduct.discount}</span>}
+                </div>}
 
                 <p className="text-xs text-gray-600 font-light mt-3 leading-relaxed">
                   {selectedProduct.description}

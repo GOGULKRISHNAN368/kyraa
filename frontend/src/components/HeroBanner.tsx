@@ -1,14 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { HERO_BANNERS } from '../data';
+import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../services/apiConfig';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import {
-  buildCloudinarySrcSet,
-  isCloudinaryUrl,
-  optimizeCloudinaryUrl
-} from '../utils/cloudinaryImage';
-
-const BANNERS_CACHE_KEY = 'kyraa_hero_banners_v1';
+import { buildCloudinarySrcSet, optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 // Matches wrapperContainer width (max 1440px with responsive horizontal padding)
 const DESKTOP_BANNER_WIDTHS = [768, 1024, 1280, 1440, 1920];
@@ -27,115 +20,33 @@ function getMobileRawUrl(banner: any): string {
   return (banner?.mobileImage?.url || banner?.mobileImage || banner?.image || banner?.desktopImage?.url || '').trim();
 }
 
-function readCachedBanners(): any[] | null {
-  try {
-    const raw = sessionStorage.getItem(BANNERS_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedBanners(banners: any[]) {
-  try {
-    sessionStorage.setItem(BANNERS_CACHE_KEY, JSON.stringify(banners));
-  } catch {
-    // Ignore storage quota or privacy-mode errors
-  }
-}
-
-function areBannerListsEquivalent(a: any[], b: any[]): boolean {
-  if (a.length !== b.length) return false;
-  return a.every(
-    (item, idx) =>
-      getDesktopRawUrl(item) === getDesktopRawUrl(b[idx]) &&
-      getMobileRawUrl(item) === getMobileRawUrl(b[idx]) &&
-      (item?.link || '') === (b[idx]?.link || '')
-  );
-}
-
 export const HeroBanner: React.FC = () => {
-  // Initialize with HERO_BANNERS on both server and first client render to avoid hydration mismatches.
-  const [banners, setBanners] = useState<any[]>(HERO_BANNERS);
+  const [banners, setBanners] = useState<any[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const bannersRef = useRef<any[]>(banners);
-  bannersRef.current = banners;
 
-  const applyLiveBanners = (nextBanners: any[], isMountedRef: { current: boolean }) => {
-    const prevBanners = bannersRef.current;
-    if (areBannerListsEquivalent(prevBanners, nextBanners)) {
-      return;
-    }
-
-    const isDesktop =
-      typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches;
-    const activePrevRawUrl = isDesktop
-      ? getDesktopRawUrl(prevBanners[0])
-      : getMobileRawUrl(prevBanners[0]);
-    const activeNextRawUrl = isDesktop
-      ? getDesktopRawUrl(nextBanners[0])
-      : getMobileRawUrl(nextBanners[0]);
-
-    // If the visible first slide image changed, preload it offscreen before swapping
-    // so the hero never flashes blank while downloading the live asset.
-    if (activeNextRawUrl && activeNextRawUrl !== activePrevRawUrl) {
-      const preloader = new Image();
-      if (isCloudinaryUrl(activeNextRawUrl)) {
-        preloader.sizes = isDesktop ? DESKTOP_BANNER_SIZES : MOBILE_BANNER_SIZES;
-        const widths = isDesktop ? DESKTOP_BANNER_WIDTHS : MOBILE_BANNER_WIDTHS;
-        const srcSet = buildCloudinarySrcSet(activeNextRawUrl, widths);
-        if (srcSet) preloader.srcset = srcSet;
-        preloader.src = optimizeCloudinaryUrl(activeNextRawUrl, isDesktop ? 1440 : 828);
-      } else {
-        preloader.src = activeNextRawUrl;
-      }
-      preloader.onload = () => {
-        if (isMountedRef.current) setBanners(nextBanners);
-      };
-      preloader.onerror = () => {
-        // Keep current working banner visible if live image fails to load
-      };
-      return;
-    }
-
-    setBanners(nextBanners);
-  };
-
-  // Apply cached session banners after hydration, then sync live banners from backend MongoDB Atlas
   useEffect(() => {
-    const isMountedRef = { current: true };
-    const controller = new AbortController();
-
-    const cached = readCachedBanners();
-    if (cached) {
-      applyLiveBanners(cached, isMountedRef);
-    }
-
-    fetch(`${API_BASE_URL}/banners`, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json) => {
-        if (!isMountedRef.current || !json.success || !Array.isArray(json.data) || json.data.length === 0) {
-          return;
-        }
-
-        const nextBanners = json.data;
-        writeCachedBanners(nextBanners);
-        applyLiveBanners(nextBanners, isMountedRef);
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') {
-          console.warn('[HeroBanner] Live banners fetch error, using local fallback:', err);
-        }
-      });
-
+    let active = true;
+    const fetchBanners = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/banners`, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (!active) return;
+        const next = Array.isArray(result.data) ? result.data.filter((banner: any) => getDesktopRawUrl(banner)) : [];
+        setBanners(next);
+        setCurrentSlide((current) => next.length ? Math.min(current, next.length - 1) : 0);
+      } catch (error) {
+        if (!active) return;
+        console.warn('[HeroBanner] Admin banners could not be loaded:', error);
+        setBanners([]);
+        setCurrentSlide(0);
+      }
+    };
+    void fetchBanners();
+    const timer = window.setInterval(() => { void fetchBanners(); }, 45000);
     return () => {
-      isMountedRef.current = false;
-      controller.abort();
+      active = false;
+      window.clearInterval(timer);
     };
   }, []);
 

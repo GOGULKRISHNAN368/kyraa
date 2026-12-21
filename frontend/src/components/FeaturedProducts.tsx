@@ -1,47 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FEATURED_PRODUCTS, ProductItem } from '../data';
-import { productService } from '../services/productService';
+import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
+
 import { Heart } from 'lucide-react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export const FeaturedProducts: React.FC = () => {
-  const [items, setItems] = useState<ProductItem[]>(FEATURED_PRODUCTS);
-  const [wishlist, setWishlist] = useState<Record<number, boolean>>({});
-  const [revealedHover, setRevealedHover] = useState<Record<number, boolean>>({});
+  const { products, categories } = useHomepageCatalog();
+  const items = interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
+  const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
+  const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
 
-  const revealHoverImage = (idx: number) => {
-    setRevealedHover((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  const revealHoverImage = (id: string) => {
+    setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   };
-
-  useEffect(() => {
-    let isMounted = true;
-    productService.getFeaturedProducts().then((prods) => {
-      if (isMounted && prods && prods.length > 0) {
-        const mapped: ProductItem[] = prods.map((p) => ({
-          designer: p.designer || p.brand || 'KYRAA ATELIER',
-          name: p.name,
-          price: `₹${p.price.toLocaleString('en-IN')}`,
-          originalPrice: `₹${p.originalPrice.toLocaleString('en-IN')}`,
-          discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
-          image: p.images[0] || '',
-          clothImage: p.clothImage || p.hoverImage || p.images[1] || '',
-          link: `/product/${p.slug}`
-        }));
-        setItems(mapped);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   if (!items.length) return null;
 
-  const toggleWishlist = (idx: number, e: React.MouseEvent) => {
+  const toggleWishlist = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [idx]: !prev[idx] }));
+    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
@@ -71,15 +50,15 @@ export const FeaturedProducts: React.FC = () => {
         {/* 2 columns on mobile, 3 on tablet, 4 on desktop */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {items.slice(0, 8).map((product, idx) => {
-            const isWishlisted = !!wishlist[idx];
+            const isWishlisted = !!wishlist[product.id];
 
             return (
               <Link
-                key={idx}
-                to={product.link}
-                onMouseEnter={() => revealHoverImage(idx)}
-                onTouchStart={() => revealHoverImage(idx)}
-                onFocus={() => revealHoverImage(idx)}
+                key={product.id}
+                to={`/product/${product.slug}`}
+                onMouseEnter={() => revealHoverImage(product.id)}
+                onTouchStart={() => revealHoverImage(product.id)}
+                onFocus={() => revealHoverImage(product.id)}
                 className={`group flex-col cursor-pointer select-none transition-transform hover:-translate-y-1 ${
                   idx >= 4 ? 'hidden md:flex' : 'flex'
                 }`}
@@ -87,28 +66,29 @@ export const FeaturedProducts: React.FC = () => {
                 {/* Product Image Container (Consistent 3:4 Aspect Ratio) */}
                 <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
-                    src={optimizeCloudinaryUrl(product.image, 720)}
+                    src={optimizeCloudinaryUrl(product.images[0], 600)}
                     alt={product.name}
                     loading="lazy"
                     decoding="async"
                     className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                      product.clothImage ? 'group-hover:opacity-0' : 'group-hover:scale-104'
+                      product.images[1] ? 'group-hover:opacity-0' : 'group-hover:scale-104'
                     }`}
                   />
 
-                  {product.clothImage && revealedHover[idx] && (
+                  {product.images[1] && revealedHover[product.id] && (
                     <img
-                      src={optimizeCloudinaryUrl(product.clothImage, 720)}
-                      alt={`${product.name} cloth detail`}
+                      src={optimizeCloudinaryUrl(product.images[1], 600)}
+                      alt={`${product.name} gallery image`}
                       decoding="async"
                       className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
                     />
                   )}
 
+                  {product.tag && <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
                   <button
                     aria-label="Add to wishlist"
-                    onClick={(e) => toggleWishlist(idx, e)}
+                    onClick={(e) => toggleWishlist(product.id, e)}
                     className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
                   >
                     <Heart
@@ -138,21 +118,19 @@ export const FeaturedProducts: React.FC = () => {
                     {product.name}
                   </h3>
 
-                  <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="text-xs sm:text-sm font-semibold text-gray-950">
-                      {product.price}
-                    </span>
-                    {product.originalPrice && (
+                  {(product.price > 0 || (product.price > 0 && product.originalPrice > product.price)) && <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    {product.price > 0 && <span className="text-xs sm:text-sm font-semibold text-gray-950">₹{product.price.toLocaleString('en-IN')}</span>}
+                    {product.price > 0 && product.originalPrice > product.price && (
                       <span className="text-[10px] sm:text-[11px] text-gray-400 line-through font-light">
-                        {product.originalPrice}
+                        ₹{product.originalPrice.toLocaleString('en-IN')}
                       </span>
                     )}
-                    {product.discount && (
+                    {product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 && (
                       <span className="text-[10px] sm:text-[11px] text-green-700 font-medium">
-                        ({product.discount})
+                        ({product.discountPercent}% off)
                       </span>
                     )}
-                  </div>
+                  </div>}
                 </div>
               </Link>
             );
@@ -162,7 +140,7 @@ export const FeaturedProducts: React.FC = () => {
         {/* ================= 3. "VIEW ALL PRODUCTS" AT BOTTOM OF SECTION ================= */}
         <div className="mt-8 sm:mt-12 text-center">
           <Link
-            to="/collection/women/lehengas"
+            to="/collection/women/kurtas-sets"
             className="inline-flex items-center gap-2 px-8 py-3 rounded-full border border-gray-900 bg-white hover:bg-black text-gray-900 hover:text-white transition-all duration-300 text-xs font-semibold uppercase tracking-widest shadow-xs hover:shadow-md cursor-pointer group"
           >
             <span>View All Products</span>
