@@ -2,7 +2,6 @@ import React from 'react';
 import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
-import { BulletMenu } from '../components/BulletMenu';
 import { HeroBanner } from '../components/HeroBanner';
 import { ShopByCategory } from '../components/ShopByCategory';
 import { NewArrivals } from '../components/NewArrivals';
@@ -30,10 +29,7 @@ export const HomePage: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {/* 4. Circular Bullet Menu / Stories */}
-        <BulletMenu />
-
-        {/* 5. Spotlight Hero Banner */}
+        {/* 4. Spotlight Hero Banner */}
         <HeroBanner />
 
         {/* 6. Shop By Category (Centered 8-Arch Layout) */}

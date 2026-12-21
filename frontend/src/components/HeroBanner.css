@@ -1,0 +1,6 @@
+@media (max-width: 820px) {
+  .mobile-hero-banner { padding-top: 12px; padding-bottom: 8px; }
+  .mobile-hero-image { object-position: center top; }
+  .mobile-hero-arrow-left { left: 20px !important; }
+  .mobile-hero-arrow-right { right: 20px !important; }
+}

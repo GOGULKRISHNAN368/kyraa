@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../services/apiConfig';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { buildCloudinarySrcSet, optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import './HeroBanner.css';
 
 // Matches wrapperContainer width (max 1440px with responsive horizontal padding)
 const DESKTOP_BANNER_WIDTHS = [768, 1024, 1280, 1440, 1920];
@@ -81,7 +82,7 @@ export const HeroBanner: React.FC = () => {
   const hasSeparateDesktopSource = Boolean(desktopSrc) && desktopSrc !== mobileSrc;
 
   return (
-    <section className="relative w-full bg-white py-2 lg:py-4">
+    <section className="mobile-hero-banner relative w-full bg-white py-2 lg:py-4">
       {/* Container with rounded banner shape */}
       <div className="wrapperContainer">
         <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-xs group bg-neutral-900">
@@ -100,7 +101,7 @@ export const HeroBanner: React.FC = () => {
                 srcSet={mobileSrcSet}
                 sizes={mobileSrcSet ? MOBILE_BANNER_SIZES : undefined}
                 alt={current.title || current.name || 'Kyraa Fashions Banner'}
-                className="block w-full object-cover aspect-[4/5] sm:aspect-[2.95/1] sm:max-h-[500px]"
+                className="mobile-hero-image block w-full object-cover aspect-[4/5] sm:aspect-[2.95/1] sm:max-h-[500px]"
                 loading="eager"
                 fetchPriority={currentSlide === 0 ? 'high' : undefined}
                 decoding="async"
@@ -115,7 +116,7 @@ export const HeroBanner: React.FC = () => {
               prevSlide();
             }}
             aria-label="Previous Slide"
-            className="absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
+            className="mobile-hero-arrow-left absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -127,7 +128,7 @@ export const HeroBanner: React.FC = () => {
               nextSlide();
             }}
             aria-label="Next Slide"
-            className="absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
+            className="mobile-hero-arrow-right absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
