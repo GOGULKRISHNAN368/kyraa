@@ -4,9 +4,9 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false);
 require('dotenv').config();
-const dns = require('node:dns');
-dns.setServers(['8.8.8.8', '1.1.1.1']);
-dns.setDefaultResultOrder('ipv4first');
+if (!String(process.env.GOOGLE_CLIENT_ID || '').trim()) {
+  console.warn('[Google Auth] GOOGLE_CLIENT_ID is missing; Google sign-in is unavailable until it is configured.');
+}
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');

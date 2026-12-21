@@ -8,7 +8,7 @@ const { getJwtSecret } = require('../middleware/requireAuth');
 const { sendPasswordReset } = require('../services/orderEmail');
 
 const COOKIE_NAME = 'kyraa_session';
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_ID = String(process.env.GOOGLE_CLIENT_ID || '').trim();
 const googleOAuthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 const GOOGLE_NETWORK_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'EPIPE', 'EACCES', 'UND_ERR_CONNECT_TIMEOUT']);
 
@@ -184,6 +184,8 @@ const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const validMobile = (mobile) => /^\+?[0-9 ()-]{8,18}$/.test(mobile);
 const validIndianMobile = (mobile) => /^[6-9]\d{9}$/.test(mobile);
+
+exports.googleStatus = (_req, res) => res.status(200).json({ configured: Boolean(GOOGLE_CLIENT_ID) });
 
 exports.loginRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,

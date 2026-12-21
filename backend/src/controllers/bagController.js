@@ -33,9 +33,13 @@ const serializeBag = async (userId, couponCode = '') => {
   const productIds = [...new Set(bagItems.map((item) => item.productId))];
   const products = await require('../models/Product').find({ productId: { $in: productIds }, status: 'active' }).lean();
   const productsById = new Map(products.map((product) => [product.productId, product]));
-  const items = bagItems.map((item) => {
+  const unavailableItems = bagItems.filter((item) => !productsById.has(item.productId));
+  if (unavailableItems.length) {
+    await BagItem.deleteMany({ _id: { $in: unavailableItems.map((item) => item._id) }, user: userId });
+  }
+
+  const items = bagItems.filter((item) => productsById.has(item.productId)).map((item) => {
     const product = productsById.get(item.productId);
-    if (!product) return null;
     return {
       id: String(item._id),
       productId: item.productId,
@@ -50,10 +54,6 @@ const serializeBag = async (userId, couponCode = '') => {
       }
     };
   });
-
-  if (items.some((item) => !item)) {
-    throw Object.assign(new Error('A product in your saved bag is no longer available. Remove it to continue.'), { statusCode: 409 });
-  }
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   return { items, ...getPriceSummary(subtotal, couponCode) };
