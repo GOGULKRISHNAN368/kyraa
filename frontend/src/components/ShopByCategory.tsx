@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import './ShopByCategory.css';
 
 export const ShopByCategory: React.FC = () => {
   const { categories, products } = useHomepageCatalog();
@@ -18,7 +19,7 @@ export const ShopByCategory: React.FC = () => {
   return (
     <section className="py-8 lg:py-14 bg-white">
       {/* ================= DESKTOP VIEW (Bigger, Centered 8-Arch Layout) ================= */}
-      <div className="hidden lg:block max-w-[1280px] xl:max-w-[1360px] mx-auto px-6 xl:px-8">
+      <div className="shop-category-desktop hidden lg:block max-w-[1280px] xl:max-w-[1360px] mx-auto px-6 xl:px-8">
         {/* Section Heading */}
         <div className="text-center mb-8 xl:mb-10">
           <h2 className="font-serif text-3xl xl:text-4xl text-[#1a1a1a] font-normal tracking-wide">
@@ -28,12 +29,12 @@ export const ShopByCategory: React.FC = () => {
         </div>
 
         {/* 8-Card Centered Row with Larger Arched Proportions */}
-        <div className="grid grid-cols-8 gap-3.5 xl:gap-5 justify-center items-start">
+        <div className="shop-category-cards">
           {cards.map((cat, idx) => (
             <Link
               key={cat.slug || idx}
               to={cat.link}
-              className="flex flex-col items-center group cursor-pointer"
+              className="shop-category-card flex flex-col items-center group cursor-pointer"
             >
               {/* Arched dome container with larger height */}
               <div className="w-full aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
@@ -56,7 +57,7 @@ export const ShopByCategory: React.FC = () => {
       </div>
 
       {/* ================= MOBILE VIEW (Mobile 4-col Grid) ================= */}
-      <div className="block lg:hidden px-3">
+      <div className="shop-category-mobile block lg:hidden px-3">
         <div className="text-center mb-5">
           <h2 className="font-serif text-2xl text-gray-900 tracking-wide font-normal">
             Shop By Category
