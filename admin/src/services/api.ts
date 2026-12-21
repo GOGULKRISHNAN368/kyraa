@@ -209,7 +209,7 @@ export const adminProductService = {
       if (params.collection === 'best-sellers') {
         products = products.filter((p) => p.collections?.isBestSeller);
       } else if (params.collection === 'new-arrivals') {
-        products = products.filter((p) => p.collections?.isNewArrival);
+        products = products.filter((p) => p.collections?.isNewArrival || p.badge?.toLowerCase() === 'new arrival' || p.tag?.toUpperCase() === 'NEW ARRIVAL');
       } else if (params.collection === 'featured') {
         products = products.filter((p) => p.collections?.isFeatured);
       }

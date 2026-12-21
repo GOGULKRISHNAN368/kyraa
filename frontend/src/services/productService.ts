@@ -1,5 +1,6 @@
 import { Product, CategoryMeta } from '../types/product';
 import { API_BASE_URL, apiUrl } from './apiConfig';
+import PRODUCT_BADGES from '../../../shared/productBadges.json';
 
 type LocalProductsModule = typeof import('../data/productsData');
 let localProductsPromise: Promise<LocalProductsModule> | null = null;
@@ -123,7 +124,7 @@ export function normalizeProduct(doc: any): Product {
     occasion: doc.occasion || 'Festive',
     stock: doc.stock ?? 20,
     availability: doc.availability || 'Ready to Ship',
-    tag: doc.tag || doc.badge || 'BESTSELLER',
+    tag: normalizeProductBadge(doc.badge !== undefined && doc.badge !== null ? doc.badge : doc.tag),
     details: highlights,
     specifications: specs,
     productStory: doc.productStory || {
@@ -152,6 +153,13 @@ export function normalizeProduct(doc: any): Product {
     }
   };
 }
+
+const normalizeProductBadge = (value: unknown): string => {
+  const clean = String(value ?? '').trim();
+  if (!clean || clean.toLowerCase() === 'none') return '';
+  const badge = PRODUCT_BADGES.find((option) => option.toLowerCase() === clean.toLowerCase());
+  return (badge || clean).toUpperCase();
+};
 
 export const productService = {
   /**

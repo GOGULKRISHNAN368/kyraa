@@ -14,7 +14,7 @@ export interface BestSellerProduct {
   discount: string;
   rating: number;
   reviewsCount: number;
-  tag: 'BESTSELLER' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION';
+  tag: string;
   image: string;
   hoverImage: string;
   description: string;
@@ -222,7 +222,7 @@ export const BestSellers: React.FC = () => {
             discount: p.discountPercent > 0 ? `${p.discountPercent}% off` : '',
             rating: p.rating,
             reviewsCount: p.reviewsCount,
-            tag: (p.tag as any) || 'BESTSELLER',
+            tag: p.tag || '',
             image: p.images[0] || '',
             hoverImage: p.clothImage || p.hoverImage || p.images[1] || p.images[0] || '',
             description: p.description
@@ -371,7 +371,7 @@ export const BestSellers: React.FC = () => {
                     )}
 
                     {/* Tag / Badge */}
-                    <div className="absolute top-2.5 left-2.5 z-10">
+                    {product.tag && <div className="absolute top-2.5 left-2.5 z-10">
                       <span className={`px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs ${
                         product.tag === 'BESTSELLER'
                           ? 'bg-[#1a1a1a] text-white'
@@ -383,7 +383,7 @@ export const BestSellers: React.FC = () => {
                       }`}>
                         {product.tag}
                       </span>
-                    </div>
+                    </div>}
 
                     {/* Wishlist Heart Icon */}
                     <button
@@ -477,11 +477,11 @@ export const BestSellers: React.FC = () => {
                 decoding="async"
                 className="w-full h-full object-cover object-top"
               />
-              <div className="absolute top-3 left-3">
+              {selectedProduct.tag && <div className="absolute top-3 left-3">
                 <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider rounded-xs uppercase bg-[#1a1a1a] text-white">
                   {selectedProduct.tag}
                 </span>
-              </div>
+              </div>}
             </div>
 
             {/* Modal Content */}

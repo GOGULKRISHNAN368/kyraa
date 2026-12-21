@@ -21,6 +21,13 @@ import { AdminProduct, AdminCategory, AdminProductStats } from '../types';
 import { adminProductService, adminCategoryService } from '../services/api';
 import { ProductFormModal } from '../components/ProductFormModal';
 import { DeleteProductModal } from '../components/DeleteProductModal';
+import PRODUCT_BADGES from '../../../shared/productBadges.json';
+
+const productBadge = (item: AdminProduct) => {
+  const raw = String(item.badge ?? item.tag ?? '').trim();
+  if (!raw || raw.toLowerCase() === 'none') return '';
+  return PRODUCT_BADGES.find((option) => option.toLowerCase() === raw.toLowerCase()) || '';
+};
 
 export const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -354,6 +361,7 @@ export const ProductsPage: React.FC = () => {
                           <h3 className="font-semibold text-gray-950 text-sm line-clamp-2 mt-0.5 leading-snug">
                             {item.name}
                           </h3>
+                          {productBadge(item) && <span className="self-start mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-100">{productBadge(item)}</span>}
                           <div className="text-[10px] text-gray-400 font-mono mt-1 flex items-center gap-1.5 flex-wrap">
                             <span>SKU: {item.sku || item.productId}</span>
                             <span>•</span>
@@ -547,6 +555,7 @@ export const ProductsPage: React.FC = () => {
                         <div className="font-semibold text-gray-950 truncate" title={item.name}>
                           {item.name}
                         </div>
+                        {productBadge(item) && <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-100">{productBadge(item)}</span>}
                         <div className="text-[11px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
                           <span>SKU: {item.sku || item.productId}</span>
                           <span>•</span>

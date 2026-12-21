@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { PRODUCT_BADGES } = require('../utils/productBadge');
 
 const ProductImageSchema = new mongoose.Schema(
   {
@@ -253,10 +254,12 @@ const ProductSchema = new mongoose.Schema(
     },
     badge: {
       type: String,
+      enum: ['', ...PRODUCT_BADGES],
       default: ''
     },
     tag: {
       type: String,
+      enum: ['', ...PRODUCT_BADGES.map((badge) => badge.toUpperCase())],
       default: ''
     },
     // Homepage Collections Flags (Independent)

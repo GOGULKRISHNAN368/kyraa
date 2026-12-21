@@ -29,6 +29,13 @@ import {
   AdminProductSpecification
 } from '../types';
 import { adminProductService } from '../services/api';
+import PRODUCT_BADGES from '../../../shared/productBadges.json';
+
+const normalizeBadge = (value?: string) => {
+  const clean = String(value || '').trim();
+  if (!clean || clean.toLowerCase() === 'none') return '';
+  return PRODUCT_BADGES.find((option) => option.toLowerCase() === clean.toLowerCase()) || '';
+};
 
 interface ProductFormModalProps {
   product: AdminProduct | null;
@@ -180,7 +187,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSku(product.sku || product.productId || '');
       setAvailability(product.availability || 'Ready to Ship');
       setStatus(product.status || 'active');
-      setBadge(product.badge || product.tag || '');
+      setBadge(normalizeBadge(product.badge ?? product.tag));
 
       setSellingPrice(Number(product.price) || Number(product.pricing?.sellingPrice) || 0);
       setOriginalPrice(Number(product.originalPrice) || Number(product.pricing?.originalPrice) || 0);
@@ -902,11 +909,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs text-gray-900 focus:bg-white"
                   >
                     <option value="">None</option>
-                    <option value="Bestseller">Bestseller</option>
-                    <option value="Trending">Trending</option>
-                    <option value="Ready to Ship">Ready to Ship</option>
-                    <option value="Made to Order">Made to Order</option>
-                    <option value="Limited Edition">Limited Edition</option>
+                    {PRODUCT_BADGES.map((option) => <option key={option} value={option}>{option}</option>)}
                   </select>
                 </div>
               </div>

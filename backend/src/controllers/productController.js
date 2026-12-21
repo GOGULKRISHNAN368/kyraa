@@ -1,6 +1,7 @@
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { deleteFromCloudinary } = require('../services/cloudinaryService');
+const { normalizeProductBadge } = require('../utils/productBadge');
 
 /**
  * Normalizes category slug variations (e.g., kurta-sets -> kurtas-sets)
@@ -63,7 +64,11 @@ exports.getProducts = async (req, res, next) => {
       if (collection === 'best-sellers' || collection === 'bestseller') {
         query['collections.isBestSeller'] = true;
       } else if (collection === 'new-arrivals' || collection === 'newarrival') {
-        query['collections.isNewArrival'] = true;
+        query.$and = [{ $or: [
+          { 'collections.isNewArrival': true },
+          { badge: 'New Arrival' },
+          { tag: 'NEW ARRIVAL' }
+        ] }];
       } else if (collection === 'featured' || collection === 'featured-designs') {
         query['collections.isFeatured'] = true;
       }
@@ -186,7 +191,13 @@ exports.getAdminProducts = async (req, res, next) => {
 
     if (collection && collection !== 'all') {
       if (collection === 'best-sellers') query['collections.isBestSeller'] = true;
-      if (collection === 'new-arrivals') query['collections.isNewArrival'] = true;
+      if (collection === 'new-arrivals') {
+        query.$and = [{ $or: [
+          { 'collections.isNewArrival': true },
+          { badge: 'New Arrival' },
+          { tag: 'NEW ARRIVAL' }
+        ] }];
+      }
       if (collection === 'featured') query['collections.isFeatured'] = true;
     }
 
@@ -364,7 +375,11 @@ exports.getNewArrivals = async (req, res, next) => {
   try {
     const { limit = 20 } = req.query;
     const products = await Product.find({
-      'collections.isNewArrival': true,
+      $or: [
+        { 'collections.isNewArrival': true },
+        { badge: 'New Arrival' },
+        { tag: 'NEW ARRIVAL' }
+      ],
       status: 'active'
     })
       .sort({ createdAt: -1 })
@@ -455,6 +470,8 @@ const generateSlug = (text) => {
 exports.createProduct = async (req, res, next) => {
   try {
     const data = { ...req.body };
+    data.badge = normalizeProductBadge(data.badge !== undefined ? data.badge : data.tag);
+    data.tag = data.badge ? data.badge.toUpperCase() : '';
 
     // Validation
     if (!data.name || !data.name.trim()) {
@@ -553,6 +570,8 @@ exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
     const data = { ...req.body };
+    data.badge = normalizeProductBadge(Object.prototype.hasOwnProperty.call(data, 'badge') ? data.badge : data.tag);
+    data.tag = data.badge ? data.badge.toUpperCase() : '';
 
     const product = await Product.findOne({
       $or: [
