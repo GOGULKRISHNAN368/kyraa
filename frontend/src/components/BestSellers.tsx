@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { TouchProductGallery } from './common/TouchProductGallery';
 
 export interface BestSellerProduct {
   id: string;
@@ -17,6 +18,7 @@ export interface BestSellerProduct {
   tag: string;
   image: string;
   hoverImage: string;
+  images: string[];
   description: string;
 }
 
@@ -37,7 +39,7 @@ export const BestSellers: React.FC = () => {
     price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
     originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
     discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
-    rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.images[1] || '', description: product.description
+    rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.hoverImage || product.images[1] || '', images: [...new Set([product.images[0], product.hoverImage || product.images[1] || '', ...product.images].filter(Boolean))], description: product.description
   }));
   const revealHoverImage = (id: string) => setRevealedHover((prev) => prev[id] ? prev : { ...prev, [id]: true });
   if (!filteredProducts.length) return null;
@@ -142,7 +144,7 @@ export const BestSellers: React.FC = () => {
                   className="group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
                 >
                   {/* Image Container with Fabric Detail Hover Swap */}
-                  <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-lg transition-all duration-500">
+                  <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-lg transition-all duration-500">
                     
                     {/* Primary Model Photo */}
                     <img
@@ -150,7 +152,7 @@ export const BestSellers: React.FC = () => {
                       alt={product.name}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover object-top transition-opacity duration-700 ease-out group-hover:opacity-0"
+                      className="touch-product-desktop-image w-full h-full object-cover object-top transition-opacity duration-700 ease-out group-hover:opacity-0"
                     />
 
                     {/* Secondary Fabric/Cloth Zoom Photo on Hover (deferred until interaction) */}
@@ -159,13 +161,14 @@ export const BestSellers: React.FC = () => {
                         src={optimizeCloudinaryUrl(product.hoverImage, 600)}
                         alt={`${product.name} gallery image`}
                         decoding="async"
-                        className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+                        className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
                       />
                     )}
+                    <TouchProductGallery images={product.images} alt={product.name} eager={filteredProducts.indexOf(product) === 0} />
 
                     {/* Tag / Badge */}
-                    {product.tag && <div className="absolute top-2.5 left-2.5 z-10">
-                      <span className={`px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs ${
+                    {product.tag && <div className="mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">
+                      <span className={`mobile-product-badge px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs ${
                         product.tag === 'BESTSELLER'
                           ? 'bg-[#1a1a1a] text-white'
                           : product.tag === 'READY TO SHIP'

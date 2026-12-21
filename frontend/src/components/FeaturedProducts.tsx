@@ -4,6 +4,7 @@ import { interleaveProductsByCategory, useHomepageCatalog } from '../services/ho
 
 import { Heart } from 'lucide-react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const FeaturedProducts: React.FC = () => {
   const { products, categories } = useHomepageCatalog();
@@ -64,13 +65,13 @@ export const FeaturedProducts: React.FC = () => {
                 }`}
               >
                 {/* Product Image Container (Consistent 3:4 Aspect Ratio) */}
-                <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
+                <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
                     src={optimizeCloudinaryUrl(product.images[0], 600)}
                     alt={product.name}
                     loading="lazy"
                     decoding="async"
-                    className={`w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                    className={`touch-product-desktop-image w-full h-full object-cover object-top transition-all duration-700 ease-out ${
                       product.images[1] ? 'group-hover:opacity-0' : 'group-hover:scale-104'
                     }`}
                   />
@@ -80,11 +81,12 @@ export const FeaturedProducts: React.FC = () => {
                       src={optimizeCloudinaryUrl(product.images[1], 600)}
                       alt={`${product.name} gallery image`}
                       decoding="async"
-                      className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
+                      className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
                     />
                   )}
 
-                  {product.tag && <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
+                  <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} />
+                  {product.tag && <span className="mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
                   <button
                     aria-label="Add to wishlist"

@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const NewArrivals: React.FC = () => {
   const { products } = useHomepageCatalog();
@@ -14,6 +15,7 @@ export const NewArrivals: React.FC = () => {
     discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
     modelImage: product.images[0],
     dressImage: product.images[1] || product.images[0],
+    images: product.images,
     link: '/product/' + product.slug,
     tag: product.tag || ''
   }));
@@ -225,16 +227,12 @@ export const NewArrivals: React.FC = () => {
                   }}
                 >
                   {/* ================= 1. Image Container (Clean 3D Card with Zero Text) ================= */}
-                  <div className="relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
+                  <div className="touch-product-gallery-host relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
                     {/* Model Image (Visible by default) */}
                     <img
                       src={optimizeCloudinaryUrl(item.modelImage, 600)}
                       alt={item.category}
-                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
-                        isActive
-                          ? 'opacity-0 scale-95'
-                          : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'
-                      }`}
+                      className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${isActive ? 'opacity-0 scale-95' : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'}`}
                       loading="lazy"
                       decoding="async"
                     />
@@ -244,7 +242,7 @@ export const NewArrivals: React.FC = () => {
                       <img
                         src={optimizeCloudinaryUrl(item.dressImage, 600)}
                         alt={`${item.category} gallery image`}
-                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
+                        className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
                           isActive
                             ? 'opacity-100 scale-100'
                             : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
@@ -252,6 +250,8 @@ export const NewArrivals: React.FC = () => {
                         decoding="async"
                       />
                     )}
+                    <TouchProductGallery images={item.images} alt={item.category} eager={idx === 0} fadeMs={500} />
+                    {item.tag && <span className="touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
                     <div
@@ -265,7 +265,7 @@ export const NewArrivals: React.FC = () => {
 
                     {/* Shop Now Button (Appears on Hover / Touch at Bottom of Photo) */}
                     <div
-                      className={`absolute bottom-3 inset-x-3 transition-all duration-300 ease-in-out ${
+                      className={`absolute bottom-3 inset-x-3 z-10 transition-all duration-300 ease-in-out ${
                         isActive
                           ? 'opacity-100 translate-y-0'
                           : 'opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none group-hover:pointer-events-auto'
@@ -295,7 +295,7 @@ export const NewArrivals: React.FC = () => {
                       {item.category}
                     </span>
 
-                    {item.tag && <span className="mt-1 text-[10px] font-semibold tracking-wide text-[#8c6b3e] uppercase">{item.tag}</span>}
+                    {item.tag && <span className="new-arrival-text-badge mt-1 text-[10px] font-semibold tracking-wide text-[#8c6b3e] uppercase">{item.tag}</span>}
                     {/* Price Row: Current Price + Strikethrough Original + Green Discount */}
                     {(item.price || item.originalPrice || item.discount) && <div className="flex items-center gap-2 mt-1">
                       {item.price && <span className="text-[13px] sm:text-[14px] font-bold text-[#1a1a1a]">{item.price}</span>}
