@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { NAV_CATEGORIES } from '../data';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useHomepageCatalog } from '../services/homepageCatalog';
+import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
@@ -8,21 +9,16 @@ import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, M
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('WOMEN');
+  const { categories, products } = useHomepageCatalog();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
   const { totalCount, openCart } = useCart();
   const { user } = useAuth();
   const { openAuthModal } = useAuthModal();
-
-  const mobileCategories = [
-    { title: 'Kurta Sets', slug: 'kurtas-sets' },
-    { title: 'Lehengas', slug: 'lehengas' },
-    { title: 'Sarees', slug: 'sarees' },
-    { title: 'Gowns', slug: 'gowns' },
-    { title: 'Dresses', slug: 'dresses' },
-    { title: 'Sharara Sets', slug: 'sharara-sets' },
-    { title: 'Anarkalis', slug: 'anarkalis' },
-    { title: 'Indo-Western', slug: 'indo-western' }
-  ];
+  const searchResults = searchQuery.trim()
+    ? products.filter((product) => `${product.name} ${product.brand} ${product.designer}`.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6)
+    : [];
 
   return (
     <>
@@ -72,30 +68,16 @@ export const HeaderMobile: React.FC = () => {
         {/* Horizontal Category Switcher Strip */}
         <div className="overflow-x-auto scrollbar-none border-t border-gray-100 flex px-2 bg-white">
           <ul className="flex text-xs font-normal text-[#333333] whitespace-nowrap">
-            {NAV_CATEGORIES.map((cat, idx) => {
-              const isActive = activeTab === cat.title;
+            {categories.map((cat) => {
+              const isActive = location.pathname.includes(cat.slug);
               return (
-                <li key={idx} className="relative px-3 py-2 cursor-pointer">
-                  <button
-                    onClick={() => setActiveTab(cat.title)}
-                    className={`${
+                <li key={cat.slug} className="relative px-3 py-2 cursor-pointer">
+                  <Link to={`/collection/women/${cat.slug}`} className={`${
                       isActive ? 'text-black font-semibold' : 'text-gray-600'
                     }`}
                   >
-                    {cat.title === 'WOMEN'
-                      ? 'Women'
-                      : cat.title === 'MEN'
-                      ? 'Men'
-                      : cat.title === 'KIDS'
-                      ? 'Kids'
-                      : cat.title === 'JEWELLERY'
-                      ? 'Jewellery'
-                      : cat.title === 'ACCESSORIES'
-                      ? 'Accessories'
-                      : cat.title === 'KYRAASTYLE EDITORIALS'
-                      ? 'Kyraastyle Editorials'
-                      : "What's Next?"}
-                  </button>
+                    {cat.name || cat.title || cat.slug}
+                  </Link>
                   {isActive && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-black" />
                   )}
@@ -107,16 +89,31 @@ export const HeaderMobile: React.FC = () => {
 
         {/* Mobile Search Bar */}
         <div className="px-3 pb-2 pt-1 border-b border-gray-100">
-          <div className="flex items-center bg-[#f5f5f5] rounded-xs px-3 py-1.5 border border-transparent focus-within:border-black transition-colors">
+          <div className="relative flex items-center bg-[#f5f5f5] rounded-xs px-3 py-1.5 border border-transparent focus-within:border-black transition-colors">
             <Search className="w-4 h-4 mr-2.5 text-gray-400 flex-shrink-0" />
             <input
               type="search"
               placeholder="Search for products, brands and more"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && searchResults[0]) {
+                  event.preventDefault();
+                  setSearchQuery('');
+                  navigate(`/product/${searchResults[0].slug}`);
+                }
+              }}
               className="w-full text-xs placeholder:text-gray-400 bg-transparent focus:outline-none"
             />
             <button className="flex items-center pl-2 ml-1 border-l border-gray-300 flex-shrink-0">
               <Camera className="w-4 h-3.5 text-gray-500" />
             </button>
+            {searchResults.length > 0 && <div className="absolute left-0 right-0 top-full z-[130] mt-1 max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl">
+              {searchResults.map((product) => <Link key={product.id} to={`/product/${product.slug}`} onClick={() => setSearchQuery('')} className="flex items-center gap-3 rounded-md p-2 text-left hover:bg-gray-50">
+                <img src={optimizeCloudinaryUrl(product.images[0], 600)} alt={product.name} loading="lazy" className="h-12 w-10 rounded-sm object-cover" />
+                <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-900">{product.name}</span><span className="block truncate text-[10px] text-gray-500">{product.designer}</span></span>
+              </Link>)}
+            </div>}
           </div>
         </div>
       </header>
@@ -165,16 +162,16 @@ export const HeaderMobile: React.FC = () => {
               <div className="px-4 py-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
                 Shop By Category
               </div>
-              {mobileCategories.map((cat, i) => (
+              {categories.map((cat) => (
                 <Link
-                  key={i}
+                  key={cat.slug}
                   to={`/collection/women/${cat.slug}`}
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-between px-4 py-3 text-sm text-gray-800 hover:bg-gray-50 border-b border-gray-100 transition-colors"
                 >
-                  <span className="font-medium text-gray-900">{cat.title}</span>
+                    <span className="font-medium text-gray-900">{cat.name || cat.title || cat.slug}</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">10 Items</span>
+                    <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full">{products.filter((product) => product.category === cat.slug).length} Items</span>
                     <ChevronRight className="w-4 h-4 text-gray-400" />
                   </div>
                 </Link>

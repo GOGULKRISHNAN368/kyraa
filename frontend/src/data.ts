@@ -1,18 +1,5 @@
 // Kyraastyle Luxury E-Commerce Data
 
-export const PRIMARY_NAV = [
-  { name: "Kurta Sets", url: "/collection/women/kurtas-sets" },
-  { name: "Lehengas", url: "/collection/women/lehengas" },
-  { name: "Sarees", url: "/collection/women/sarees" },
-  { name: "Gowns", url: "/collection/women/gowns" },
-  { name: "Dresses", url: "/collection/women/dresses" },
-  { name: "Sharara Sets", url: "/collection/women/sharara-sets" },
-  { name: "Anarkalis", url: "/collection/women/anarkalis" },
-  { name: "Indo-Western", url: "/collection/women/indo-western" },
-  { name: "Virtual Atelier", url: "/#bespoke-atelier" },
-  { name: "On Sale", url: "/collection/women/sarees", isSale: true }
-];
-
 export const SPOTLIGHT_DESIGNERS = [
   { name: "Tarun Tahiliani", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1793792699532wedding-stories-by-aza.jpg", link: "/designers/tarun-tahiliani" },
   { name: "Anita Dongre", image: "https://static3.azafashions.com/uploads/landing_page_section_content_image/1792757722907festive-state-of-mind-women.jpg", link: "/designers/anita-dongre" },

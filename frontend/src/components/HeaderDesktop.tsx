@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PRIMARY_NAV } from '../data';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
@@ -14,6 +14,12 @@ export const HeaderDesktop: React.FC = () => {
   const { totalCount, openCart } = useCart();
   const { user, logout } = useAuth();
   const { openAuthModal } = useAuthModal();
+  const { categories } = useHomepageCatalog();
+  const primaryNav = [
+    ...categories.map((category) => ({ name: category.name || category.title || category.slug, url: `/collection/women/${category.slug}` })),
+    { name: 'Virtual Atelier', url: '/#bespoke-atelier' },
+    { name: 'On Sale', url: '/collection/women/sarees', isSale: true }
+  ];
 
   return (
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
@@ -134,7 +140,7 @@ export const HeaderDesktop: React.FC = () => {
       <nav className="border-t border-gray-100 relative">
         <div className="wrapperContainer flex items-center justify-center">
           <ul className="flex items-center justify-center gap-x-5 xl:gap-x-6 h-9 text-xs xl:text-[13px] font-normal">
-            {PRIMARY_NAV.map((nav, idx) => (
+            {primaryNav.map((nav, idx) => (
               <li
                 key={idx}
                 onMouseEnter={() => setActiveDropdown(nav.name)}
@@ -144,7 +150,7 @@ export const HeaderDesktop: React.FC = () => {
                 <Link
                   to={nav.url}
                   className={`flex items-center gap-1 transition-colors ${
-                    nav.isSale
+                    ('isSale' in nav && nav.isSale)
                       ? 'text-[#c04c36] font-medium'
                       : 'text-gray-800 hover:text-black'
                   }`}

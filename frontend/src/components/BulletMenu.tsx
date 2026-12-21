@@ -4,13 +4,13 @@ import { useHomepageCatalog } from '../services/homepageCatalog';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 
 export const BulletMenu: React.FC = () => {
-  const { categories, products } = useHomepageCatalog();
+  const { categories } = useHomepageCatalog();
   const items = categories.map((category) => ({
     id: category.slug,
     title: category.name || category.title || category.slug,
     url: `/collection/women/${category.slug}`,
-    image: products.find((product) => product.category === category.slug)?.images[0] || '',
-    alt: products.find((product) => product.category === category.slug)?.name || category.name || category.slug
+    image: category.heroImage || '',
+    alt: category.name || category.title || category.slug
   })).filter((item) => item.image);
   if (!items.length) return null;
   return (

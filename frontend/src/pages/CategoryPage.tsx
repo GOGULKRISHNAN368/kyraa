@@ -16,12 +16,9 @@ import {
   ChevronUp,
   RotateCcw
 } from 'lucide-react';
-import {
-  getProductsByCategory,
-  getCategoryMeta,
-  CATEGORIES
-} from '../data/productsData';
 import { productService } from '../services/productService';
+import { useHomepageCatalog } from '../services/homepageCatalog';
+import { TouchProductGallery } from '../components/common/TouchProductGallery';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
@@ -36,23 +33,22 @@ export const CategoryPage: React.FC = () => {
   const { category = 'lehengas' } = useParams<{ category: string }>();
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
+  const { categories } = useHomepageCatalog();
 
   // Category Metadata
   const currentCategory = useMemo(() => {
-    return getCategoryMeta(category) || CATEGORIES[1];
-  }, [category]);
+    const meta = categories.find((item) => item.slug === category);
+    return { slug: category, title: meta?.name || meta?.title || category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()), description: meta?.description || '' };
+  }, [category, categories]);
 
-  const [rawProducts, setRawProducts] = useState<Product[]>(() =>
-    getProductsByCategory(currentCategory.slug)
-  );
+  const [rawProducts, setRawProducts] = useState<Product[]>([]);
 
   // Sync with MongoDB backend API
   React.useEffect(() => {
     let isMounted = true;
+    setRawProducts([]);
     productService.getProducts({ category: currentCategory.slug }).then((items) => {
-      if (isMounted && items && items.length > 0) {
-        setRawProducts(items);
-      }
+      if (isMounted) setRawProducts(items);
     });
     return () => {
       isMounted = false;
@@ -277,7 +273,7 @@ export const CategoryPage: React.FC = () => {
           {/* Minimalist Horizontal Category Tabs (Underline Style) */}
           <div className="mt-6 border-b border-gray-200 overflow-x-auto scrollbar-none">
             <nav className="flex items-center gap-6 sm:gap-8 min-w-max text-xs sm:text-sm">
-              {CATEGORIES.map((cat) => {
+              {categories.map((cat) => {
                 const isActive = cat.slug === currentCategory.slug;
                 return (
                   <button
@@ -292,7 +288,7 @@ export const CategoryPage: React.FC = () => {
                         : 'border-transparent text-gray-500 hover:text-black hover:border-gray-300'
                     }`}
                   >
-                    {cat.title}
+                    {cat.name || cat.title || cat.slug}
                   </button>
                 );
               })}
@@ -615,34 +611,35 @@ export const CategoryPage: React.FC = () => {
                         className="group flex flex-col cursor-pointer select-none"
                       >
                         {/* Image Container with Tall Portrait Aspect Ratio & Clean Hover Swap */}
-                        <div className="relative aspect-[1/1.45] bg-[#f5f5f5] overflow-hidden rounded-xs">
+                        <div className="touch-product-gallery-host relative aspect-[1/1.45] bg-[#f5f5f5] overflow-hidden rounded-xs">
                           <Link to={`/product/${product.slug}`} className="block w-full h-full">
                             {/* Primary Image */}
                             <img
-                              src={optimizeCloudinaryUrl(product.images[0], 720)}
+                              src={optimizeCloudinaryUrl(product.images[0], 600)}
                               alt={product.name}
                               loading={isAboveFold ? 'eager' : 'lazy'}
                               fetchPriority={idx === 0 ? 'high' : undefined}
                               decoding="async"
-                              className="w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
+                              className="touch-product-desktop-image w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
                             />
 
                             {/* Secondary Image on Hover (deferred until interaction) */}
                             {revealedHover[product.id] && (
                               <img
-                                src={optimizeCloudinaryUrl(product.clothImage || product.images[1] || product.images[0], 720)}
+                                src={optimizeCloudinaryUrl(product.clothImage || product.images[1] || product.images[0], 600)}
                                 alt={`${product.name} alternate view`}
                                 decoding="async"
-                                className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
+                                className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
                               />
                             )}
+                            <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={idx === 0} fadeMs={500} />
                           </Link>
 
                           {/* Tag / Badge */}
                           {product.tag && (
-                            <div className="absolute top-2.5 left-2.5 pointer-events-none z-10">
+                            <div className="mobile-product-badge-wrap absolute top-2.5 left-2.5 pointer-events-none z-10">
                               <span
-                                className={`px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
+                                className={`mobile-product-badge px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
                                   product.tag === 'BESTSELLER'
                                     ? 'bg-black text-white'
                                     : product.tag === 'READY TO SHIP'

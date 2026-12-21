@@ -1,7 +1,10 @@
 import React from 'react';
 import { InstagramIcon, FacebookIcon, TwitterIcon, YoutubeIcon } from './SocialIcons';
+import { Link } from 'react-router-dom';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 
 export const Footer: React.FC = () => {
+  const { categories } = useHomepageCatalog();
   return (
     <footer className="bg-[#fbfbfb] border-t border-gray-300 pt-12 pb-8 text-gray-700">
       <div className="wrapperContainer">
@@ -51,13 +54,7 @@ export const Footer: React.FC = () => {
               Top Categories
             </h4>
             <ul className="space-y-2 text-xs font-light text-gray-600">
-              <li><a href="/collection/women/kurta-sets" className="hover:text-black transition-colors">Kurta Sets</a></li>
-              <li><a href="/collection/women/lehengas" className="hover:text-black transition-colors">Lehengas</a></li>
-              <li><a href="/collection/women/sarees" className="hover:text-black transition-colors">Sarees</a></li>
-              <li><a href="/collection/women/gowns" className="hover:text-black transition-colors">Gowns &amp; Dresses</a></li>
-              <li><a href="/collection/men" className="hover:text-black transition-colors">Men's Sherwanis</a></li>
-              <li><a href="/collection/jewellery" className="hover:text-black transition-colors">Bridal Jewellery</a></li>
-              <li><a href="/ready-to-ship" className="hover:text-black transition-colors">Ready to Ship</a></li>
+              {categories.map((category) => <li key={category.slug}><Link to={`/collection/women/${category.slug}`} className="hover:text-black transition-colors">{category.name || category.title || category.slug}</Link></li>)}
             </ul>
           </div>
 

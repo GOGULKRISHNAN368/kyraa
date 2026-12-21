@@ -21,11 +21,6 @@ import {
   Clock,
   ArrowRight
 } from 'lucide-react';
-import {
-  getProductBySlug,
-  getRelatedProducts,
-  getAllProducts
-} from '../data/productsData';
 import { productService } from '../services/productService';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
 import { Product, ProductSize, ProductColor } from '../types/product';
@@ -35,33 +30,43 @@ import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
+import { TouchProductGallery } from '../components/common/TouchProductGallery';
 
 const RECENTLY_VIEWED_KEY = 'kyraa_recently_viewed_slugs';
+const EMPTY_PRODUCT: Product = {
+  id: '', slug: '', name: '', category: '', categoryTitle: '', designer: '', subtitle: '', price: 0, originalPrice: 0,
+  discountPercent: 0, rating: 0, reviewsCount: 0, images: [], sizes: [], colours: [], description: '', fabric: '', details: [],
+  specifications: [], washCare: '', fit: '', availability: 'In Stock', occasion: 'Casual'
+};
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
 
-  const [product, setProduct] = useState<Product>(() =>
-    getProductBySlug(slug || '') || getAllProducts()[0]
-  );
+  const [product, setProduct] = useState<Product>(EMPTY_PRODUCT);
+  const [productLoaded, setProductLoaded] = useState(false);
+  const [productFound, setProductFound] = useState(false);
   const [apiRelated, setApiRelated] = useState<Product[] | null>(null);
 
   // Sync with MongoDB backend API
   useEffect(() => {
     let isMounted = true;
+    setProductLoaded(false);
+    setProductFound(false);
+    setProduct(EMPTY_PRODUCT);
+    setApiRelated(null);
     if (slug) {
       productService.getProductBySlug(slug).then((fetched) => {
+        if (isMounted) setProductLoaded(true);
         if (isMounted && fetched) {
           setProduct(fetched);
+          setProductFound(true);
           productService.getRelatedProducts(fetched.id, 8).then((rel) => {
-            if (isMounted && rel && rel.length > 0) {
-              setApiRelated(rel);
-            }
+            if (isMounted) setApiRelated(rel);
           });
         }
-      });
+      }).catch(() => { if (isMounted) setProductLoaded(true); });
     }
     return () => {
       isMounted = false;
@@ -102,6 +107,7 @@ export const ProductDetailPage: React.FC = () => {
 
   // Reset states when slug changes
   useEffect(() => {
+    if (!productLoaded) return;
     setSelectedImageIndex(0);
     setSelectedSize(null);
     setSizeError(false);
@@ -118,21 +124,20 @@ export const ProductDetailPage: React.FC = () => {
       slugs = [product.slug, ...slugs.filter((s) => s !== product.slug)].slice(0, 8);
       localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(slugs));
 
-      const recentProds = slugs
-        .filter((s) => s !== product.slug)
-        .map((s) => getProductBySlug(s))
-        .filter(Boolean) as Product[];
-      setRecentlyViewed(recentProds.slice(0, 4));
+      let active = true;
+      void Promise.all(slugs.filter((s) => s !== product.slug).slice(0, 4).map((recentSlug) => productService.getProductBySlug(recentSlug)))
+        .then((items) => { if (active) setRecentlyViewed(items.filter((item): item is Product => Boolean(item))); });
+      return () => { active = false; };
     } catch (e) {
       console.error('Error tracking recently viewed', e);
     }
-  }, [product]);
+  }, [product, productLoaded]);
 
-  // Related products (from MongoDB backend API with local fallback)
+  // Related products from the public API.
   const relatedProducts = useMemo(() => {
     if (apiRelated && apiRelated.length > 0) return apiRelated;
-    return getRelatedProducts(product, 8);
-  }, [apiRelated, product]);
+    return apiRelated || [];
+  }, [apiRelated]);
 
   // Image zoom tracking
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -224,6 +229,18 @@ export const ProductDetailPage: React.FC = () => {
   const toggleAccordion = (name: string) => {
     setOpenAccordion((prev) => (prev === name ? '' : name));
   };
+
+  if (!productLoaded || !productFound) return (
+    <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
+      <TopStrip />
+      <HeaderDesktop />
+      <HeaderMobile />
+      <main className="wrapperContainer flex-1 py-16 text-center text-sm text-gray-500" role="status">
+        {productLoaded ? 'Product unavailable.' : 'Loading product…'}
+      </main>
+      <Footer />
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1a1a1a]">
@@ -763,16 +780,17 @@ export const ProductDetailPage: React.FC = () => {
                     to={`/product/${rel.slug}`}
                     className="group bg-white rounded-lg overflow-hidden border border-gray-100 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col"
                   >
-                    <div className="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
+                    <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
                         src={optimizeCloudinaryUrl(rel.images[0], 600)}
                         alt={rel.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        className="touch-product-desktop-image w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
+                      <TouchProductGallery images={rel.images} alt={rel.name} eager={false} fadeMs={500} />
                       {rel.tag && (
-                        <span className="absolute top-2 left-2 bg-[#1a1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-xs uppercase">
+                        <span className="mobile-product-badge absolute top-2 left-2 bg-[#1a1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-xs uppercase">
                           {rel.tag}
                         </span>
                       )}
@@ -834,14 +852,15 @@ export const ProductDetailPage: React.FC = () => {
                     to={`/product/${item.slug}`}
                     className="group bg-white rounded-lg overflow-hidden border border-gray-100 shadow-xs hover:shadow-lg transition-all flex flex-col"
                   >
-                    <div className="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
+                    <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
                         src={optimizeCloudinaryUrl(item.images[0], 600)}
                         alt={item.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                        className="touch-product-desktop-image w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       />
+                      <TouchProductGallery images={item.images} alt={item.name} fadeMs={300} />
                     </div>
                     <div className="p-3">
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block line-clamp-1">

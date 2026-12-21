@@ -2,16 +2,6 @@ import { Product, CategoryMeta } from '../types/product';
 import { API_BASE_URL, apiUrl } from './apiConfig';
 import PRODUCT_BADGES from '../../../shared/productBadges.json';
 
-type LocalProductsModule = typeof import('../data/productsData');
-let localProductsPromise: Promise<LocalProductsModule> | null = null;
-
-function loadLocalProductsData(): Promise<LocalProductsModule> {
-  if (!localProductsPromise) {
-    localProductsPromise = import('../data/productsData');
-  }
-  return localProductsPromise;
-}
-
 export interface ProductFilterParams {
   category?: string;
   collection?: 'best-sellers' | 'new-arrivals' | 'featured';
@@ -174,7 +164,7 @@ export const productService = {
       }
 
       const response = await fetch(url.toString(), {
-        headers: { 'Accept': 'application/json' }
+        headers: { 'Accept': 'application/json' }, cache: 'no-store'
       });
 
       if (!response.ok) {
@@ -186,15 +176,9 @@ export const productService = {
         return result.data.map(normalizeProduct);
       }
     } catch (err) {
-      console.warn('[ProductService] Backend API unreachable, using local data fallback:', err);
+      console.warn('[ProductService] Backend API unreachable:', err);
     }
-
-    // Graceful fallback to existing local dataset (loaded lazily only if API is unreachable)
-    const localData = await loadLocalProductsData();
-    if (params?.category) {
-      return localData.getProductsByCategory(params.category);
-    }
-    return localData.PRODUCTS;
+    return [];
   },
 
   /**
@@ -209,7 +193,7 @@ export const productService = {
       url.searchParams.append('limit', '20');
 
       const response = await fetch(url.toString(), {
-        headers: { 'Accept': 'application/json' }
+        headers: { 'Accept': 'application/json' }, cache: 'no-store'
       });
 
       if (response.ok) {
@@ -230,6 +214,7 @@ export const productService = {
   async getNewArrivals(): Promise<Product[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/products/collections/new-arrivals?limit=20`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -251,6 +236,7 @@ export const productService = {
   async getFeaturedProducts(): Promise<Product[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/products/collections/featured?limit=12`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -272,6 +258,7 @@ export const productService = {
   async getProductBySlug(slug: string): Promise<Product | undefined> {
     try {
       const response = await fetch(`${API_BASE_URL}/products/slug/${encodeURIComponent(slug)}`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -282,11 +269,9 @@ export const productService = {
         }
       }
     } catch (err) {
-      console.warn(`[ProductService] Failed to fetch product '${slug}' from API, falling back:`, err);
+      console.warn(`[ProductService] Failed to fetch product '${slug}' from API:`, err);
     }
-
-    const localData = await loadLocalProductsData();
-    return localData.getProductBySlug(slug);
+    return undefined;
   },
 
   /**
@@ -295,6 +280,7 @@ export const productService = {
   async getRelatedProducts(productId: string, limit = 8): Promise<Product[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(productId)}/related?limit=${limit}`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -305,16 +291,9 @@ export const productService = {
         }
       }
     } catch (err) {
-      console.warn('[ProductService] Failed to fetch related products from API, falling back:', err);
+      console.warn('[ProductService] Failed to fetch related products from API:', err);
     }
-
-    const localData = await loadLocalProductsData();
-    const currentLocal =
-      localData.getProductBySlug(productId) || localData.PRODUCTS.find((p) => p.id === productId);
-    if (currentLocal) {
-      return localData.getRelatedProducts(currentLocal, limit);
-    }
-    return localData.PRODUCTS.slice(0, limit);
+    return [];
   },
 
   /**
@@ -323,6 +302,7 @@ export const productService = {
   async getCategories(): Promise<CategoryMeta[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/categories`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -337,16 +317,14 @@ export const productService = {
             description: c.description || '',
             displayOrder: c.displayOrder || 0,
             isActive: c.isActive !== false,
-            itemCount: c.itemCount || 10
+            itemCount: c.itemCount || 0
           }));
         }
       }
     } catch (err) {
-      console.warn('[ProductService] Failed to fetch categories from API, falling back:', err);
+      console.warn('[ProductService] Failed to fetch categories from API:', err);
     }
-
-    const localData = await loadLocalProductsData();
-    return localData.CATEGORIES;
+    return [];
   },
 
   /**
@@ -355,6 +333,7 @@ export const productService = {
   async getCategoryBySlug(slug: string): Promise<CategoryMeta | undefined> {
     try {
       const response = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(slug)}`, {
+        cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
 
@@ -366,15 +345,13 @@ export const productService = {
             title: result.data.title,
             heroImage: result.data.heroImage,
             description: result.data.description,
-            itemCount: result.data.itemCount || 10
+            itemCount: result.data.itemCount || 0
           };
         }
       }
     } catch (err) {
-      console.warn(`[ProductService] Failed to fetch category '${slug}' from API, falling back:`, err);
+      console.warn(`[ProductService] Failed to fetch category '${slug}' from API:`, err);
     }
-
-    const localData = await loadLocalProductsData();
-    return localData.getCategoryMeta(slug);
+    return undefined;
   }
 };

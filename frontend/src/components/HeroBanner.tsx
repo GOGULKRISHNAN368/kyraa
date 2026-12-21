@@ -28,7 +28,7 @@ export const HeroBanner: React.FC = () => {
     let active = true;
     const fetchBanners = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/banners`, { headers: { Accept: 'application/json' } });
+        const response = await fetch(`${API_BASE_URL}/banners`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
         if (!active) return;

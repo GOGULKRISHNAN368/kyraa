@@ -265,6 +265,8 @@ exports.getProductById = async (req, res, next) => {
   try {
     const { id } = req.params;
     let product = await Product.findOne({
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') },
       $or: [
         { productId: id },
         { slug: id.toLowerCase() }
@@ -272,7 +274,11 @@ exports.getProductById = async (req, res, next) => {
     }).lean();
 
     if (!product && id.match(/^[0-9a-fA-F]{24}$/)) {
-      product = await Product.findById(id).lean();
+      product = await Product.findOne({
+        _id: id,
+        status: 'active',
+        category: { $in: await Category.find({ isActive: true }).distinct('slug') }
+      }).lean();
     }
 
     if (!product) {
@@ -299,6 +305,8 @@ exports.getProductBySlug = async (req, res, next) => {
     const cleanSlug = slug.toLowerCase().trim();
 
     const product = await Product.findOne({
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') },
       $or: [
         { slug: cleanSlug },
         { productId: cleanSlug }
@@ -353,14 +361,17 @@ exports.getCategoryProducts = async (req, res, next) => {
 exports.getBestSellers = async (req, res, next) => {
   try {
     const { category, limit = 20 } = req.query;
+    const activeCategorySlugs = await Category.find({ isActive: true }).distinct('slug');
     const query = {
       'collections.isBestSeller': true,
       status: 'active',
-      category: { $in: await Category.find({ isActive: true }).distinct('slug') }
+      category: { $in: activeCategorySlugs }
     };
 
     if (category && category !== 'all') {
-      query.category = normalizeCategorySlug(category);
+      const normalized = normalizeCategorySlug(category);
+      if (activeCategorySlugs.includes(normalized)) query.category = normalized;
+      else query._id = { $exists: false };
     }
 
     const products = await Product.find(query)
@@ -438,6 +449,8 @@ exports.getRelatedProducts = async (req, res, next) => {
     const limit = parseInt(req.query.limit, 10) || 8;
 
     const currentProduct = await Product.findOne({
+      status: 'active',
+      category: { $in: await Category.find({ isActive: true }).distinct('slug') },
       $or: [{ productId: id }, { slug: id.toLowerCase() }]
     }).lean();
 
