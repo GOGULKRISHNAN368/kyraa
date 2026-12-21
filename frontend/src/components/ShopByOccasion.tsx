@@ -1,46 +1,60 @@
 import React from 'react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 
 interface OccasionCard {
   title: string;
-  image: string;
+  imageKey: string;
   link: string;
 }
 
 const OCCASIONS: Record<string, OccasionCard> = {
   suits: {
     title: 'Celebration Suits',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869958/kyraastyle/occasions/celebration_suits.jpg',
+    imageKey: 'celebrationSuits',
     link: '/collection/women/kurta-sets'
   },
   bridesmaid: {
     title: 'The Bridesmaid Collective',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869957/kyraastyle/occasions/bridesmaid_collective.jpg',
+    imageKey: 'bridesmaidCollective',
     link: '/wedding'
   },
   shades: {
     title: 'The Shades of Celebration',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869962/kyraastyle/occasions/shades_of_celebration.jpg',
+    imageKey: 'shadesOfCelebration',
     link: '/the-festive-shop'
   },
   wedding: {
     title: 'Wedding',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869963/kyraastyle/occasions/wedding.jpg',
+    imageKey: 'wedding',
     link: '/wedding'
   },
   reception: {
     title: 'Reception',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869959/kyraastyle/occasions/reception.jpg',
+    imageKey: 'reception',
     link: '/collection/women/lehengas'
   },
   sangeet: {
     title: 'Sangeet',
-    image: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869960/kyraastyle/occasions/sangeet.jpg',
+    imageKey: 'sangeet',
     link: '/collection/women/lehengas'
   }
 };
 
 export const ShopByOccasion: React.FC = () => {
+  const { products, categories, occasionImages } = useHomepageCatalog();
+  const mixedProducts = interleaveProductsByCategory(products, categories, Object.keys(OCCASIONS).length);
+  const usedProductIds = new Set<string>();
+  const cards = Object.fromEntries(Object.entries(OCCASIONS).map(([key, occasion], index) => {
+    const configuredImage = occasionImages[occasion.imageKey];
+    const configuredProduct = configuredImage && products.find((item) => !usedProductIds.has(item.id) && item.images.includes(configuredImage));
+    const product = configuredProduct || mixedProducts.find((item) => !usedProductIds.has(item.id));
+    if (product) usedProductIds.add(product.id);
+    const image = configuredProduct ? configuredImage : product?.images[0] || '';
+    return [key, { ...occasion, image, alt: product?.name || occasion.title }];
+  })) as Record<string, OccasionCard & { image: string; alt: string }>;
+  if (mixedProducts.length < Object.keys(OCCASIONS).length || Object.values(cards).some((card) => !card.image)) return null;
+
   return (
     <section className="py-7 sm:py-10 lg:py-14 bg-white relative overflow-hidden" id="shop-by-occasion">
       <div className="wrapperContainer">
@@ -57,12 +71,12 @@ export const ShopByOccasion: React.FC = () => {
           {/* Column 1: Celebration Suits (Tall - Full Height of Both Rows) */}
           <div className="col-span-4 h-full">
             <a
-              href={OCCASIONS.suits.link}
+              href={cards.suits.link}
               className="group relative w-full h-full block rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={optimizeCloudinaryUrl(OCCASIONS.suits.image, 800)}
-                alt={OCCASIONS.suits.title}
+                src={optimizeCloudinaryUrl(cards.suits.image, 600)}
+                alt={cards.suits.alt}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -73,12 +87,12 @@ export const ShopByOccasion: React.FC = () => {
           {/* Column 2: The Bridesmaid Collective (Top) & Wedding (Bottom) */}
           <div className="col-span-4 flex flex-col gap-3 h-full">
             <a
-              href={OCCASIONS.bridesmaid.link}
+              href={cards.bridesmaid.link}
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={optimizeCloudinaryUrl(OCCASIONS.bridesmaid.image, 800)}
-                alt={OCCASIONS.bridesmaid.title}
+                src={optimizeCloudinaryUrl(cards.bridesmaid.image, 600)}
+                alt={cards.bridesmaid.alt}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -86,12 +100,12 @@ export const ShopByOccasion: React.FC = () => {
             </a>
 
             <a
-              href={OCCASIONS.wedding.link}
+              href={cards.wedding.link}
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={optimizeCloudinaryUrl(OCCASIONS.wedding.image, 800)}
-                alt={OCCASIONS.wedding.title}
+                src={optimizeCloudinaryUrl(cards.wedding.image, 600)}
+                alt={cards.wedding.alt}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -102,12 +116,12 @@ export const ShopByOccasion: React.FC = () => {
           {/* Column 3: The Shades of Celebration (Top) & [Reception + Sangeet] (Bottom) */}
           <div className="col-span-4 flex flex-col gap-3 h-full">
             <a
-              href={OCCASIONS.shades.link}
+              href={cards.shades.link}
               className="group relative w-full flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
             >
               <img
-                src={optimizeCloudinaryUrl(OCCASIONS.shades.image, 800)}
-                alt={OCCASIONS.shades.title}
+                src={optimizeCloudinaryUrl(cards.shades.image, 600)}
+                alt={cards.shades.alt}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -116,12 +130,12 @@ export const ShopByOccasion: React.FC = () => {
 
             <div className="flex gap-3 flex-1">
               <a
-                href={OCCASIONS.reception.link}
+                href={cards.reception.link}
                 className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.reception.image, 480)}
-                  alt={OCCASIONS.reception.title}
+                  src={optimizeCloudinaryUrl(cards.reception.image, 600)}
+                  alt={cards.reception.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -129,12 +143,12 @@ export const ShopByOccasion: React.FC = () => {
               </a>
 
               <a
-                href={OCCASIONS.sangeet.link}
+                href={cards.sangeet.link}
                 className="group relative flex-1 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.sangeet.image, 480)}
-                  alt={OCCASIONS.sangeet.title}
+                  src={optimizeCloudinaryUrl(cards.sangeet.image, 600)}
+                  alt={cards.sangeet.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -151,12 +165,12 @@ export const ShopByOccasion: React.FC = () => {
             {/* Left: Celebration Suits (Tall Card) */}
             <div className="col-span-6 h-full">
               <a
-                href={OCCASIONS.suits.link}
+                href={cards.suits.link}
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.suits.image, 600)}
-                  alt={OCCASIONS.suits.title}
+                  src={optimizeCloudinaryUrl(cards.suits.image, 600)}
+                  alt={cards.suits.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -167,12 +181,12 @@ export const ShopByOccasion: React.FC = () => {
             {/* Right: The Bridesmaid Collective (Top) & The Shades of Celebration (Bottom) */}
             <div className="col-span-6 flex flex-col gap-2.5 sm:gap-3 h-full">
               <a
-                href={OCCASIONS.bridesmaid.link}
+                href={cards.bridesmaid.link}
                 className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.bridesmaid.image, 600)}
-                  alt={OCCASIONS.bridesmaid.title}
+                  src={optimizeCloudinaryUrl(cards.bridesmaid.image, 600)}
+                  alt={cards.bridesmaid.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -180,12 +194,12 @@ export const ShopByOccasion: React.FC = () => {
               </a>
 
               <a
-                href={OCCASIONS.shades.link}
+                href={cards.shades.link}
                 className="group relative w-full flex-1 rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.shades.image, 600)}
-                  alt={OCCASIONS.shades.title}
+                  src={optimizeCloudinaryUrl(cards.shades.image, 600)}
+                  alt={cards.shades.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -199,12 +213,12 @@ export const ShopByOccasion: React.FC = () => {
             {/* Wedding: Takes 6 columns */}
             <div className="col-span-6 h-full">
               <a
-                href={OCCASIONS.wedding.link}
+                href={cards.wedding.link}
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.wedding.image, 600)}
-                  alt={OCCASIONS.wedding.title}
+                  src={optimizeCloudinaryUrl(cards.wedding.image, 600)}
+                  alt={cards.wedding.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -215,12 +229,12 @@ export const ShopByOccasion: React.FC = () => {
             {/* Reception: Takes 3 columns */}
             <div className="col-span-3 h-full">
               <a
-                href={OCCASIONS.reception.link}
+                href={cards.reception.link}
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.reception.image, 480)}
-                  alt={OCCASIONS.reception.title}
+                  src={optimizeCloudinaryUrl(cards.reception.image, 600)}
+                  alt={cards.reception.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"
@@ -231,12 +245,12 @@ export const ShopByOccasion: React.FC = () => {
             {/* Sangeet: Takes 3 columns */}
             <div className="col-span-3 h-full">
               <a
-                href={OCCASIONS.sangeet.link}
+                href={cards.sangeet.link}
                 className="group relative w-full h-full block rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
               >
                 <img
-                  src={optimizeCloudinaryUrl(OCCASIONS.sangeet.image, 480)}
-                  alt={OCCASIONS.sangeet.title}
+                  src={optimizeCloudinaryUrl(cards.sangeet.image, 600)}
+                  alt={cards.sangeet.alt}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700 ease-out"

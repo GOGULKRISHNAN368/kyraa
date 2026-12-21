@@ -18,12 +18,21 @@ import { adminBannerService } from '../services/api';
 import { BannerFormModal } from '../components/BannerFormModal';
 import { DeleteBannerModal } from '../components/DeleteBannerModal';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const OCCASION_FIELDS = [
+  ['celebrationSuits', 'Celebration Suits'], ['bridesmaidCollective', 'The Bridesmaid Collective'],
+  ['shadesOfCelebration', 'The Shades of Celebration'], ['wedding', 'Wedding'], ['reception', 'Reception'], ['sangeet', 'Sangeet']
+] as const;
+
 export const BannersPage: React.FC = () => {
   const [banners, setBanners] = useState<AdminBanner[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [occasionImages, setOccasionImages] = useState<Record<string, string>>({});
+  const [occasionOptions, setOccasionOptions] = useState<Array<{ url: string; label: string }>>([]);
+  const [savingOccasions, setSavingOccasions] = useState(false);
 
   // Modals
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -46,7 +55,34 @@ export const BannersPage: React.FC = () => {
 
   useEffect(() => {
     fetchBanners();
+    Promise.all([
+      fetch(`${API_BASE_URL}/homepage-settings`, { headers: { Accept: 'application/json' } }),
+      fetch(`${API_BASE_URL}/products?limit=200`, { headers: { Accept: 'application/json' } })
+    ]).then(async ([settingsResponse, productsResponse]) => {
+      if (!settingsResponse.ok || !productsResponse.ok) return;
+      const [settingsJson, productsJson] = await Promise.all([settingsResponse.json(), productsResponse.json()]);
+      setOccasionImages(settingsJson.data?.occasionImages || {});
+      const options = (productsJson.data || []).flatMap((product: any) => (product.images || []).map((image: any, index: number) => {
+        const url = typeof image === 'string' ? image : image?.url;
+        return url ? { url, label: `${product.name || 'Product'}${index ? ` — image ${index + 1}` : ''}` } : null;
+      }).filter(Boolean));
+      setOccasionOptions(options);
+    }).catch((error) => console.error('Failed to load occasion images:', error));
   }, []);
+
+  const saveOccasionImages = async () => {
+    setSavingOccasions(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/homepage-settings`, {
+        method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ occasionImages })
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) throw new Error(json.error || 'Failed to save occasion images');
+      showToast('Occasion images saved');
+    } catch (error: any) { showToast(error.message || 'Failed to save occasion images', 'error'); }
+    finally { setSavingOccasions(false); }
+  };
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToastMessage(message);
@@ -139,6 +175,27 @@ export const BannersPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <section className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900">Shop By Occasion Images</h2>
+          <p className="text-xs text-gray-500 mt-1">Choose a product image for an occasion card, or leave it automatic to use a mixed active product.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {OCCASION_FIELDS.map(([key, label]) => (
+            <label key={key} className="block text-xs font-medium text-gray-700">
+              {label}
+              <select value={occasionImages[key] || ''} onChange={(event) => setOccasionImages((current) => ({ ...current, [key]: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                <option value="">Automatic product image</option>
+                {occasionOptions.map((option, index) => <option key={`${option.url}-${index}`} value={option.url}>{option.label}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+        <button type="button" onClick={saveOccasionImages} disabled={savingOccasions} className="px-4 py-2 rounded-lg bg-[#6B1D2F] text-white text-sm font-semibold disabled:opacity-60">
+          {savingOccasions ? 'Saving…' : 'Save occasion images'}
+        </button>
+      </section>
 
       {/* Filters Toolbar */}
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
