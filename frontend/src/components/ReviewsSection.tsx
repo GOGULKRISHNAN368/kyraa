@@ -1,5 +1,6 @@
 import React from 'react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 
 export interface CustomerReview {
   name: string;
@@ -61,6 +62,9 @@ const CUSTOMER_REVIEWS: CustomerReview[] = [
 ];
 
 export const ReviewsSection: React.FC = () => {
+  const { products } = useHomepageCatalog();
+  const reviewImageProduct = products[0];
+  if (!reviewImageProduct?.images[0]) return null;
   // Duplicate reviews array to create seamless infinite loop
   const duplicatedReviews = [...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS];
 
@@ -74,8 +78,8 @@ export const ReviewsSection: React.FC = () => {
           <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-[380px] overflow-hidden bg-[#231f20] flex items-center justify-center">
             {/* Background Image */}
             <img
-              src={optimizeCloudinaryUrl('https://res.cloudinary.com/r3jgeild/image/upload/v1793869964/kyraastyle/reviews/review-image.png', 900)}
-              alt="Women wearing embroidered ethnic outfits"
+              src={optimizeCloudinaryUrl(reviewImageProduct.images[0], 600)}
+              alt={reviewImageProduct.name}
               className="absolute inset-0 w-full h-full object-cover object-top filter brightness-95"
               loading="lazy"
               decoding="async"

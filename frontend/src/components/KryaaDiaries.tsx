@@ -1,13 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 
 export interface LookbookPost {
   id: string;
   name: string;
   initials: string;
   followers: string;
-  mainImage: string;
-  thumbnails: string[];
   plusCount: number;
   likes: number;
   category: string;
@@ -17,18 +16,19 @@ export interface LookbookPost {
   timestamp: string;
 }
 
+interface LookbookPostMedia extends LookbookPost {
+  mainImage: string;
+  mainImageAlt: string;
+  thumbnails: string[];
+  thumbnailAlts: string[];
+}
+
 const LOOKBOOK_POSTS: LookbookPost[] = [
   {
     id: 'priya',
     name: 'Priya Dharshini',
     initials: 'PD',
     followers: '3,645 followers',
-    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
-    thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869789/kyraastyle/bestsellers/newarrival1.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869813/kyraastyle/bestsellers/white-kurti-set.webp'
-    ],
     plusCount: 31,
     likes: 1812,
     category: 'Chic Tops',
@@ -42,12 +42,6 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Kavya Lakshmi',
     initials: 'KL',
     followers: '3,084 followers',
-    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
-    thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869783/kyraastyle/bestsellers/black-kurti-set.webp',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg'
-    ],
     plusCount: 27,
     likes: 1248,
     category: 'Festive Glow',
@@ -61,12 +55,6 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Meenakshi Sundaram',
     initials: 'MS',
     followers: '2,716 followers',
-    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
-    thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869811/kyraastyle/bestsellers/pink-salwar-suit.webp',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg'
-    ],
     plusCount: 24,
     likes: 986,
     category: 'Everyday Chic',
@@ -80,12 +68,6 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Thenmozhi Rajan',
     initials: 'TR',
     followers: '4,152 followers',
-    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
-    thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869797/kyraastyle/bestsellers/newarrival4.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869791/kyraastyle/bestsellers/newarrival10.jpg'
-    ],
     plusCount: 25,
     likes: 2031,
     category: 'Evening Elegance',
@@ -99,12 +81,6 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
     name: 'Aarthi Karthik',
     initials: 'AK',
     followers: '1,978 followers',
-    mainImage: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif',
-    thumbnails: [
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869806/kyraastyle/bestsellers/newarrival8.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869799/kyraastyle/bestsellers/newarrival5.jpg',
-      'https://res.cloudinary.com/r3jgeild/image/upload/v1793869793/kyraastyle/bestsellers/newarrival2.jpg'
-    ],
     plusCount: 27,
     likes: 1574,
     category: 'Sparkle in Style',
@@ -116,19 +92,25 @@ const LOOKBOOK_POSTS: LookbookPost[] = [
 ];
 
 export const KryaaDiaries: React.FC = () => {
+  const { products, categories } = useHomepageCatalog();
+  const imageProducts = interleaveProductsByCategory(products, categories, LOOKBOOK_POSTS.length * 4);
+  const posts: LookbookPostMedia[] = LOOKBOOK_POSTS.map((post, index) => {
+    const media = imageProducts.slice(index * 4, index * 4 + 4);
+    return {
+      ...post,
+      mainImage: media[0]?.images[0] || '',
+      mainImageAlt: media[0]?.name || post.name,
+      thumbnails: media.slice(1).map((product) => product.images[0]),
+      thumbnailAlts: media.slice(1).map((product) => product.name)
+    };
+  });
   // Active index 2 corresponds to Meenakshi Sundaram as shown in user's screenshot!
   const [activeIndex, setActiveIndex] = useState(2);
-  const [selectedImages, setSelectedImages] = useState<Record<string, string>>({
-    priya: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869940/kyraastyle/Insta_Img/top1.avif',
-    kavya: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869931/kyraastyle/Insta_Img/Kurta1.avif',
-    meenakshi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869933/kyraastyle/Insta_Img/salwar1.avif',
-    thenmozhi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869927/kyraastyle/Insta_Img/Ethnic1.avif',
-    aarthi: 'https://res.cloudinary.com/r3jgeild/image/upload/v1793869936/kyraastyle/Insta_Img/Saree_Img1.avif'
-  });
+  const [selectedImages, setSelectedImages] = useState<Record<string, string>>({});
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>({});
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>(() => {
     const counts: Record<string, number> = {};
-    LOOKBOOK_POSTS.forEach((p) => {
+    posts.forEach((p) => {
       counts[p.id] = p.likes;
     });
     return counts;
@@ -137,6 +119,7 @@ export const KryaaDiaries: React.FC = () => {
   const [followingState, setFollowingState] = useState<Record<string, boolean>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
+  if (imageProducts.length < LOOKBOOK_POSTS.length * 4 || posts.some((post) => !post.mainImage || post.thumbnails.length !== 3)) return null;
 
   // Swipe support for touch devices
   const touchStartXRef = useRef<number | null>(null);
@@ -150,11 +133,11 @@ export const KryaaDiaries: React.FC = () => {
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % LOOKBOOK_POSTS.length);
+    setActiveIndex((prev) => (prev + 1) % posts.length);
   };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + LOOKBOOK_POSTS.length) % LOOKBOOK_POSTS.length);
+    setActiveIndex((prev) => (prev - 1 + posts.length) % posts.length);
   };
 
   const handleToggleLike = (postId: string) => {
@@ -175,7 +158,7 @@ export const KryaaDiaries: React.FC = () => {
     showToast(isCurrentlySaved ? 'Removed from saved looks' : 'Saved to your Kryaa wishlist');
   };
 
-  const handleToggleFollow = (post: LookbookPost) => {
+  const handleToggleFollow = (post: LookbookPostMedia) => {
     const isFollowing = !!followingState[post.id];
     setFollowingState((prev) => ({ ...prev, [post.id]: !isFollowing }));
     showToast(isFollowing ? `Unfollowed ${post.name}` : `Following ${post.name}`);
@@ -218,7 +201,7 @@ export const KryaaDiaries: React.FC = () => {
       <div className="hidden md:block relative w-full h-[580px] lg:h-[630px] overflow-hidden">
         {/* 5 Cards Positioned Dynamically */}
         <div className="relative w-full h-full max-w-[1400px] mx-auto">
-          {LOOKBOOK_POSTS.map((post, index) => {
+          {posts.map((post, index) => {
             // Calculate relative offset from activeIndex: -2, -1, 0, 1, 2
             let offset = index - activeIndex;
             if (offset > 2) offset -= 5;
@@ -357,8 +340,8 @@ export const KryaaDiaries: React.FC = () => {
                   {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
-                      src={optimizeCloudinaryUrl(currentMain, 640)}
-                      alt={post.name}
+                      src={optimizeCloudinaryUrl(currentMain, 600)}
+                      alt={post.mainImageAlt}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
                       loading="lazy"
                       decoding="async"
@@ -428,9 +411,9 @@ export const KryaaDiaries: React.FC = () => {
                             isCurrent ? 'ring-2 ring-black/70' : 'hover:opacity-90'
                           }`}
                         >
-                          <img
-                            src={optimizeCloudinaryUrl(thumb, 240)}
-                            alt=""
+                      <img
+                            src={optimizeCloudinaryUrl(thumb, 600)}
+                            alt={post.thumbnailAlts[tIdx]}
                             className="w-full h-full object-cover"
                             loading="lazy"
                             decoding="async"
@@ -596,7 +579,7 @@ export const KryaaDiaries: React.FC = () => {
         onTouchEnd={handleTouchEnd}
       >
         {(() => {
-          const post = LOOKBOOK_POSTS[activeIndex];
+          const post = posts[activeIndex];
           const currentMain = selectedImages[post.id] || post.mainImage;
           const isLiked = !!likedPosts[post.id];
           const isSaved = !!savedPosts[post.id];
@@ -668,8 +651,8 @@ export const KryaaDiaries: React.FC = () => {
                 {/* Column 1: Main Image */}
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
-                    src={optimizeCloudinaryUrl(currentMain, 640)}
-                    alt={post.name}
+                    src={optimizeCloudinaryUrl(currentMain, 600)}
+                    alt={post.mainImageAlt}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover"
@@ -725,8 +708,8 @@ export const KryaaDiaries: React.FC = () => {
                         className="relative flex-1 overflow-hidden bg-gray-200 cursor-pointer"
                       >
                         <img
-                          src={optimizeCloudinaryUrl(thumb, 240)}
-                          alt=""
+                          src={optimizeCloudinaryUrl(thumb, 600)}
+                          alt={post.thumbnailAlts[tIdx]}
                           loading="lazy"
                           decoding="async"
                           className="w-full h-full object-cover"
@@ -857,7 +840,7 @@ export const KryaaDiaries: React.FC = () => {
 
         {/* Mobile Pagination Indicator Dots */}
         <div className="flex items-center justify-center gap-1.5 mt-4">
-          {LOOKBOOK_POSTS.map((_, dotIdx) => {
+          {posts.map((_, dotIdx) => {
             const isActive = dotIdx === activeIndex;
             return (
               <button
