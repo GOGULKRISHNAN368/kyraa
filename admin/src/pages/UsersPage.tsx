@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { adminFetch, API_BASE_URL } from '../services/adminSession';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 
 type UserRow = { _id: string; fullName: string; email: string; mobile?: string; provider?: string; emailVerified?: boolean; createdAt?: string };
 export const UsersPage: React.FC = () => {

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { adminCategoryService } from '../services/api';
 import { AdminCategory } from '../types';
-import { adminFetch, API_BASE_URL } from '../services/adminSession';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 
 export const DashboardPage: React.FC = () => {
   const [categories, setCategories] = useState<AdminCategory[]>([]);

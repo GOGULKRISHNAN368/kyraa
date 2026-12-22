@@ -6,13 +6,12 @@ const addressController = require('../controllers/addressController');
 const orderController = require('../controllers/orderController');
 const paymentController = require('../controllers/paymentController');
 const adminController = require('../controllers/adminController');
-const { requireAdmin } = require('../middleware/requireAdmin');
 
 router.get('/payments/options', paymentController.paymentOptions);
-router.get('/admin/orders', requireAdmin, adminController.listAdminOrders);
-router.get('/admin/stats', requireAdmin, adminController.getAdminStats);
-router.patch('/admin/orders/:id/status', requireAdmin, adminController.updateAdminOrderStatus);
-router.get('/admin/users', requireAdmin, adminController.listAdminUsers);
+router.get('/admin/orders', adminController.listAdminOrders);
+router.get('/admin/stats', adminController.getAdminStats);
+router.patch('/admin/orders/:id/status', adminController.updateAdminOrderStatus);
+router.get('/admin/users', adminController.listAdminUsers);
 
 router.post('/bag/quote', bagController.quoteBag);
 router.get('/bag', requireAuth, bagController.getBag);

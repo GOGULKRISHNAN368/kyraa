@@ -1,4 +1,4 @@
-import { adminFetch } from './adminSession';
+import { adminFetch } from './adminApi';
 import {
   AdminCategory,
   AdminBanner,

@@ -1,5 +1,5 @@
 import { resolveImage } from '../services/resolveImage';
-import { adminFetch } from '../services/adminSession';
+import { adminFetch } from '../services/adminApi';
 import React, { useState, useEffect } from 'react';
 import {
   Plus,

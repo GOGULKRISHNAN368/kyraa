@@ -8,9 +8,6 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 if (!String(process.env.GOOGLE_CLIENT_ID || '').trim()) {
   console.warn('[Google Auth] GOOGLE_CLIENT_ID is missing; Google sign-in is unavailable until it is configured.');
 }
-if (!String(process.env.ADMIN_EMAILS || '').trim()) {
-  console.warn('[Admin Auth] ADMIN_EMAILS is not configured; admin sign-in and protected admin routes are unavailable.');
-}
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');

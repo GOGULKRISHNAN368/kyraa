@@ -3,7 +3,6 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { requireAdmin } = require('../middleware/requireAdmin');
 
 const {
   getBanners,
@@ -56,21 +55,21 @@ const bannerUploadFields = upload.fields([
 // Public route (active banners ordered by displayOrder)
 router.route('/')
   .get(getBanners)
-  .post(requireAdmin, bannerUploadFields, createBanner);
+  .post(bannerUploadFields, createBanner);
 
 // Admin route (all banners)
 router.route('/admin')
-  .get(requireAdmin, getAdminBanners);
+  .get(getAdminBanners);
 
 // Single banner operations
 router.route('/:id')
-  .get(requireAdmin, getBannerById)
-  .put(requireAdmin, bannerUploadFields, updateBanner)
-  .delete(requireAdmin, deleteBanner);
+  .get(getBannerById)
+  .put(bannerUploadFields, updateBanner)
+  .delete(deleteBanner);
 
 // Status toggle
 router.route('/:id/status')
-  .patch(requireAdmin, patchBannerStatus);
+  .patch(patchBannerStatus);
 
 module.exports = router;
 

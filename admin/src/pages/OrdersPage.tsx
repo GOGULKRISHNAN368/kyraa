@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { adminFetch, API_BASE_URL } from '../services/adminSession';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 import { resolveImage } from '../services/resolveImage';
 
 type OrderRow = { _id: string; status: string; total: number; createdAt: string; user?: { fullName?: string; email?: string } | null; items?: Array<{ name: string; quantity: number; image?: string }> };

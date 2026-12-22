@@ -4,7 +4,6 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { uploadImage, uploadMultipleImages, deleteImage } = require('../controllers/uploadController');
-const { requireAdmin } = require('../middleware/requireAdmin');
 
 // Ensure temporary uploads directory exists
 const uploadDir = path.join(__dirname, '../../uploads');
@@ -39,8 +38,8 @@ const upload = multer({
   fileFilter
 });
 
-router.post('/', requireAdmin, upload.single('image'), uploadImage);
-router.post('/multiple', requireAdmin, upload.array('images', 12), uploadMultipleImages);
-router.delete('/:publicId', requireAdmin, deleteImage);
+router.post('/', upload.single('image'), uploadImage);
+router.post('/multiple', upload.array('images', 12), uploadMultipleImages);
+router.delete('/:publicId', deleteImage);
 
 module.exports = router;
