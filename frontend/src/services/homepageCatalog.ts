@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react';
-import { apiUrl } from './apiConfig';
+import { useEffect, useSyncExternalStore } from 'react';
+import { useLocation } from 'react-router-dom';
+import { API_BASE_URL, apiUrl } from './apiConfig';
 import { normalizeProduct } from './productService';
 import { CategoryMeta, Product } from '../types/product';
 
@@ -24,9 +25,9 @@ const publish = (next: HomepageCatalog) => {
 export const refreshHomepageCatalog = async () => {
   if (requestInFlight) return requestInFlight;
   requestInFlight = Promise.all([
-    fetch(apiUrl('/products?limit=200'), { headers: { Accept: 'application/json' } }),
-    fetch(apiUrl('/categories'), { headers: { Accept: 'application/json' } }),
-    fetch(apiUrl('/homepage-settings'), { headers: { Accept: 'application/json' } }).catch(() => null)
+    fetch(apiUrl('/products?limit=200'), { headers: { Accept: 'application/json' }, cache: 'no-store' }),
+    fetch(apiUrl('/categories?active=true'), { headers: { Accept: 'application/json' }, cache: 'no-store' }),
+    fetch(apiUrl('/homepage-settings'), { headers: { Accept: 'application/json' }, cache: 'no-store' }).catch(() => null)
   ]).then(async ([productsResponse, categoriesResponse, settingsResponse]) => {
     if (!productsResponse.ok || !categoriesResponse.ok) throw new Error('Homepage catalog is unavailable');
     const [productsJson, categoriesJson, settingsJson] = await Promise.all([
@@ -46,13 +47,12 @@ export const refreshHomepageCatalog = async () => {
         description: category.description || '',
         displayOrder: Number(category.displayOrder || 0),
         isActive: true,
-        itemCount: Number(category.itemCount || 0)
+        itemCount: Number(category.productCount ?? category.itemCount ?? 0)
       }));
     const activeCategorySlugs = new Set(categories.map((category) => category.slug));
     const products: Product[] = productsJson.data
       .filter((product: any) => product.status !== 'inactive' && activeCategorySlugs.has(product.category))
       .map(normalizeProduct)
-      .filter((product: Product) => product.images.length > 0)
       .sort((a: any, b: any) => {
         const timeDifference = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
         return timeDifference || a.id.localeCompare(b.id);
@@ -72,17 +72,26 @@ const subscribe = (listener: () => void) => {
   if (!requestInFlight && catalog.loading) void refreshHomepageCatalog();
   if (refreshTimer === null && typeof window !== 'undefined') {
     refreshTimer = window.setInterval(() => { void refreshHomepageCatalog(); }, 45000);
+    window.addEventListener('focus', refreshOnFocus);
   }
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0 && refreshTimer !== null) {
       window.clearInterval(refreshTimer);
+      window.removeEventListener('focus', refreshOnFocus);
       refreshTimer = null;
     }
   };
 };
 
-export const useHomepageCatalog = () => useSyncExternalStore(subscribe, () => catalog, () => EMPTY_CATALOG);
+const refreshOnFocus = () => { void refreshHomepageCatalog(); };
+
+export const useHomepageCatalog = () => {
+  const location = useLocation();
+  const snapshot = useSyncExternalStore(subscribe, () => catalog, () => EMPTY_CATALOG);
+  useEffect(() => { void refreshHomepageCatalog(); }, [location.pathname]);
+  return snapshot;
+};
 
 const byNewest = (a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime() || a.id.localeCompare(b.id);
 

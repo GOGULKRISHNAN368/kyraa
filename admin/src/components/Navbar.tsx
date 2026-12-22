@@ -43,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({ title, subtitle, onToggleSidebar
 
         <div className="hidden lg:flex items-center gap-2 px-3 py-1 bg-sky-50 text-sky-800 rounded-full border border-sky-200 text-xs font-medium">
           <Cloud className="w-3.5 h-3.5 text-sky-600" />
-          <span>Cloudinary Active</span>
+          <span>Local media</span>
         </div>
 
         <a

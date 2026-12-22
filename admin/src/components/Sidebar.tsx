@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   Layers,
   ShoppingBag,
+  Users,
+  ClipboardList,
   Settings,
   ExternalLink,
   Sparkles,
@@ -130,6 +132,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             <span className="ml-auto text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">
               Dresses
             </span>
+          </NavLink>
+
+          <NavLink to="/orders" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
+            <ClipboardList className="w-4 h-4 shrink-0" /><span>Orders</span>
+          </NavLink>
+          <NavLink to="/users" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
+            <Users className="w-4 h-4 shrink-0" /><span>Customers</span>
           </NavLink>
 
           <div className="px-3 pt-6 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">

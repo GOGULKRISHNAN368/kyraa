@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 
 export interface BestSellerProduct {
@@ -148,7 +148,7 @@ export const BestSellers: React.FC = () => {
                     
                     {/* Primary Model Photo */}
                     <img
-                      src={optimizeCloudinaryUrl(product.image, 600)}
+                      src={resolveImage(product.image, 600)}
                       alt={product.name}
                       loading="lazy"
                       decoding="async"
@@ -158,7 +158,7 @@ export const BestSellers: React.FC = () => {
                     {/* Secondary Fabric/Cloth Zoom Photo on Hover (deferred until interaction) */}
                     {revealedHover[product.id] && (
                       <img
-                        src={optimizeCloudinaryUrl(product.hoverImage, 600)}
+                        src={resolveImage(product.hoverImage, 600)}
                         alt={`${product.name} gallery image`}
                         decoding="async"
                         className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
@@ -262,7 +262,7 @@ export const BestSellers: React.FC = () => {
             {/* Product Image Preview */}
             <div className="w-full md:w-1/2 aspect-[3/4] relative bg-neutral-100 overflow-hidden">
               <img
-                src={optimizeCloudinaryUrl(selectedProduct.image, 600)}
+                src={resolveImage(selectedProduct.image, 600)}
                 alt={selectedProduct.name}
                 decoding="async"
                 className="w-full h-full object-cover object-top"

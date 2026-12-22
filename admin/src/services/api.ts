@@ -1,3 +1,4 @@
+import { adminFetch } from './adminSession';
 import {
   AdminCategory,
   AdminBanner,
@@ -12,7 +13,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 
 export const adminCategoryService = {
   async getCategories(): Promise<AdminCategory[]> {
-    const res = await fetch(`${API_BASE_URL}/categories/admin`, {
+    const res = await adminFetch(`${API_BASE_URL}/categories/admin`, {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
@@ -23,7 +24,7 @@ export const adminCategoryService = {
   },
 
   async getCategory(id: string): Promise<AdminCategory> {
-    const res = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}`, {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
@@ -34,7 +35,7 @@ export const adminCategoryService = {
   },
 
   async createCategory(formData: FormData): Promise<AdminCategory> {
-    const res = await fetch(`${API_BASE_URL}/categories`, {
+    const res = await adminFetch(`${API_BASE_URL}/categories`, {
       method: 'POST',
       body: formData
     });
@@ -46,7 +47,7 @@ export const adminCategoryService = {
   },
 
   async updateCategory(id: string, formData: FormData): Promise<AdminCategory> {
-    const res = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: formData
     });
@@ -58,7 +59,7 @@ export const adminCategoryService = {
   },
 
   async toggleStatus(id: string, isActive?: boolean): Promise<AdminCategory> {
-    const res = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}/status`, {
+    const res = await adminFetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isActive })
@@ -70,8 +71,8 @@ export const adminCategoryService = {
     return json.data;
   },
 
-  async deleteCategory(id: string, force = false): Promise<ApiResponse<null>> {
-    const res = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}${force ? '?force=true' : ''}`, {
+  async deleteCategory(id: string): Promise<ApiResponse<null>> {
+    const res = await adminFetch(`${API_BASE_URL}/categories/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });
     const json: ApiResponse<null> = await res.json();
@@ -87,7 +88,7 @@ export const adminCategoryService = {
 
 export const adminBannerService = {
   async getBanners(): Promise<AdminBanner[]> {
-    const res = await fetch(`${API_BASE_URL}/banners/admin`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners/admin`, {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
@@ -98,7 +99,7 @@ export const adminBannerService = {
   },
 
   async getBanner(id: string): Promise<AdminBanner> {
-    const res = await fetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
@@ -109,7 +110,7 @@ export const adminBannerService = {
   },
 
   async createBanner(formData: FormData): Promise<AdminBanner> {
-    const res = await fetch(`${API_BASE_URL}/banners`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners`, {
       method: 'POST',
       body: formData
     });
@@ -121,7 +122,7 @@ export const adminBannerService = {
   },
 
   async updateBanner(id: string, formData: FormData): Promise<AdminBanner> {
-    const res = await fetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: formData
     });
@@ -133,7 +134,7 @@ export const adminBannerService = {
   },
 
   async toggleStatus(id: string, isActive?: boolean): Promise<AdminBanner> {
-    const res = await fetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}/status`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isActive })
@@ -146,7 +147,7 @@ export const adminBannerService = {
   },
 
   async deleteBanner(id: string): Promise<ApiResponse<null>> {
-    const res = await fetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/banners/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });
     const json: ApiResponse<null> = await res.json();
@@ -163,83 +164,21 @@ export const adminProductService = {
    * Has automatic fallback to /products endpoint if /products/admin is not yet deployed on backend
    */
   async getProducts(params?: ProductFilterParams): Promise<ApiResponse<AdminProduct[]>> {
-    const adminUrl = new URL(`${API_BASE_URL}/products/admin`);
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          adminUrl.searchParams.append(key, String(value));
-        }
-      });
-    }
-
-    try {
-      const res = await fetch(adminUrl.toString(), {
-        headers: { 'Accept': 'application/json' }
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-    } catch {
-      // Fall through to fallback
-    }
-
-    // Fallback: Fetch directly from /products endpoint
-    const fallbackUrl = new URL(`${API_BASE_URL}/products`);
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '' && key !== 'collection') {
-          fallbackUrl.searchParams.append(key, String(value));
-        }
-      });
-    }
-    fallbackUrl.searchParams.set('limit', '100');
-    fallbackUrl.searchParams.set('includeInactive', 'true');
-
-    const res = await fetch(fallbackUrl.toString(), {
-      headers: { 'Accept': 'application/json' }
+    const url = new URL(`${API_BASE_URL}/products/admin`);
+    if (params) Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
     });
-    if (!res.ok) {
-      throw new Error(`Failed to load products: ${res.statusText}`);
-    }
-    const json = await res.json();
-    let products: AdminProduct[] = json.data || [];
-
-    // Client-side collection filtering
-    if (params?.collection && params.collection !== 'all') {
-      if (params.collection === 'best-sellers') {
-        products = products.filter((p) => p.collections?.isBestSeller);
-      } else if (params.collection === 'new-arrivals') {
-        products = products.filter((p) => p.collections?.isNewArrival || p.badge?.toLowerCase() === 'new arrival' || p.tag?.toUpperCase() === 'NEW ARRIVAL');
-      } else if (params.collection === 'featured') {
-        products = products.filter((p) => p.collections?.isFeatured);
-      }
-    }
-
-    const allProducts = json.data || [];
-    const stats: AdminProductStats = {
-      totalProducts: json.total || allProducts.length,
-      active: allProducts.filter((p: any) => p.status !== 'inactive').length,
-      inactive: allProducts.filter((p: any) => p.status === 'inactive').length,
-      bestSellers: allProducts.filter((p: any) => p.collections?.isBestSeller).length,
-      newArrivals: allProducts.filter((p: any) => p.collections?.isNewArrival).length,
-      featured: allProducts.filter((p: any) => p.collections?.isFeatured).length
-    };
-
-    return {
-      success: true,
-      data: products,
-      total: products.length,
-      totalPages: 1,
-      currentPage: 1,
-      stats
-    };
+    const response = await adminFetch(url.toString(), { headers: { Accept: 'application/json' } });
+    const json: ApiResponse<AdminProduct[]> = await response.json();
+    if (!response.ok || !json.success) throw new Error(json.error || 'Failed to load products.');
+    return json;
   },
 
   /**
    * Fetch single product by ID or slug
    */
   async getProduct(id: string): Promise<AdminProduct> {
-    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
       headers: { 'Accept': 'application/json' }
     });
     if (!res.ok) {
@@ -253,7 +192,7 @@ export const adminProductService = {
    * Create new product
    */
   async createProduct(productData: Partial<AdminProduct>): Promise<AdminProduct> {
-    const res = await fetch(`${API_BASE_URL}/products`, {
+    const res = await adminFetch(`${API_BASE_URL}/products`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(productData)
@@ -269,7 +208,7 @@ export const adminProductService = {
    * Update existing product
    */
   async updateProduct(id: string, productData: Partial<AdminProduct>): Promise<AdminProduct> {
-    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(productData)
@@ -285,7 +224,7 @@ export const adminProductService = {
    * Quick toggle product status (active/inactive)
    */
   async toggleStatus(id: string, status?: 'active' | 'inactive'): Promise<AdminProduct> {
-    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}/status`, {
+    const res = await adminFetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status })
@@ -301,7 +240,7 @@ export const adminProductService = {
    * Delete product
    */
   async deleteProduct(id: string): Promise<ApiResponse<null>> {
-    const res = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });
     const json: ApiResponse<null> = await res.json();
@@ -326,7 +265,7 @@ export const adminProductService = {
     formData.append('categorySlug', categorySlug);
     formData.append('productSlug', productSlug);
 
-    const res = await fetch(`${API_BASE_URL}/upload/multiple`, {
+    const res = await adminFetch(`${API_BASE_URL}/upload/multiple`, {
       method: 'POST',
       body: formData
     });
@@ -339,7 +278,7 @@ export const adminProductService = {
 
     const json = await res.json();
     if (!res.ok || !json.success) {
-      throw new Error(json.error || 'Image upload to Cloudinary failed');
+      throw new Error(json.error || 'Image upload failed');
     }
     return json.data || [];
   }

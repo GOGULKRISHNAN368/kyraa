@@ -3,6 +3,7 @@ const fs = require('fs');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
+const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
 
 // Helper to generate slug from name
 const generateSlug = (text) => {
@@ -21,12 +22,14 @@ const generateSlug = (text) => {
 // @route   GET /api/categories
 exports.getCategories = async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'no-store, max-age=0');
     const categories = await Category.find({ isActive: true })
       .sort({ displayOrder: 1, name: 1, title: 1 })
       .lean();
 
     // Attach dynamic live product counts
     const counts = await Product.aggregate([
+      { $match: { status: 'active' } },
       { $group: { _id: '$category', count: { $sum: 1 } } }
     ]);
     const countMap = {};
@@ -39,7 +42,8 @@ exports.getCategories = async (req, res, next) => {
       name: cat.name || cat.title,
       title: cat.name || cat.title,
       heroImage: cat.image?.url || cat.heroImage || '',
-      itemCount: countMap[cat.slug] || cat.itemCount || 0
+      itemCount: countMap[cat.slug] || 0,
+      productCount: countMap[cat.slug] || 0
     }));
 
     res.status(200).json({
@@ -62,6 +66,7 @@ exports.getAdminCategories = async (req, res, next) => {
 
     // Attach dynamic live product counts
     const counts = await Product.aggregate([
+      { $match: { status: 'active' } },
       { $group: { _id: '$category', count: { $sum: 1 } } }
     ]);
     const countMap = {};
@@ -74,7 +79,8 @@ exports.getAdminCategories = async (req, res, next) => {
       name: cat.name || cat.title,
       title: cat.name || cat.title,
       heroImage: cat.image?.url || cat.heroImage || '',
-      itemCount: countMap[cat.slug] || cat.itemCount || 0
+      itemCount: countMap[cat.slug] ?? 0,
+      productCount: countMap[cat.slug] ?? 0
     }));
 
     res.status(200).json({
@@ -108,7 +114,11 @@ exports.getCategoryByIdOrSlug = async (req, res, next) => {
       });
     }
 
-    const productCount = await Product.countDocuments({ category: category.slug });
+    if (!category.isActive) {
+      return res.status(404).json({ success: false, error: 'Active category not found.' });
+    }
+
+    const productCount = await Product.countDocuments({ category: category.slug, status: 'active' });
 
     res.status(200).json({
       success: true,
@@ -129,6 +139,7 @@ exports.getCategoryByIdOrSlug = async (req, res, next) => {
 // @route   POST /api/categories
 exports.createCategory = async (req, res, next) => {
   let uploadedCloudinary = null;
+  let uploadedLocal = null;
   let tempFilePath = null;
 
   try {
@@ -171,7 +182,9 @@ exports.createCategory = async (req, res, next) => {
     tempFilePath = req.file.path;
 
     // Upload to Cloudinary folder kyraastyle/categories/
-    uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+    const useCloudinary = process.env.USE_CLOUDINARY_UPLOADS === 'true';
+    if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+    else uploadedLocal = await storeLocalImage(req.file, 'categories');
 
     // Remove local temporary file
     if (fs.existsSync(tempFilePath)) {
@@ -186,11 +199,11 @@ exports.createCategory = async (req, res, next) => {
       slug,
       description: (description || '').trim(),
       image: {
-        url: uploadedCloudinary.url,
-        publicId: uploadedCloudinary.publicId,
+        url: uploadedCloudinary?.url || uploadedLocal.url,
+        publicId: uploadedCloudinary?.publicId || '',
         alt: `${categoryName} category image`
       },
-      heroImage: uploadedCloudinary.url,
+      heroImage: uploadedCloudinary?.url || uploadedLocal.url,
       displayOrder: displayOrder !== undefined ? Number(displayOrder) : 0,
       isActive: isActive === 'true' || isActive === true || isActive === undefined
     });
@@ -211,6 +224,7 @@ exports.createCategory = async (req, res, next) => {
         console.warn('Failed to clean up orphaned Cloudinary image:', cleanErr.message);
       }
     }
+    if (uploadedLocal?.url) await removeLocalImage(uploadedLocal.url).catch(() => {});
     // Clean up local temp file if still on disk
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {
@@ -232,6 +246,8 @@ exports.createCategory = async (req, res, next) => {
 // @route   PUT /api/categories/:id
 exports.updateCategory = async (req, res, next) => {
   let uploadedCloudinary = null;
+  let uploadedLocal = null;
+  let replacedLocalUrl = '';
   let tempFilePath = null;
 
   try {
@@ -255,6 +271,7 @@ exports.updateCategory = async (req, res, next) => {
 
     const { name, title, description, displayOrder, isActive } = req.body;
     let { slug } = req.body;
+    const previousSlug = category.slug;
 
     if (name || title) {
       const categoryName = (name || title).trim();
@@ -293,7 +310,10 @@ exports.updateCategory = async (req, res, next) => {
     // If new image uploaded
     if (req.file) {
       tempFilePath = req.file.path;
-      uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+      replacedLocalUrl = category.image?.url || category.heroImage || '';
+      const useCloudinary = process.env.USE_CLOUDINARY_UPLOADS === 'true';
+      if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+      else uploadedLocal = await storeLocalImage(req.file, 'categories');
 
       if (fs.existsSync(tempFilePath)) {
         fs.unlinkSync(tempFilePath);
@@ -302,7 +322,7 @@ exports.updateCategory = async (req, res, next) => {
 
       // If old image had a Cloudinary publicId, delete old image from Cloudinary
       const oldPublicId = category.image?.publicId;
-      if (oldPublicId && oldPublicId !== uploadedCloudinary.publicId) {
+      if (uploadedCloudinary && oldPublicId && oldPublicId !== uploadedCloudinary.publicId) {
         try {
           await deleteFromCloudinary(oldPublicId);
         } catch (delErr) {
@@ -311,14 +331,22 @@ exports.updateCategory = async (req, res, next) => {
       }
 
       category.image = {
-        url: uploadedCloudinary.url,
-        publicId: uploadedCloudinary.publicId,
-        alt: `${category.name} category image`
+        url: uploadedCloudinary?.url || uploadedLocal.url,
+        publicId: uploadedCloudinary?.publicId || '',
+        alt: `${category.name} category image`,
+        legacyImageUrl: category.image?.legacyImageUrl || replacedLocalUrl
       };
-      category.heroImage = uploadedCloudinary.url;
+      category.heroImage = uploadedCloudinary?.url || uploadedLocal.url;
     }
 
     const updatedCategory = await category.save();
+    if (category.slug !== previousSlug) {
+      await Product.updateMany(
+        { $or: [{ category: previousSlug }, { categoryId: category._id }] },
+        { $set: { category: category.slug, categoryId: category._id, categoryTitle: category.name || category.title } }
+      );
+    }
+    if (uploadedLocal?.url && replacedLocalUrl !== uploadedLocal.url) await removeLocalImage(replacedLocalUrl).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -331,6 +359,7 @@ exports.updateCategory = async (req, res, next) => {
         await deleteFromCloudinary(uploadedCloudinary.publicId);
       } catch (e) {}
     }
+    if (uploadedLocal?.url) await removeLocalImage(uploadedLocal.url).catch(() => {});
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {
         fs.unlinkSync(tempFilePath);
@@ -386,7 +415,6 @@ exports.patchCategoryStatus = async (req, res, next) => {
 exports.deleteCategory = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const force = req.query.force === 'true';
 
     let category = null;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -406,7 +434,7 @@ exports.deleteCategory = async (req, res, next) => {
     // Check if products are associated with this category
     const associatedProductCount = await Product.countDocuments({ category: category.slug });
 
-    if (associatedProductCount > 0 && !force) {
+    if (associatedProductCount > 0) {
       return res.status(400).json({
         success: false,
         hasProducts: true,
@@ -423,6 +451,8 @@ exports.deleteCategory = async (req, res, next) => {
         console.warn('Could not delete Cloudinary image on category delete:', cErr.message);
       }
     }
+    await removeLocalImage(category.image?.url).catch(() => {});
+    if (category.heroImage !== category.image?.url) await removeLocalImage(category.heroImage).catch(() => {});
 
     await Category.deleteOne({ _id: category._id });
 

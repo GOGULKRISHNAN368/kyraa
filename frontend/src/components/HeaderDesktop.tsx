@@ -138,8 +138,8 @@ export const HeaderDesktop: React.FC = () => {
 
       {/* Primary Category Navigation Bar */}
       <nav className="border-t border-gray-100 relative">
-        <div className="wrapperContainer flex items-center justify-center">
-          <ul className="flex items-center justify-center gap-x-5 xl:gap-x-6 h-9 text-xs xl:text-[13px] font-normal">
+        <div className="wrapperContainer flex items-center justify-center px-2">
+          <ul className="flex flex-wrap items-center justify-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal">
             {primaryNav.map((nav, idx) => (
               <li
                 key={idx}
@@ -163,145 +163,6 @@ export const HeaderDesktop: React.FC = () => {
           </ul>
         </div>
 
-        {/* Mega Menu Dropdown */}
-        {activeDropdown && (
-          <div
-            onMouseEnter={() => setActiveDropdown(activeDropdown)}
-            onMouseLeave={() => setActiveDropdown(null)}
-            className="absolute top-full left-0 w-full bg-white border-t border-gray-200 shadow-2xl py-8 px-16 z-[110] transition-all duration-200"
-          >
-            <div className="wrapperContainer grid grid-cols-4 gap-8 text-xs">
-              <div>
-                <Link
-                  to="/collection/women/kurtas-sets"
-                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
-                >
-                  Kurta Sets
-                </Link>
-                <ul className="space-y-2 text-gray-600 font-light">
-                  <li>
-                    <Link to="/collection/women/anarkalis" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Anarkali Sets
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/sharara-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Sharara &amp; Gharara Sets
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Straight Kurta Sets
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Palazzo Sets
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/kurtas-sets" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Jacket Kurta Sets
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <Link
-                  to="/collection/women/lehengas"
-                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
-                >
-                  Lehengas
-                </Link>
-                <ul className="space-y-2 text-gray-600 font-light">
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Bridal Lehengas
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Bridesmaid Lehengas
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Fusion &amp; Printed Lehengas
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Jacket Lehengas
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/lehengas" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Kurta Lehengas
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <Link
-                  to="/collection/women/sarees"
-                  className="font-semibold text-gray-900 tracking-wider uppercase mb-3 pb-1 border-b border-gray-200 block hover:text-[#6B1D2F] transition-colors"
-                >
-                  Sarees
-                </Link>
-                <ul className="space-y-2 text-gray-600 font-light">
-                  <li>
-                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Pre-Draped Sarees
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Ruffle &amp; Concept Sarees
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Silk &amp; Banarasi Sarees
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Organza &amp; Chiffon Sarees
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/collection/women/sarees" className="hover:text-black hover:translate-x-1 transition-all inline-block">
-                      Cocktail Sarees
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Spotlight Visual Card */}
-              <div className="bg-[#fcfaf7] p-5 rounded-sm border border-[#e8decb] flex flex-col justify-between">
-                <div>
-                  <span className="text-[10px] uppercase tracking-widest text-[#9c773a] font-semibold">
-                    Spotlight Collection
-                  </span>
-                  <h5 className="font-serif text-base text-gray-900 mt-1 mb-2">
-                    The Royal Wedding Edit
-                  </h5>
-                  <p className="text-gray-500 text-[11px] leading-relaxed mb-4">
-                    Handcrafted heirlooms, zari embroideries and timeless bridal couture.
-                  </p>
-                </div>
-                <Link
-                  to="/collection/women/lehengas"
-                  className="inline-block text-center py-2 px-3 bg-black text-white text-[11px] uppercase tracking-wider font-medium hover:bg-[#6B1D2F] transition-colors rounded-xs"
-                >
-                  Explore Edit
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
       </nav>
     </header>
   );

@@ -1,5 +1,6 @@
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
 const fs = require('fs');
+const { storeLocalImage } = require('../services/localImageStorage');
 
 // @desc    Upload single image to Cloudinary
 // @route   POST /api/upload
@@ -16,7 +17,9 @@ exports.uploadImage = async (req, res, next) => {
     const productSlug = req.body.productSlug || 'misc';
     const folder = req.body.folder || `kyraastyle/products/${categorySlug}/${productSlug}`;
 
-    const result = await uploadToCloudinary(req.file.path, folder);
+    const result = process.env.USE_CLOUDINARY_UPLOADS === 'true'
+      ? await uploadToCloudinary(req.file.path, folder)
+      : await storeLocalImage(req.file, 'products');
 
     // Clean up temporary local file
     try {
@@ -61,10 +64,12 @@ exports.uploadMultipleImages = async (req, res, next) => {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       try {
-        const uploaded = await uploadToCloudinary(file.path, folder);
+        const uploaded = process.env.USE_CLOUDINARY_UPLOADS === 'true'
+          ? await uploadToCloudinary(file.path, folder)
+          : await storeLocalImage(file, 'products');
         results.push({
           url: uploaded.url,
-          publicId: uploaded.publicId,
+          publicId: uploaded.publicId || '',
           position: i + 1,
           isPrimary: i === 0,
           alt: file.originalname.replace(/\.[^/.]+$/, '')

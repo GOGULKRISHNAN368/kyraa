@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React from 'react';
 import { AlertTriangle, Trash2, X, Loader2 } from 'lucide-react';
 import { AdminProduct } from '../types';
@@ -52,14 +53,14 @@ export const DeleteProductModal: React.FC<DeleteProductModalProps> = ({
         <div className="p-6 space-y-4">
           <p className="text-sm text-gray-600">
             Are you sure you want to delete <strong className="text-gray-900 font-semibold">{product.name}</strong>?
-            This will permanently remove the dress and its Cloudinary media assets from the live store and database.
+            This will permanently remove the dress and its local media files from the live store and database.
           </p>
 
           {/* Product Preview Card */}
           <div className="flex items-center gap-3.5 p-3.5 bg-gray-50 rounded-xl border border-gray-200/80">
             {thumbnail ? (
               <img
-                src={thumbnail}
+                src={resolveImage(thumbnail)}
                 alt={product.name}
                 className="w-14 h-18 object-cover rounded-lg border border-gray-200 shrink-0"
               />

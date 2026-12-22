@@ -25,12 +25,12 @@ export const DeleteCategoryModal: React.FC<DeleteCategoryModalProps> = ({
 
   const productCountDisplay = category.itemCount || 0;
 
-  const handleDelete = async (force = false) => {
+  const handleDelete = async () => {
     setIsDeleting(true);
     setError(null);
 
     try {
-      await adminCategoryService.deleteCategory(category._id, force);
+      await adminCategoryService.deleteCategory(category._id);
       setIsDeleting(false);
       onSuccess();
       onClose();
@@ -83,7 +83,7 @@ export const DeleteCategoryModal: React.FC<DeleteCategoryModalProps> = ({
               Delete Category "{category.name || category.title}"?
             </h3>
             <p className="text-xs text-gray-500 mt-1">
-              This will remove the category from MongoDB Atlas and clean up its Cloudinary asset.
+              This will remove the category from MongoDB Atlas and clean up its local image file.
             </p>
           </div>
 
@@ -133,20 +133,11 @@ export const DeleteCategoryModal: React.FC<DeleteCategoryModalProps> = ({
                 <EyeOff className="w-3.5 h-3.5" />
                 <span>Deactivate Instead</span>
               </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(true)}
-                disabled={isDeleting}
-                className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
-              >
-                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                <span>Force Delete</span>
-              </button>
             </>
           ) : (
             <button
               type="button"
-              onClick={() => handleDelete(false)}
+              onClick={handleDelete}
               disabled={isDeleting}
               className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
             >

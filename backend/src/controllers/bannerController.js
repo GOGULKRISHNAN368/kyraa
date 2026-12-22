@@ -2,6 +2,11 @@ const path = require('path');
 const fs = require('fs');
 const Banner = require('../models/Banner');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
+const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
+
+const uploadBannerImage = (file) => process.env.USE_CLOUDINARY_UPLOADS === 'true'
+  ? uploadToCloudinary(file.path, 'kyraastyle/banners')
+  : storeLocalImage(file, 'banners');
 
 // @desc    Get all active banners for public storefront (sorted by displayOrder)
 // @route   GET /api/banners
@@ -97,6 +102,7 @@ exports.getBannerById = async (req, res, next) => {
 // @route   POST /api/banners
 exports.createBanner = async (req, res, next) => {
   const uploadedAssets = []; // For rollback in case of error
+  const uploadedLocalUrls = [];
   const tempFiles = [];
 
   try {
@@ -146,14 +152,16 @@ exports.createBanner = async (req, res, next) => {
     if (mobileFile) tempFiles.push(mobileFile.path);
 
     // 1. Upload Desktop Image
-    const desktopUpload = await uploadToCloudinary(desktopFile.path, 'kyraastyle/banners');
-    uploadedAssets.push(desktopUpload.publicId);
+    const desktopUpload = await uploadBannerImage(desktopFile);
+    if (desktopUpload.publicId) uploadedAssets.push(desktopUpload.publicId);
+    else uploadedLocalUrls.push(desktopUpload.url);
 
     // 2. Upload Mobile Image (or reuse desktop if not provided)
     let mobileUpload = desktopUpload;
     if (mobileFile) {
-      mobileUpload = await uploadToCloudinary(mobileFile.path, 'kyraastyle/banners');
-      uploadedAssets.push(mobileUpload.publicId);
+      mobileUpload = await uploadBannerImage(mobileFile);
+      if (mobileUpload.publicId) uploadedAssets.push(mobileUpload.publicId);
+      else uploadedLocalUrls.push(mobileUpload.url);
     }
 
     // Clean up temp disk files
@@ -189,7 +197,7 @@ exports.createBanner = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      message: 'Banner created successfully with Cloudinary images',
+      message: 'Banner created successfully',
       data: savedBanner
     });
   } catch (error) {
@@ -201,6 +209,7 @@ exports.createBanner = async (req, res, next) => {
         console.warn('Failed cleaning up orphaned banner asset:', cleanErr.message);
       }
     }
+    for (const url of uploadedLocalUrls) await removeLocalImage(url).catch(() => {});
     // Clean up local temp files
     tempFiles.forEach((p) => {
       if (fs.existsSync(p)) {
@@ -217,6 +226,8 @@ exports.createBanner = async (req, res, next) => {
 // @route   PUT /api/banners/:id
 exports.updateBanner = async (req, res, next) => {
   const newUploadedPids = [];
+  const newLocalUrls = [];
+  const oldLocalUrls = [];
   const tempFiles = [];
 
   try {
@@ -261,18 +272,20 @@ exports.updateBanner = async (req, res, next) => {
     const desktopFile = req.files?.desktopImage?.[0];
     if (desktopFile) {
       tempFiles.push(desktopFile.path);
-      const desktopUpload = await uploadToCloudinary(desktopFile.path, 'kyraastyle/banners');
-      newUploadedPids.push(desktopUpload.publicId);
+      const desktopUpload = await uploadBannerImage(desktopFile);
+      if (desktopUpload.publicId) newUploadedPids.push(desktopUpload.publicId);
+      else newLocalUrls.push(desktopUpload.url);
 
       // Delete old desktop image from Cloudinary
       const oldPid = banner.desktopImage?.publicId;
-      if (oldPid && oldPid !== desktopUpload.publicId) {
+      if (process.env.USE_CLOUDINARY_UPLOADS === 'true' && oldPid && oldPid !== desktopUpload.publicId) {
         try {
           await deleteFromCloudinary(oldPid);
         } catch (delErr) {
           console.warn('Could not delete old desktop banner:', delErr.message);
         }
       }
+      if (banner.desktopImage?.url?.startsWith('/uploads/')) oldLocalUrls.push(banner.desktopImage.url);
 
       banner.desktopImage = {
         url: desktopUpload.url,
@@ -285,18 +298,20 @@ exports.updateBanner = async (req, res, next) => {
     const mobileFile = req.files?.mobileImage?.[0];
     if (mobileFile) {
       tempFiles.push(mobileFile.path);
-      const mobileUpload = await uploadToCloudinary(mobileFile.path, 'kyraastyle/banners');
-      newUploadedPids.push(mobileUpload.publicId);
+      const mobileUpload = await uploadBannerImage(mobileFile);
+      if (mobileUpload.publicId) newUploadedPids.push(mobileUpload.publicId);
+      else newLocalUrls.push(mobileUpload.url);
 
       // Delete old mobile image from Cloudinary
       const oldPid = banner.mobileImage?.publicId;
-      if (oldPid && oldPid !== mobileUpload.publicId && oldPid !== banner.desktopImage?.publicId) {
+      if (process.env.USE_CLOUDINARY_UPLOADS === 'true' && oldPid && oldPid !== mobileUpload.publicId && oldPid !== banner.desktopImage?.publicId) {
         try {
           await deleteFromCloudinary(oldPid);
         } catch (delErr) {
           console.warn('Could not delete old mobile banner:', delErr.message);
         }
       }
+      if (banner.mobileImage?.url?.startsWith('/uploads/')) oldLocalUrls.push(banner.mobileImage.url);
 
       banner.mobileImage = {
         url: mobileUpload.url,
@@ -311,6 +326,7 @@ exports.updateBanner = async (req, res, next) => {
     });
 
     const updatedBanner = await banner.save();
+    for (const url of oldLocalUrls) await removeLocalImage(url).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -323,6 +339,7 @@ exports.updateBanner = async (req, res, next) => {
         await deleteFromCloudinary(pid);
       } catch (e) {}
     }
+    for (const url of newLocalUrls) await removeLocalImage(url).catch(() => {});
     tempFiles.forEach((p) => {
       if (fs.existsSync(p)) {
         try {
@@ -394,6 +411,9 @@ exports.deleteBanner = async (req, res, next) => {
         console.warn('Could not delete mobile Cloudinary banner image:', cErr.message);
       }
     }
+
+    await removeLocalImage(banner.desktopImage?.url).catch(() => {});
+    if (banner.mobileImage?.url !== banner.desktopImage?.url) await removeLocalImage(banner.mobileImage?.url).catch(() => {});
 
     await Banner.deleteOne({ _id: banner._id });
 

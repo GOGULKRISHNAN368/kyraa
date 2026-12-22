@@ -1,5 +1,5 @@
 import React from 'react';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 
 export interface CustomerReview {
@@ -78,7 +78,7 @@ export const ReviewsSection: React.FC = () => {
           <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-[380px] overflow-hidden bg-[#231f20] flex items-center justify-center">
             {/* Background Image */}
             <img
-              src={optimizeCloudinaryUrl(reviewImageProduct.images[0], 600)}
+              src={resolveImage(reviewImageProduct.images[0], 600)}
               alt={reviewImageProduct.name}
               className="absolute inset-0 w-full h-full object-cover object-top filter brightness-95"
               loading="lazy"

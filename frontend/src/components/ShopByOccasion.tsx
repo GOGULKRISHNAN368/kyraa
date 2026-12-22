@@ -1,5 +1,5 @@
 import React from 'react';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 import './ShopByOccasion.css';
 
@@ -44,7 +44,7 @@ export const ShopByOccasion: React.FC = () => {
     const card = cards[key];
     return (
       <a key={key} href={card.link} className={`occasion-tile occasion-tile-${key}`}>
-        <img src={optimizeCloudinaryUrl(card.image, width)} alt={card.alt} loading="lazy" decoding="async" />
+        <img src={resolveImage(card.image, width)} alt={card.alt} loading="lazy" decoding="async" />
         <span className="occasion-tile-label">{card.title}</span>
       </a>
     );

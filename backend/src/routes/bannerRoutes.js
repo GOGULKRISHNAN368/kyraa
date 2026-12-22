@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { requireAdmin } = require('../middleware/requireAdmin');
 
 const {
   getBanners,
@@ -34,7 +35,7 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, cb) => {
   const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-  if (allowed.includes(file.mimetype) || file.mimetype.startsWith('image/')) {
+  if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
     cb(new Error('Only JPG, JPEG, PNG, and WEBP image files are allowed!'), false);
@@ -55,21 +56,21 @@ const bannerUploadFields = upload.fields([
 // Public route (active banners ordered by displayOrder)
 router.route('/')
   .get(getBanners)
-  .post(bannerUploadFields, createBanner);
+  .post(requireAdmin, bannerUploadFields, createBanner);
 
 // Admin route (all banners)
 router.route('/admin')
-  .get(getAdminBanners);
+  .get(requireAdmin, getAdminBanners);
 
 // Single banner operations
 router.route('/:id')
-  .get(getBannerById)
-  .put(bannerUploadFields, updateBanner)
-  .delete(deleteBanner);
+  .get(requireAdmin, getBannerById)
+  .put(requireAdmin, bannerUploadFields, updateBanner)
+  .delete(requireAdmin, deleteBanner);
 
 // Status toggle
 router.route('/:id/status')
-  .patch(patchBannerStatus);
+  .patch(requireAdmin, patchBannerStatus);
 
 module.exports = router;
 

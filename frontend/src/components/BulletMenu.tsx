@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 
 export const BulletMenu: React.FC = () => {
   const { categories } = useHomepageCatalog();
@@ -25,7 +25,7 @@ export const BulletMenu: React.FC = () => {
             >
               <div className="w-[60px] h-[60px] sm:w-[68px] sm:h-[68px] rounded-full p-[2px] border border-gray-200 group-hover:border-[#6B1D2F] transition-colors overflow-hidden">
                 <img
-                  src={optimizeCloudinaryUrl(item.image, 600)}
+                  src={resolveImage(item.image, 600)}
                   alt={item.alt}
                   width={68}
                   height={68}

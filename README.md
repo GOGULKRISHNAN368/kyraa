@@ -82,6 +82,8 @@ FRONTEND_URL=http://localhost:5173
 
 MONGODB_URI=<your MongoDB connection string>
 JWT_SECRET=<random secret with at least 32 characters>
+ADMIN_EMAILS=<existing password-enabled admin email, comma-separated>
+USE_CLOUDINARY_UPLOADS=false
 COOKIE_SAME_SITE=lax
 
 # Razorpay (use test keys for development)
@@ -110,6 +112,7 @@ VITE_API_BASE_URL=http://localhost:5000/api
 ```
 
 Copy `backend/.env.example` to `backend/.env` and set your own credentials before running the API. Configure `FRONTEND_URL` with the exact deployed storefront origin (and `COOKIE_SAME_SITE=none` when the API is hosted on a different site; HTTPS is required in that case). MongoDB Atlas transactions are required when finalizing orders. Run the existing product migration if the database does not yet contain the storefront products.
+The admin login accepts only emails in `ADMIN_EMAILS` whose existing customer account has a password. Local image uploads are stored in `backend/uploads`; include this directory in the deployment artifact or mount persistent storage on the backend host so uploaded images survive redeploys.
 Order line items are stored as immutable snapshots embedded in each MongoDB order document; the customer's mutable bag is stored in the `bag_items` collection.
 If any MongoDB URI previously committed in documentation is still active, rotate its database credentials before deployment.
 

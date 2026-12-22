@@ -41,7 +41,7 @@ export const SettingsPage: React.FC = () => {
           <div className="flex-1">
             <h3 className="text-sm font-semibold text-gray-900">MongoDB Atlas Cloud Database</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Stores all category definitions, display orders, active status flags, and Cloudinary references.
+              Stores all category definitions, display orders, active status flags, and local image paths.
             </p>
             <div className="mt-3 text-xs text-gray-600 space-y-1 font-mono">
               <div>Cluster: ac-kgpxggq-shard-00-02.oanhrda.mongodb.net</div>
@@ -57,9 +57,9 @@ export const SettingsPage: React.FC = () => {
             <Cloud className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm font-semibold text-gray-900">Cloudinary Image CDN</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Local image storage</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Category images are uploaded through the backend to organized Cloudinary folders with automatic format optimization.
+              Category and product images are stored under the backend uploads directory.
             </p>
             <div className="mt-3 text-xs text-gray-600 space-y-1 font-mono">
               <div>Cloud Name: r3jgeild</div>
@@ -77,7 +77,7 @@ export const SettingsPage: React.FC = () => {
           <div className="flex-1">
             <h3 className="text-sm font-semibold text-gray-900">Credential Protection</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Cloudinary API Secrets and MongoDB Atlas connection URIs are stored exclusively in <code className="bg-gray-100 px-1 py-0.5 rounded">backend/.env</code> and never exposed to the admin frontend bundle.
+              Optional Cloudinary API settings and MongoDB Atlas connection URIs are stored exclusively in <code className="bg-gray-100 px-1 py-0.5 rounded">backend/.env</code> and never exposed to the admin frontend bundle.
             </p>
           </div>
         </div>

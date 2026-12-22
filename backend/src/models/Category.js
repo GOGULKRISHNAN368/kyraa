@@ -27,6 +27,7 @@ const CategorySchema = new mongoose.Schema(
         type: String,
         default: ''
       },
+      legacyImageUrl: { type: String, default: '' },
       publicId: {
         type: String,
         default: ''

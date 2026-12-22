@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -131,7 +132,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
     }
 
     if (!isEditing && !selectedFile) {
-      setError('Please select a category image to upload to Cloudinary.');
+      setError('Please select a category image to upload.');
       return;
     }
 
@@ -176,7 +177,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
               {isEditing ? `Edit Category: ${categoryToEdit?.name || categoryToEdit?.title}` : 'Add New Category'}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Upload category imagery directly to Cloudinary and sync with MongoDB Atlas.
+              Upload category imagery to local backend storage and sync with MongoDB Atlas.
             </p>
           </div>
           <button
@@ -379,7 +380,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                 <div className="w-32 aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-white shadow-md border border-gray-200 relative group flex items-center justify-center">
                   {previewUrl ? (
                     <img
-                      src={previewUrl}
+                      src={resolveImage(previewUrl)}
                       alt="Category Preview"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

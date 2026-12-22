@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 
 import { Heart } from 'lucide-react';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const FeaturedProducts: React.FC = () => {
@@ -67,7 +67,7 @@ export const FeaturedProducts: React.FC = () => {
                 {/* Product Image Container (Consistent 3:4 Aspect Ratio) */}
                 <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
-                    src={optimizeCloudinaryUrl(product.images[0], 600)}
+                    src={resolveImage(product.images[0], 600)}
                     alt={product.name}
                     loading="lazy"
                     decoding="async"
@@ -78,7 +78,7 @@ export const FeaturedProducts: React.FC = () => {
 
                   {product.images[1] && revealedHover[product.id] && (
                     <img
-                      src={optimizeCloudinaryUrl(product.images[1], 600)}
+                      src={resolveImage(product.images[1], 600)}
                       alt={`${product.name} gallery image`}
                       decoding="async"
                       className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"

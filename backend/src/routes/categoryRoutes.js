@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { requireAdmin } = require('../middleware/requireAdmin');
 
 const {
   getCategories,
@@ -34,7 +35,7 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, cb) => {
   const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-  if (allowed.includes(file.mimetype) || file.mimetype.startsWith('image/')) {
+  if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
     cb(new Error('Only JPG, JPEG, PNG, and WEBP image files are allowed!'), false);
@@ -50,20 +51,20 @@ const upload = multer({
 // Public store categories (active only, sorted by displayOrder)
 router.route('/')
   .get(getCategories)
-  .post(upload.single('image'), createCategory);
+  .post(requireAdmin, upload.single('image'), createCategory);
 
 // Admin route (all categories including inactive)
 router.route('/admin')
-  .get(getAdminCategories);
+  .get(requireAdmin, getAdminCategories);
 
 // Single category operations
 router.route('/:id')
   .get(getCategoryByIdOrSlug)
-  .put(upload.single('image'), updateCategory)
-  .delete(deleteCategory);
+  .put(requireAdmin, upload.single('image'), updateCategory)
+  .delete(requireAdmin, deleteCategory);
 
 // Status toggle
 router.route('/:id/status')
-  .patch(patchCategoryStatus);
+  .patch(requireAdmin, patchCategoryStatus);
 
 module.exports = router;

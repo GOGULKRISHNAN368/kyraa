@@ -37,6 +37,7 @@ const BannerSchema = new mongoose.Schema(
         type: String,
         required: [true, 'Desktop banner image URL is required']
       },
+      legacyImageUrl: { type: String, default: '' },
       publicId: {
         type: String,
         default: ''
@@ -51,6 +52,7 @@ const BannerSchema = new mongoose.Schema(
         type: String,
         required: [true, 'Mobile banner image URL is required']
       },
+      legacyImageUrl: { type: String, default: '' },
       publicId: {
         type: String,
         default: ''

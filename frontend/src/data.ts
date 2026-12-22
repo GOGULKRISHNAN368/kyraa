@@ -31,12 +31,3 @@ export const TRUST_STATS = [
   { count: "75+", label: "Countries Served", spritePosition: "-268.5px -336.5px" }
 ];
 
-export const NAV_CATEGORIES: Array<{ title: string; url: string; active?: boolean; external?: boolean }> = [
-  { title: "WOMEN", url: "/", active: true },
-  { title: "MEN", url: "/men" },
-  { title: "KIDS", url: "/kids" },
-  { title: "JEWELLERY", url: "/jewellery" },
-  { title: "ACCESSORIES", url: "/accessories" },
-  { title: "KYRAASTYLE EDITORIALS", url: "/editorials" },
-  { title: "WHAT'S NEXT?", url: "/whats-next" }
-];

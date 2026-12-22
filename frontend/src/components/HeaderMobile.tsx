@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
@@ -110,7 +110,7 @@ export const HeaderMobile: React.FC = () => {
             </button>
             {searchResults.length > 0 && <div className="absolute left-0 right-0 top-full z-[130] mt-1 max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl">
               {searchResults.map((product) => <Link key={product.id} to={`/product/${product.slug}`} onClick={() => setSearchQuery('')} className="flex items-center gap-3 rounded-md p-2 text-left hover:bg-gray-50">
-                <img src={optimizeCloudinaryUrl(product.images[0], 600)} alt={product.name} loading="lazy" className="h-12 w-10 rounded-sm object-cover" />
+                <img src={resolveImage(product.images[0], 600)} alt={product.name} loading="lazy" className="h-12 w-10 rounded-sm object-cover" />
                 <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-900">{product.name}</span><span className="block truncate text-[10px] text-gray-500">{product.designer}</span></span>
               </Link>)}
             </div>}

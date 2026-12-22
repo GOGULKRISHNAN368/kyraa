@@ -1,8 +1,10 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Layers,
   ShoppingBag,
+  ClipboardList,
   Database,
   Cloud,
   Plus,
@@ -13,21 +15,21 @@ import {
 } from 'lucide-react';
 import { adminCategoryService } from '../services/api';
 import { AdminCategory } from '../types';
+import { adminFetch, API_BASE_URL } from '../services/adminSession';
 
 export const DashboardPage: React.FC = () => {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [stats, setStats] = useState({ categories: 0, activeCategories: 0, products: 0, activeProducts: 0, users: 0, orders: 0, paidOrderTotal: 0 });
 
   useEffect(() => {
-    adminCategoryService
-      .getCategories()
-      .then(setCategories)
-      .catch(console.error)
-      .finally(() => setIsLoading(false));
+    Promise.all([
+      adminCategoryService.getCategories(),
+      adminFetch(`${API_BASE_URL}/admin/stats`).then(async (response) => { const json = await response.json(); if (!response.ok) throw new Error(json.error || 'Could not load dashboard stats'); return json.data; })
+    ]).then(([nextCategories, nextStats]) => { setCategories(nextCategories); setStats(nextStats); }).catch(console.error).finally(() => setIsLoading(false));
   }, []);
 
-  const activeCategoriesCount = categories.filter((c) => c.isActive).length;
-  const totalProducts = categories.reduce((sum, c) => sum + (c.itemCount || 0), 0);
+  const activeCategoriesCount = stats.activeCategories || categories.filter((c) => c.isActive).length;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
@@ -42,7 +44,7 @@ export const DashboardPage: React.FC = () => {
             Category & Cloud Asset Management
           </h1>
           <p className="text-xs text-gray-300 leading-relaxed">
-            Manage your high-fashion categories, upload imagery directly to Cloudinary CDN, and sync live changes to MongoDB Atlas and your customer storefront.
+            Manage your high-fashion categories, upload imagery to local backend storage, and sync live changes to MongoDB Atlas and your customer storefront.
           </p>
           <div className="pt-2 flex items-center gap-3">
             <Link
@@ -98,7 +100,7 @@ export const DashboardPage: React.FC = () => {
             {isLoading ? '...' : activeCategoriesCount}
           </div>
           <div className="text-[11px] text-emerald-600 font-medium">
-            100% cloud synced
+            Current active categories
           </div>
         </div>
 
@@ -111,26 +113,26 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-bold text-gray-900">
-            {isLoading ? '...' : totalProducts || 80}
+            {isLoading ? '...' : stats.products}
           </div>
           <div className="text-[11px] text-gray-400">
-            Across 8 couture categories
+            {stats.activeProducts} active products
           </div>
         </div>
 
         {/* Cloud Status */}
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-3">
           <div className="flex items-center justify-between text-gray-500">
-            <span className="text-xs font-medium uppercase tracking-wider">Cloud Storage</span>
+            <span className="text-xs font-medium uppercase tracking-wider">Customer Orders</span>
             <div className="w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center text-sky-700">
-              <Cloud className="w-4 h-4" />
+              <ClipboardList className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-bold text-sky-900">
-            Cloudinary
+            {isLoading ? '...' : stats.orders}
           </div>
           <div className="text-[11px] text-sky-700 font-medium">
-            CDN Optimized & Active
+            Paid total ₹{Number(stats.paidOrderTotal).toLocaleString('en-IN')}
           </div>
         </div>
       </div>
@@ -153,18 +155,17 @@ export const DashboardPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
           {categories
             .filter((c) => c.isActive)
-            .slice(0, 8)
             .map((cat) => (
               <div
                 key={cat._id}
-                className="flex flex-col items-center p-3 rounded-xl bg-gray-50/70 border border-gray-200/60 hover:border-[#6B1D2F]/40 transition-all text-center group"
+                className="flex w-[110px] max-w-full flex-col items-center p-3 rounded-xl bg-gray-50/70 border border-gray-200/60 hover:border-[#6B1D2F]/40 transition-all text-center group"
               >
                 <div className="w-16 aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-white shadow-2xs border border-gray-200 mb-2 group-hover:scale-105 transition-transform">
                   <img
-                    src={cat.image?.url || cat.heroImage}
+                    src={resolveImage(cat.image?.url || cat.heroImage)}
                     alt={cat.name || cat.title}
                     className="w-full h-full object-cover"
                   />

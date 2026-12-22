@@ -17,6 +17,9 @@ dist-ssr
 # Temporary uploads
 backend/uploads/*
 !backend/uploads/.gitkeep
+!backend/uploads/categories/
+!backend/uploads/products/
+!backend/uploads/banners/
 
 # Logs
 logs
@@ -38,3 +41,5 @@ yarn-debug.log*
 # Scratch & test screenshots
 scratch/
 screenshots/
+
+backups/

@@ -1,17 +1,20 @@
 const dns = require('node:dns');
 const net = require('node:net');
+const path = require('node:path');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 dns.setDefaultResultOrder('ipv4first');
 if (typeof net.setDefaultAutoSelectFamily === 'function') net.setDefaultAutoSelectFamily(false);
-require('dotenv').config();
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 if (!String(process.env.GOOGLE_CLIENT_ID || '').trim()) {
   console.warn('[Google Auth] GOOGLE_CLIENT_ID is missing; Google sign-in is unavailable until it is configured.');
+}
+if (!String(process.env.ADMIN_EMAILS || '').trim()) {
+  console.warn('[Admin Auth] ADMIN_EMAILS is not configured; admin sign-in and protected admin routes are unavailable.');
 }
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
-const path = require('path');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
@@ -29,6 +32,12 @@ const commerceRoutes = require('./routes/commerceRoutes');
 connectDB();
 
 const app = express();
+
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads'), { maxAge: '1h' }));
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, max-age=0');
+  next();
+});
 
 // Body and cookie parsers
 app.use(express.json({ limit: '10mb' }));

@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState } from 'react';
 import { AlertTriangle, Trash2, X, Loader2 } from 'lucide-react';
 import { AdminBanner } from '../types';
@@ -57,13 +58,13 @@ export const DeleteBannerModal: React.FC<DeleteBannerModalProps> = ({
             Delete Banner "{banner.name}"?
           </h3>
           <p className="text-xs text-gray-500 leading-relaxed">
-            This will permanently remove the hero banner from MongoDB Atlas and delete its desktop & mobile image assets from your Cloudinary cloud environment.
+            This will permanently remove the hero banner from MongoDB Atlas and delete its desktop and mobile image files from local backend storage.
           </p>
 
           {/* Banner Thumbnail Preview */}
           <div className="w-full aspect-[2.95/1] rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shadow-2xs mt-2">
             <img
-              src={banner.desktopImage?.url}
+              src={resolveImage(banner.desktopImage?.url)}
               alt={banner.name}
               className="w-full h-full object-cover"
             />

@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -285,7 +286,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       ? Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)
       : 0;
 
-  // Multiple Image Upload to Cloudinary
+  // Multiple image upload to local backend storage
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -628,7 +629,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 {isEditing && product ? `Edit Dress: ${product.name}` : '+ Add New Dress'}
               </h2>
               <p className="text-xs text-gray-500">
-                Manage luxury couture specifications, Cloudinary gallery & collection placements
+                Manage luxury couture specifications, local image gallery & collection placements
               </p>
             </div>
           </div>
@@ -665,7 +666,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
-            2. Gallery & Cloudinary ({images.length})
+            2. Gallery ({images.length})
           </button>
 
           <button
@@ -976,7 +977,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     <strong>Max File Size:</strong> 10 MB per image
                   </span>
                   <span>
-                    <strong>Cloudinary Auto-optimization:</strong> Enabled
+                    <strong>Local image storage:</strong> Enabled
                   </span>
                 </div>
               </div>
@@ -1009,7 +1010,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   <div className="relative w-24 h-32 rounded-xl overflow-hidden bg-white border-2 border-dashed border-amber-300 flex items-center justify-center shrink-0 shadow-xs">
                     {clothImage ? (
                       <>
-                        <img src={clothImage} alt="Cloth view" className="w-full h-full object-cover object-top" />
+                        <img src={resolveImage(clothImage)} alt="Cloth view" className="w-full h-full object-cover object-top" />
                         <span className="absolute bottom-1 right-1 bg-amber-700 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-xs">
                           HOVER
                         </span>
@@ -1046,7 +1047,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       </label>
                       <input
                         type="url"
-                        placeholder="Or enter direct Cloudinary cloth image URL..."
+                        placeholder="Or enter a local /uploads cloth image path..."
                         value={clothImage}
                         onChange={(e) => setClothImage(e.target.value.trim())}
                         className="flex-1 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs"
@@ -1083,7 +1084,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   </div>
                   <span className="text-sm font-semibold text-gray-900">
                     {isUploadingImages
-                      ? 'Uploading to Cloudinary...'
+                      ? 'Uploading images...'
                       : 'Click to upload multiple product images'}
                   </span>
                   <span className="text-xs text-gray-500 mt-1">
@@ -1097,7 +1098,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               <div className="flex gap-2">
                 <input
                   type="url"
-                  placeholder="Or enter direct Cloudinary image URL..."
+                  placeholder="Or enter a local /uploads image path..."
                   value={manualImageUrl}
                   onChange={(e) => setManualImageUrl(e.target.value)}
                   className="flex-1 px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs"
@@ -1124,7 +1125,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
                 {images.length === 0 ? (
                   <div className="p-8 text-center bg-gray-50 rounded-xl border border-gray-200 text-gray-400 text-xs">
-                    No images added yet. Upload files or paste a Cloudinary URL above.
+                    No images added yet. Upload files or provide a local /uploads image path above.
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3.5">
@@ -1140,7 +1141,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                         {/* Image Preview */}
                         <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-gray-100 mb-2">
                           <img
-                            src={img.url}
+                            src={resolveImage(img.url)}
                             alt={img.alt || `View ${idx + 1}`}
                             className="w-full h-full object-cover"
                           />
@@ -1749,7 +1750,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       {primaryImage ? (
                         <>
                           <img
-                            src={previewHovered && (clothImage || images[1]?.url) ? (clothImage || images[1]?.url) : primaryImage}
+                            src={resolveImage(previewHovered && (clothImage || images[1]?.url) ? (clothImage || images[1]?.url) : primaryImage)}
                             alt={name}
                             className="w-full h-full object-cover object-top transition-all duration-500"
                           />

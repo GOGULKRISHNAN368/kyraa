@@ -22,7 +22,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { productService } from '../services/productService';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { Product, ProductSize, ProductColor } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { SizeGuideModal } from '../components/common/SizeGuideModal';
@@ -297,7 +297,7 @@ export const ProductDetailPage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={optimizeCloudinaryUrl(img, 240)}
+                      src={resolveImage(img, 240)}
                       alt={`${product.name} angle ${idx + 1}`}
                       loading={idx < 5 ? 'eager' : 'lazy'}
                       decoding="async"
@@ -322,7 +322,7 @@ export const ProductDetailPage: React.FC = () => {
                 >
                   <img
                     id="main-product-image"
-                    src={optimizeCloudinaryUrl(product.images[selectedImageIndex], 1200)}
+                    src={resolveImage(product.images[selectedImageIndex], 1200)}
                     alt={product.name}
                     loading="eager"
                     fetchPriority="high"
@@ -782,7 +782,7 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
-                        src={optimizeCloudinaryUrl(rel.images[0], 600)}
+                        src={resolveImage(rel.images[0], 600)}
                         alt={rel.name}
                         loading="lazy"
                         decoding="async"
@@ -854,7 +854,7 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
-                        src={optimizeCloudinaryUrl(item.images[0], 600)}
+                        src={resolveImage(item.images[0], 600)}
                         alt={item.name}
                         loading="lazy"
                         decoding="async"

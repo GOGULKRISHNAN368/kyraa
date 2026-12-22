@@ -1,3 +1,5 @@
+import { resolveImage } from '../services/resolveImage';
+import { adminFetch } from '../services/adminSession';
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -56,8 +58,8 @@ export const BannersPage: React.FC = () => {
   useEffect(() => {
     fetchBanners();
     Promise.all([
-      fetch(`${API_BASE_URL}/homepage-settings`, { headers: { Accept: 'application/json' } }),
-      fetch(`${API_BASE_URL}/products?limit=200`, { headers: { Accept: 'application/json' } })
+      adminFetch(`${API_BASE_URL}/homepage-settings`, { headers: { Accept: 'application/json' } }),
+      adminFetch(`${API_BASE_URL}/products?limit=200`, { headers: { Accept: 'application/json' } })
     ]).then(async ([settingsResponse, productsResponse]) => {
       if (!settingsResponse.ok || !productsResponse.ok) return;
       const [settingsJson, productsJson] = await Promise.all([settingsResponse.json(), productsResponse.json()]);
@@ -73,7 +75,7 @@ export const BannersPage: React.FC = () => {
   const saveOccasionImages = async () => {
     setSavingOccasions(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/homepage-settings`, {
+      const response = await adminFetch(`${API_BASE_URL}/homepage-settings`, {
         method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ occasionImages })
       });
@@ -280,7 +282,7 @@ export const BannersPage: React.FC = () => {
                   <div className="space-y-2">
                     <div className="relative w-full aspect-[2.95/1] rounded-xl overflow-hidden bg-gray-100 border border-gray-200/80 shadow-2xs">
                       <img
-                        src={banner.desktopImage?.url}
+                        src={resolveImage(banner.desktopImage?.url)}
                         alt={banner.name}
                         className="w-full h-full object-cover"
                       />
@@ -293,7 +295,7 @@ export const BannersPage: React.FC = () => {
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <div className="w-8 aspect-[4/5] rounded-md overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
                           <img
-                            src={banner.mobileImage.url}
+                            src={resolveImage(banner.mobileImage.url)}
                             alt="Mobile banner"
                             className="w-full h-full object-cover"
                           />
@@ -395,7 +397,7 @@ export const BannersPage: React.FC = () => {
                     <td className="py-3 px-4">
                       <div className="w-40 aspect-[2.95/1] rounded-lg overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80 shrink-0 relative group-hover:scale-102 transition-transform">
                         <img
-                          src={banner.desktopImage?.url}
+                          src={resolveImage(banner.desktopImage?.url)}
                           alt={banner.name}
                           className="w-full h-full object-cover"
                         />
@@ -406,7 +408,7 @@ export const BannersPage: React.FC = () => {
                     <td className="py-3 px-4 text-center">
                       <div className="inline-block w-10 aspect-[4/5] rounded-md overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80">
                         <img
-                          src={banner.mobileImage?.url || banner.desktopImage?.url}
+                          src={resolveImage(banner.mobileImage?.url || banner.desktopImage?.url)}
                           alt={banner.name}
                           className="w-full h-full object-cover"
                         />
@@ -509,7 +511,7 @@ export const BannersPage: React.FC = () => {
           showToast(
             bannerToEdit
               ? 'Banner updated successfully!'
-              : 'Banner created and uploaded to Cloudinary successfully!'
+              : 'Banner created and saved locally successfully!'
           );
         }}
         bannerToEdit={bannerToEdit}

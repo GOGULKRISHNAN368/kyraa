@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 import './KryaaDiaries.css';
 
@@ -120,10 +120,9 @@ export const KryaaDiaries: React.FC = () => {
   const [followingState, setFollowingState] = useState<Record<string, boolean>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<number | null>(null);
-  if (imageProducts.length < LOOKBOOK_POSTS.length * 4 || posts.some((post) => !post.mainImage || post.thumbnails.length !== 3)) return null;
-
-  // Swipe support for touch devices
+  // Hooks must run in the same order while the catalog is loading and after it arrives.
   const touchStartXRef = useRef<number | null>(null);
+  if (imageProducts.length < LOOKBOOK_POSTS.length * 4 || posts.some((post) => !post.mainImage || post.thumbnails.length !== 3)) return null;
 
   const showToast = (msg: string) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -341,7 +340,7 @@ export const KryaaDiaries: React.FC = () => {
                   {/* Column 1: Main Image with Left and Right Arrows directly placed on it */}
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
-                      src={optimizeCloudinaryUrl(currentMain, 600)}
+                      src={resolveImage(currentMain, 600)}
                       alt={post.mainImageAlt}
                       className="diaries-collage-photo w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-102"
                       loading="lazy"
@@ -413,7 +412,7 @@ export const KryaaDiaries: React.FC = () => {
                           }`}
                         >
                       <img
-                            src={optimizeCloudinaryUrl(thumb, 600)}
+                            src={resolveImage(thumb, 600)}
                             alt={post.thumbnailAlts[tIdx]}
                             className="diaries-collage-photo w-full h-full object-cover object-top"
                             loading="lazy"
@@ -652,7 +651,7 @@ export const KryaaDiaries: React.FC = () => {
                 {/* Column 1: Main Image */}
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
-                    src={optimizeCloudinaryUrl(currentMain, 600)}
+                    src={resolveImage(currentMain, 600)}
                     alt={post.mainImageAlt}
                     loading="lazy"
                     decoding="async"
@@ -709,7 +708,7 @@ export const KryaaDiaries: React.FC = () => {
                         className="relative flex-1 overflow-hidden bg-gray-200 cursor-pointer"
                       >
                         <img
-                          src={optimizeCloudinaryUrl(thumb, 600)}
+                          src={resolveImage(thumb, 600)}
                           alt={post.thumbnailAlts[tIdx]}
                           loading="lazy"
                           decoding="async"

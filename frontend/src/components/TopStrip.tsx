@@ -1,32 +1,21 @@
 import React from 'react';
-import { NAV_CATEGORIES } from '../data';
+import { Link } from 'react-router-dom';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 
 export const TopStrip: React.FC = () => {
-  const displayTitles: Record<string, string> = {
-    MEN: 'FESTIVE GLOW',
-    KIDS: 'EVERYDAY ELEGANCE',
-    JEWELLERY: 'FUSION STORIES',
-    ACCESSORIES: 'SALE STEALS',
-    "WHAT'S NEXT?": "WHAT'S NEW"
-  };
+  const { categories } = useHomepageCatalog();
 
   return (
     <div className="bg-[#FFF6F0] border-b border-[#f0e4dc] hidden lg:block">
       <div className="wrapperContainer flex items-center justify-between h-[30px] text-[11px] xl:text-xs">
         {/* Category segment links */}
         <ul className="flex items-center gap-x-4 uppercase tracking-wide">
-          {NAV_CATEGORIES.map((cat, idx) => (
+          {categories.map((cat) => (
             <li
-              key={idx}
-              className={`h-[30px] flex items-center px-1 relative transition-colors ${
-                cat.active
-                  ? 'text-black font-semibold border-b-2 border-black'
-                  : 'text-[#666666] hover:text-black font-normal'
-              }`}
+              key={cat.slug}
+              className="h-[30px] flex items-center px-1 relative transition-colors text-[#666666] hover:text-black font-normal"
             >
-              <a href={cat.url} target={cat.external ? '_blank' : '_self'} rel="noreferrer">
-                {displayTitles[cat.title] ?? cat.title}
-              </a>
+              <Link to={`/collection/women/${cat.slug}`}>{cat.name || cat.title || cat.slug}</Link>
             </li>
           ))}
         </ul>

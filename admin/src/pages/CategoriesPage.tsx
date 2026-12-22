@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -208,7 +209,7 @@ export const CategoriesPage: React.FC = () => {
             <p className="text-xs text-gray-400 max-w-sm mx-auto">
               {searchQuery
                 ? `No results match "${searchQuery}". Try searching with a different keyword.`
-                : 'Get started by creating your first category with a Cloudinary image.'}
+                : 'Get started by creating your first category with a category image.'}
             </p>
             {!searchQuery && (
               <button
@@ -233,7 +234,7 @@ export const CategoriesPage: React.FC = () => {
                       <div className="w-16 aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80 shrink-0">
                         {imageUrl ? (
                           <img
-                            src={imageUrl}
+                            src={resolveImage(imageUrl)}
                             alt={cat.name || cat.title}
                             className="w-full h-full object-cover"
                           />
@@ -348,7 +349,7 @@ export const CategoriesPage: React.FC = () => {
                         <div className="w-14 aspect-[1/1.38] rounded-t-full rounded-b-xs overflow-hidden bg-gray-100 shadow-2xs border border-gray-200/80 shrink-0 relative group-hover:scale-105 transition-transform duration-300">
                           {imageUrl ? (
                             <img
-                              src={imageUrl}
+                              src={resolveImage(imageUrl)}
                               alt={cat.name || cat.title}
                               className="w-full h-full object-cover"
                             />
@@ -460,7 +461,7 @@ export const CategoriesPage: React.FC = () => {
           showToast(
             categoryToEdit
               ? 'Category updated successfully!'
-              : 'Category created and Cloudinary image saved successfully!'
+              : 'Category created and category image saved successfully!'
           );
         }}
         categoryToEdit={categoryToEdit}

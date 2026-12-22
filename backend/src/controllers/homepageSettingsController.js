@@ -11,7 +11,10 @@ const updateHomepageSettings = async (req, res, next) => {
   try {
     const allowed = ['celebrationSuits', 'bridesmaidCollective', 'shadesOfCelebration', 'wedding', 'reception', 'sangeet'];
     const source = req.body?.occasionImages || {};
-    const occasionImages = Object.fromEntries(allowed.map((key) => [key, typeof source[key] === 'string' ? source[key].trim() : '']));
+    const occasionImages = Object.fromEntries(allowed.map((key) => {
+      const image = typeof source[key] === 'string' ? source[key].trim() : '';
+      return [key, image.startsWith('/') && !image.startsWith('//') && !image.includes('..') ? image : ''];
+    }));
     const settings = await HomepageSettings.findOneAndUpdate(
       { key: 'homepage' }, { $set: { occasionImages } }, { upsert: true, new: true, setDefaultsOnInsert: true }
     ).lean();

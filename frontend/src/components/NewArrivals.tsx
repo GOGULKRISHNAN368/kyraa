@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatalog';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const NewArrivals: React.FC = () => {
@@ -230,7 +230,7 @@ export const NewArrivals: React.FC = () => {
                   <div className="touch-product-gallery-host relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
                     {/* Model Image (Visible by default) */}
                     <img
-                      src={optimizeCloudinaryUrl(item.modelImage, 600)}
+                      src={resolveImage(item.modelImage, 600)}
                       alt={item.category}
                       className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${isActive ? 'opacity-0 scale-95' : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'}`}
                       loading="lazy"
@@ -240,7 +240,7 @@ export const NewArrivals: React.FC = () => {
                     {/* Dress Image (Deferred until hover/touch/focus to avoid downloading 2x images on load) */}
                     {revealedCards[item.id] && (
                       <img
-                        src={optimizeCloudinaryUrl(item.dressImage, 600)}
+                        src={resolveImage(item.dressImage, 600)}
                         alt={`${item.category} gallery image`}
                         className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
                           isActive

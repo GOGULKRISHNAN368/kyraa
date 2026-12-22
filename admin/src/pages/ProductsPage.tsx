@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
@@ -154,7 +155,7 @@ export const ProductsPage: React.FC = () => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-gray-500 mt-1 font-light">
-            Manage your catalog dresses, Cloudinary photo galleries, specifications and homepage placements.
+            Manage your catalog dresses, local image galleries, specifications and homepage placements.
           </p>
         </div>
 
@@ -315,6 +316,7 @@ export const ProductsPage: React.FC = () => {
                 const discountPct =
                   item.discountPercent ||
                   (origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0);
+                const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg');
 
                 const hasClothImage = Boolean(item.clothImage || item.hoverImage || (item.images && item.images.length > 1));
 
@@ -325,7 +327,7 @@ export const ProductsPage: React.FC = () => {
                       <div className="relative w-20 h-28 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0 shadow-2xs">
                         {thumbnail ? (
                           <img
-                            src={thumbnail}
+                            src={resolveImage(thumbnail)}
                             alt={item.name}
                             className="w-full h-full object-cover object-top"
                             loading="lazy"
@@ -335,6 +337,7 @@ export const ProductsPage: React.FC = () => {
                             No Img
                           </div>
                         )}
+                        {missingImage && <span className="absolute left-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-bold text-white">Missing image</span>}
                         {item.images && item.images.length > 1 && (
                           <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[9px] font-mono px-1 rounded-xs">
                             +{item.images.length}
@@ -519,6 +522,7 @@ export const ProductsPage: React.FC = () => {
                   const discountPct =
                     item.discountPercent ||
                     (origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0);
+                  const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg');
 
                   return (
                     <tr key={item._id || item.productId} className="hover:bg-amber-50/20 transition-colors">
@@ -527,7 +531,7 @@ export const ProductsPage: React.FC = () => {
                         <div className="relative w-12 h-16 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
                           {thumbnail ? (
                             <img
-                              src={thumbnail}
+                              src={resolveImage(thumbnail)}
                               alt={item.name}
                               className="w-full h-full object-cover object-top"
                               loading="lazy"
@@ -537,6 +541,7 @@ export const ProductsPage: React.FC = () => {
                               No Img
                             </div>
                           )}
+                          {missingImage && <span className="absolute left-1 top-1 rounded bg-red-600 px-1 py-0.5 text-[7px] font-bold text-white">Missing</span>}
                           {item.images && item.images.length > 1 && (
                             <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-mono px-1 rounded-xs">
                               +{item.images.length}

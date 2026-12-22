@@ -1,3 +1,4 @@
+import { resolveImage } from '../../utils/resolveImage';
 import React from 'react';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -95,7 +96,7 @@ export const CartDrawer: React.FC = () => {
                   className="w-20 h-28 bg-neutral-100 rounded-sm overflow-hidden flex-shrink-0 border border-gray-100"
                 >
                   <img
-                    src={item.product.images[0]}
+                    src={resolveImage(item.product.images[0])}
                     alt={item.product.name}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />

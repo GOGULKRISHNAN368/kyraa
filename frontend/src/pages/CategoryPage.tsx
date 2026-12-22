@@ -19,7 +19,7 @@ import {
 import { productService } from '../services/productService';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { TouchProductGallery } from '../components/common/TouchProductGallery';
-import { optimizeCloudinaryUrl } from '../utils/cloudinaryImage';
+import { resolveImage } from '../utils/resolveImage';
 import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { TopStrip } from '../components/TopStrip';
@@ -615,7 +615,7 @@ export const CategoryPage: React.FC = () => {
                           <Link to={`/product/${product.slug}`} className="block w-full h-full">
                             {/* Primary Image */}
                             <img
-                              src={optimizeCloudinaryUrl(product.images[0], 600)}
+                              src={resolveImage(product.images[0], 600)}
                               alt={product.name}
                               loading={isAboveFold ? 'eager' : 'lazy'}
                               fetchPriority={idx === 0 ? 'high' : undefined}
@@ -626,7 +626,7 @@ export const CategoryPage: React.FC = () => {
                             {/* Secondary Image on Hover (deferred until interaction) */}
                             {revealedHover[product.id] && (
                               <img
-                                src={optimizeCloudinaryUrl(product.clothImage || product.images[1] || product.images[0], 600)}
+                                src={resolveImage(product.clothImage || product.images[1] || product.images[0], 600)}
                                 alt={`${product.name} alternate view`}
                                 decoding="async"
                                 className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
@@ -856,7 +856,7 @@ export const CategoryPage: React.FC = () => {
             {/* Left Image */}
             <div className="md:w-1/2 aspect-[3/4] bg-neutral-100 relative">
               <img
-                src={optimizeCloudinaryUrl(quickViewProduct.images[0], 900)}
+                src={resolveImage(quickViewProduct.images[0], 900)}
                 alt={quickViewProduct.name}
                 decoding="async"
                 className="w-full h-full object-cover object-top"

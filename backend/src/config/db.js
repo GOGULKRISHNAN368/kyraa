@@ -17,8 +17,11 @@ const connectDB = async () => {
       console.log(`[MongoDB] Connected on attempt ${attempt}; database: ${conn.connection.name}.`);
       return conn;
     } catch (error) {
-      const code = error.code || error.cause?.code || error.name || 'connection error';
-      console.error(`[MongoDB] Connection attempt ${attempt}/${maxAttempts} failed (${code}): ${error.message}`);
+      const name = error.name || 'ConnectionError';
+      const code = error.code || error.cause?.code || 'unknown';
+      const reason = String(error.reason?.message || error.message || 'No additional reason')
+        .replace(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/gi, 'mongodb://[redacted]');
+      console.error(`[MongoDB] Connection attempt ${attempt}/${maxAttempts} failed (${name}, code ${code}): ${reason}`);
       if (attempt < maxAttempts) await wait(attempt * 1500);
     }
   }

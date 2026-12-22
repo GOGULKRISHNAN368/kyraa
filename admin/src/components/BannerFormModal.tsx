@@ -1,3 +1,4 @@
+import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -230,7 +231,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
               {isEditing ? `Edit Banner: ${bannerToEdit?.name}` : 'Add New Homepage Banner'}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Upload separate desktop & mobile artwork directly to Cloudinary and sync with MongoDB Atlas.
+              Upload desktop and mobile artwork to local backend storage and sync with MongoDB Atlas.
             </p>
           </div>
           <button
@@ -500,7 +501,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
                 <div className="w-full aspect-[2.95/1] rounded-xl overflow-hidden bg-gray-200 border border-gray-300 relative flex items-center justify-center shadow-xs">
                   {desktopPreviewUrl ? (
                     <img
-                      src={desktopPreviewUrl}
+                      src={resolveImage(desktopPreviewUrl)}
                       alt="Desktop Banner Preview"
                       className="w-full h-full object-cover"
                     />
@@ -559,7 +560,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
                   <div className="w-36 aspect-[4/5] rounded-xl overflow-hidden bg-gray-200 border border-gray-300 relative flex items-center justify-center shadow-xs">
                     {mobilePreviewUrl ? (
                       <img
-                        src={mobilePreviewUrl}
+                        src={resolveImage(mobilePreviewUrl)}
                         alt="Mobile Banner Preview"
                         className="w-full h-full object-cover"
                       />
@@ -612,7 +613,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Uploading to Cloudinary & Saving...</span>
+                  <span>Uploading & Saving...</span>
                 </>
               ) : (
                 <>

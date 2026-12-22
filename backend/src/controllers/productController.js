@@ -2,6 +2,7 @@ const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { deleteFromCloudinary } = require('../services/cloudinaryService');
 const { normalizeProductBadge } = require('../utils/productBadge');
+const { removeLocalImage } = require('../services/localImageStorage');
 
 /**
  * Normalizes category slug variations (e.g., kurta-sets -> kurtas-sets)
@@ -18,6 +19,15 @@ const normalizeCategorySlug = (slug) => {
   if (s === 'anarkali' || s === 'anarkalis') return 'anarkalis';
   if (s === 'indo-western' || s === 'indowestern') return 'indo-western';
   return s;
+};
+
+const hasOnlyLocalProductImages = (data) => {
+  const values = [
+    ...(Array.isArray(data.images) ? data.images.map((image) => image?.url) : []),
+    data.thumbnail, data.clothImage, data.hoverImage,
+    ...(Array.isArray(data.colours) ? data.colours.map((colour) => colour?.image) : [])
+  ].filter((value) => value !== undefined && value !== null && value !== '');
+  return values.every((value) => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.includes('..'));
 };
 
 // @desc    Get all products with query filters, sorting, and pagination
@@ -494,6 +504,7 @@ const generateSlug = (text) => {
 exports.createProduct = async (req, res, next) => {
   try {
     const data = { ...req.body };
+    if (!hasOnlyLocalProductImages(data)) return res.status(400).json({ success: false, error: 'Product images must use local app paths. Upload image files through the admin form.' });
     data.badge = normalizeProductBadge(data.badge !== undefined ? data.badge : data.tag);
     data.tag = data.badge ? data.badge.toUpperCase() : '';
 
@@ -594,6 +605,7 @@ exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
     const data = { ...req.body };
+    if (!hasOnlyLocalProductImages(data)) return res.status(400).json({ success: false, error: 'Product images must use local app paths. Upload image files through the admin form.' });
     data.badge = normalizeProductBadge(Object.prototype.hasOwnProperty.call(data, 'badge') ? data.badge : data.tag);
     data.tag = data.badge ? data.badge.toUpperCase() : '';
 
@@ -611,6 +623,12 @@ exports.updateProduct = async (req, res, next) => {
         error: `Product not found with identifier '${id}'`
       });
     }
+
+    const previousLocalImages = [
+      ...(product.images || []).map((image) => image.url),
+      product.thumbnail, product.clothImage, product.hoverImage,
+      ...(product.colours || []).map((colour) => colour.image)
+    ].filter((url) => typeof url === 'string' && url.startsWith('/uploads/'));
 
     // Pricing validation if provided
     if (data.price !== undefined || data.originalPrice !== undefined) {
@@ -666,6 +684,12 @@ exports.updateProduct = async (req, res, next) => {
     // Assign updates and save to trigger pre-save discount hooks
     Object.assign(product, data);
     await product.save();
+    const currentLocalImages = new Set([
+      ...(product.images || []).map((image) => image.url),
+      product.thumbnail, product.clothImage, product.hoverImage,
+      ...(product.colours || []).map((colour) => colour.image)
+    ]);
+    for (const url of new Set(previousLocalImages)) if (!currentLocalImages.has(url)) await removeLocalImage(url).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -750,6 +774,11 @@ exports.deleteProduct = async (req, res, next) => {
         }
       }
     }
+
+    for (const url of [
+      ...(product.images || []).map((image) => image.url), product.thumbnail, product.clothImage, product.hoverImage,
+      ...(product.colours || []).map((colour) => colour.image)
+    ]) await removeLocalImage(url).catch(() => {});
 
     await Product.findByIdAndDelete(product._id);
 

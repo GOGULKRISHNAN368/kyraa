@@ -7,6 +7,7 @@ const ProductImageSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    legacyImageUrl: { type: String, default: '' },
     publicId: {
       type: String,
       default: ''
@@ -171,6 +172,7 @@ const ProductSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    legacyImageUrls: { type: mongoose.Schema.Types.Mixed, default: {} },
     // Sizes & Colours
     sizes: {
       type: [String],

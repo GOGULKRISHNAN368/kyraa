@@ -1,0 +1,9 @@
+import React, { useEffect, useState } from 'react';
+import { adminFetch, API_BASE_URL } from '../services/adminSession';
+
+type UserRow = { _id: string; fullName: string; email: string; mobile?: string; provider?: string; emailVerified?: boolean; createdAt?: string };
+export const UsersPage: React.FC = () => {
+  const [users,setUsers]=useState<UserRow[]>([]); const [error,setError]=useState('');
+  useEffect(()=>{let active=true;void adminFetch(`${API_BASE_URL}/admin/users?limit=200`).then(async response=>{const json=await response.json();if(!response.ok)throw new Error(json.error||'Could not load users.');if(active)setUsers(json.data||[])}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Could not load users.')});return()=>{active=false}},[]);
+  return <section className="p-4 sm:p-6 lg:p-8"><h1 className="text-xl font-semibold">Customers</h1><p className="mt-1 mb-5 text-sm text-gray-500">Read-only customer accounts from MongoDB.</p>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<div className="space-y-3">{users.map(user=><article key={user._id} className="rounded-xl border border-gray-200 bg-white p-4"><p className="font-semibold">{user.fullName}</p><p className="mt-1 break-all text-sm text-gray-600">{user.email}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500"><span>{user.mobile || 'No phone'}</span><span className="capitalize">{user.provider || 'email'} sign-in</span><span>{user.emailVerified?'Verified':'Unverified'}</span><span>{user.createdAt?new Date(user.createdAt).toLocaleDateString():''}</span></div></article>)}</div>{!users.length&&!error&&<p className="mt-4 rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">No customers found.</p>}</section>;
+};
