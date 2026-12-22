@@ -6,6 +6,7 @@ import { AuthModalProvider } from './context/AuthModalContext';
 import { AuthModal } from './components/AuthModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { ProtectedCheckoutRoute } from './components/checkout/ProtectedCheckoutRoute';
+import { FavoritesProvider } from './context/FavoritesContext';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { HomePage } from './pages/HomePage';
 
@@ -22,11 +23,14 @@ const CheckoutPaymentPage = lazy(() => import('./pages/CheckoutPaymentPage'));
 const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
 const OrderFailurePage = lazy(() => import('./pages/OrderFailurePage'));
 const OrdersPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.OrdersPage })));
+const OrderDetailPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.OrderDetailPage })));
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const SavedAddressesPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.SavedAddressesPage })));
 
 export const AppRoutes: React.FC = () => {
   return (
     <AuthProvider>
+      <FavoritesProvider>
       <CartProvider>
         <AuthModalProvider>
         <ScrollToTop />
@@ -51,6 +55,8 @@ export const AppRoutes: React.FC = () => {
           <Route path="/bag" element={<BagPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/orders" element={<ProtectedCheckoutRoute><OrdersPage /></ProtectedCheckoutRoute>} />
+          <Route path="/orders/:id" element={<ProtectedCheckoutRoute><OrderDetailPage /></ProtectedCheckoutRoute>} />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/addresses" element={<ProtectedCheckoutRoute><SavedAddressesPage /></ProtectedCheckoutRoute>} />
           <Route
             path="/checkout/address"
@@ -103,6 +109,7 @@ export const AppRoutes: React.FC = () => {
         </Suspense>
         </AuthModalProvider>
       </CartProvider>
+      </FavoritesProvider>
     </AuthProvider>
   );
 };

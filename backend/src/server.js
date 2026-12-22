@@ -24,13 +24,15 @@ const homepageSettingsRoutes = require('./routes/homepageSettingsRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const authRoutes = require('./routes/authRoutes');
 const commerceRoutes = require('./routes/commerceRoutes');
+const couponRoutes = require('./routes/couponRoutes');
+const diaryRoutes = require('./routes/diaryRoutes');
+const favoriteRoutes = require('./routes/favoriteRoutes');
 
 // Connect to MongoDB Atlas
 connectDB();
 
 const app = express();
 
-app.use('/uploads', express.static(path.resolve(__dirname, '../uploads'), { maxAge: '1h' }));
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store, max-age=0');
   next();
@@ -92,6 +94,10 @@ app.use(
   })
 );
 
+// Static product images must pass through CORS so browser image search can
+// inspect their pixels for local matching.
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads'), { maxAge: '1h' }));
+
 // Logging
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
@@ -116,6 +122,9 @@ app.use('/api/homepage-settings', homepageSettingsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api', commerceRoutes);
+app.use('/api', couponRoutes);
+app.use('/api', diaryRoutes);
+app.use('/api/favorites', favoriteRoutes);
 
 // Root Welcome
 app.get('/', (req, res) => {

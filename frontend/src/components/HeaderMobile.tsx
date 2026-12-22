@@ -1,32 +1,26 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
-import { resolveImage } from '../utils/resolveImage';
+import { ProductSearchBox } from './common/ProductSearchBox';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, Menu, Search, Camera, ChevronDown } from 'lucide-react';
+import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, Menu } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { categories, products } = useHomepageCatalog();
   const location = useLocation();
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
   const { totalCount, openCart } = useCart();
   const { user } = useAuth();
   const { openAuthModal } = useAuthModal();
-  const searchResults = searchQuery.trim()
-    ? products.filter((product) => `${product.name} ${product.brand} ${product.designer}`.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 6)
-    : [];
 
   return (
     <>
       <header className="sticky top-0 z-[100] lg:hidden bg-white shadow-[0px_1px_3px_0px_rgba(66,66,66,0.12)]">
         {/* Top Icons Bar */}
         <div className="flex items-center justify-between px-3 pt-3 pb-2.5">
-          {/* Left: Hamburger + Currency */}
-          <div className="flex items-center gap-x-3">
+          <div className="flex items-center">
             <button
               onClick={() => setMenuOpen(true)}
               className="flex items-center justify-center p-1 text-gray-800 hover:text-black cursor-pointer"
@@ -34,19 +28,14 @@ export const HeaderMobile: React.FC = () => {
             >
               <Menu className="w-5 h-5 stroke-[1.8]" />
             </button>
-
-            {/* Currency Pill */}
-            <div>
-              <button className="flex items-center text-[12px] text-gray-700 font-medium">
-                <span>INR ₹</span>
-                <ChevronDown className="w-3 h-3 ml-0.5 text-gray-400" />
-              </button>
-            </div>
+            <Link to="/" aria-label="Kyraa Style home" className="ml-2 flex h-10 w-[72px] items-center">
+              <img src="/logo.jpeg" alt="Kyraa Style" className="h-full w-full object-contain" />
+            </Link>
           </div>
 
           {/* Right: Wishlist + Bag */}
           <div className="flex items-center gap-x-3.5">
-            <Link to="/collection/women/lehengas" className="block relative text-gray-700 hover:text-black" title="Wishlist">
+            <Link to="/favorites" className="block relative text-gray-700 hover:text-black" title="Wishlist">
               <Heart className="w-5 h-5 stroke-[1.6]" />
             </Link>
             <button
@@ -84,37 +73,18 @@ export const HeaderMobile: React.FC = () => {
                 </li>
               );
             })}
+            <li className="relative px-3 py-2 cursor-pointer">
+              <Link to="/#bespoke-atelier" className="text-gray-600">Virtual Atelier</Link>
+            </li>
+            <li className="relative px-3 py-2 cursor-pointer">
+              <Link to="/collection/women/sarees" className="font-medium text-[#c04c36]">On Sale</Link>
+            </li>
           </ul>
         </div>
 
         {/* Mobile Search Bar */}
         <div className="px-3 pb-2 pt-1 border-b border-gray-100">
-          <div className="relative flex items-center bg-[#f5f5f5] rounded-xs px-3 py-1.5 border border-transparent focus-within:border-black transition-colors">
-            <Search className="w-4 h-4 mr-2.5 text-gray-400 flex-shrink-0" />
-            <input
-              type="search"
-              placeholder="Search for products, brands and more"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && searchResults[0]) {
-                  event.preventDefault();
-                  setSearchQuery('');
-                  navigate(`/product/${searchResults[0].slug}`);
-                }
-              }}
-              className="w-full text-xs placeholder:text-gray-400 bg-transparent focus:outline-none"
-            />
-            <button className="flex items-center pl-2 ml-1 border-l border-gray-300 flex-shrink-0">
-              <Camera className="w-4 h-3.5 text-gray-500" />
-            </button>
-            {searchResults.length > 0 && <div className="absolute left-0 right-0 top-full z-[130] mt-1 max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl">
-              {searchResults.map((product) => <Link key={product.id} to={`/product/${product.slug}`} onClick={() => setSearchQuery('')} className="flex items-center gap-3 rounded-md p-2 text-left hover:bg-gray-50">
-                <img src={resolveImage(product.images[0], 600)} alt={product.name} loading="lazy" className="h-12 w-10 rounded-sm object-cover" />
-                <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-900">{product.name}</span><span className="block truncate text-[10px] text-gray-500">{product.designer}</span></span>
-              </Link>)}
-            </div>}
-          </div>
+          <ProductSearchBox mobile />
         </div>
       </header>
 
@@ -176,18 +146,35 @@ export const HeaderMobile: React.FC = () => {
                   </div>
                 </Link>
               ))}
+              <Link to="/#bespoke-atelier" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-gray-800 hover:bg-gray-50 border-b border-gray-100 transition-colors">
+                <span className="font-medium text-gray-900">Virtual Atelier</span>
+                <ChevronRight className="w-4 h-4 text-gray-400" />
+              </Link>
+              <Link to="/collection/women/sarees" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-[#c04c36] hover:bg-gray-50 border-b border-gray-100 transition-colors">
+                <span className="font-medium">On Sale</span>
+                <ChevronRight className="w-4 h-4 text-gray-400" />
+              </Link>
             </div>
 
             {/* Quick Links & Services */}
             <div className="border-t border-gray-200 p-4 space-y-3 bg-[#fbfbfb] text-xs text-gray-700">
               <Link
-                to="/collection/women/lehengas"
+                to="/favorites"
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center gap-2.5"
               >
-                <MapPin className="w-4 h-4 text-gray-500" />
-                <span>Find Kyraastyle Boutiques</span>
+                <Heart className="w-4 h-4 text-gray-500" />
+                <span>Wishlist</span>
               </Link>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=10%2C%20Vel%20Kudil%20Building%2C%20Sri%20Dhanam%20Nagar%20Phase%202%2C%20Mylampatti%2C%20Coimbatore%20641062"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5"
+              >
+                <MapPin className="w-4 h-4 text-gray-500" />
+                <span>Find a store</span>
+              </a>
               <button
                 onClick={() => {
                   setMenuOpen(false);

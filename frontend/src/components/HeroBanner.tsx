@@ -71,7 +71,7 @@ export const HeroBanner: React.FC = () => {
     return () => clearInterval(timer);
   }, [currentSlide, banners.length]);
 
-  if (!banners.length) return null;
+  if (!banners.length) return <FeaturedCouponTab />;
 
   const current = banners[currentSlide] || banners[0];
   const desktopRawUrl = getDesktopRawUrl(current);
@@ -132,13 +132,23 @@ export const HeroBanner: React.FC = () => {
         </div>
       </div>
 
-      {/* Floating Edge Ribbon: "15% OFF + ₹1000 on Kyraastyle App" */}
-      <div
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-[#c04c36] hover:bg-[#a63f2c] text-white py-3 px-1 rounded-l-md shadow-xl cursor-pointer flex items-center gap-1.5 [writing-mode:vertical-rl] rotate-180 text-[10px] sm:text-[11px] font-semibold tracking-wider transition-transform hover:-translate-x-0.5"
-        title="Download App"
-      >
-        <span>15% OFF + ₹1000 on App &lt;</span>
-      </div>
+      <FeaturedCouponTab />
     </section>
   );
+};
+
+const FeaturedCouponTab: React.FC = () => {
+  const [coupon, setCoupon] = useState<{ code: string; label: string; minPurchase: number; expiresAt: string } | null>(null);
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const load = async () => { try { const response = await fetch(`${API_BASE_URL}/coupons/featured`, { cache: 'no-store' }); if (response.ok) { const result = await response.json(); if (active) setCoupon(result.data || null); } } catch { if (active) setCoupon(null); } };
+    void load(); const timer = window.setInterval(() => void load(), 60000); return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  if (!coupon) return null;
+  return <>
+    <button type="button" onClick={() => { setOpen(true); setCopied(false); }} aria-label={`Featured offer ${coupon.label}, code ${coupon.code}`} className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-[#c04c36] hover:bg-[#a63f2c] text-white py-3 px-1.5 rounded-l-md shadow-xl cursor-pointer flex items-center gap-1.5 [writing-mode:vertical-rl] rotate-180 text-[9px] sm:text-[11px] font-semibold tracking-wider transition-transform hover:-translate-x-0.5 min-h-11 max-h-[38vh]"><span>{coupon.label} · {coupon.code} ‹</span></button>
+    {open && <div className="fixed right-3 top-1/2 z-50 w-[min(88vw,320px)] -translate-y-1/2 rounded-xl border border-[#eadbd2] bg-white p-4 text-left text-gray-900 shadow-2xl sm:right-5" role="dialog" aria-modal="true" aria-label="Featured coupon"><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-gray-500">Featured offer</p><h3 className="mt-1 font-serif text-xl text-[#6B1D2F]">{coupon.label}</h3></div><button type="button" aria-label="Close offer" onClick={() => setOpen(false)} className="min-h-11 min-w-11 rounded-full border text-lg">×</button></div><p className="mt-3 text-sm">Use code <strong className="tracking-wide">{coupon.code}</strong></p><p className="mt-1 text-xs text-gray-500">Minimum purchase ₹{Number(coupon.minPurchase).toLocaleString('en-IN')}</p><p className="mt-1 text-xs text-gray-500">Valid until {new Date(coupon.expiresAt).toLocaleDateString('en-IN')}</p><button type="button" onClick={() => { void navigator.clipboard?.writeText(coupon.code); setCopied(true); }} className="mt-4 min-h-11 w-full rounded-lg bg-[#6B1D2F] px-4 text-sm font-semibold text-white">{copied ? 'Copied' : 'Copy code'}</button></div>}
+  </>;
 };

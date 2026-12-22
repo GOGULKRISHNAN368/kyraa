@@ -28,6 +28,8 @@ export interface BagSummary {
   couponCode: string;
 }
 
+export interface AvailableCoupon { _id: string; code: string; type: 'percentage' | 'flat'; value: number; maxDiscount?: number | null; minPurchase: number; expiresAt: string; usageLimit: number; usedCount: number; applicableProducts: string[] }
+
 export interface ShippingAddress {
   _id: string;
   fullName: string;
@@ -61,10 +63,15 @@ export interface CommerceOrder {
   discount: number;
   couponCode: string;
   total: number;
-  status: 'pending' | 'paid' | 'confirmed' | 'failed';
+  status: 'pending' | 'paid' | 'confirmed' | 'processing' | 'packed' | 'shipped' | 'out for delivery' | 'delivered' | 'cancelled' | 'failed';
   paymentStatus: 'pending' | 'paid' | 'failed';
   paymentMethod: 'razorpay' | 'cashfree' | 'cod';
   estimatedDelivery: string;
+  expectedDelivery?: string;
+  trackingId?: string;
+  cancelledBy?: string;
+  cancelReason?: string;
+  milestones?: { placed?: string | null; paymentVerified?: string | null; packed?: string | null; shipped?: string | null; outForDelivery?: string | null; delivered?: string | null };
   confirmationEmailSent?: boolean;
   createdAt?: string;
 }
@@ -162,6 +169,7 @@ const bagPayload = (items: CartItem[]) => ({
 });
 
 export const checkoutApi = {
+  availableCoupons: (cartTotal: number, productIds: string[]) => request<AvailableCoupon[]>(`/coupons/available?cartTotal=${cartTotal}&productIds=${encodeURIComponent(productIds.join(','))}`),
   quoteBag: (items: CartItem[], couponCode = '') =>
     request<Omit<BagSummary, 'items'>>('/bag/quote', {
       ...json({
@@ -206,6 +214,7 @@ export const checkoutApi = {
     request<CommerceOrder>('/orders/create', json({ addressId, couponCode })),
   getOrder: (id: string) => request<CommerceOrder>(`/orders/${encodeURIComponent(id)}`),
   listOrders: () => request<CommerceOrder[]>('/orders'),
+  cancelOrder: (id:string, reason='Cancelled by customer') => request<CommerceOrder>(`/orders/${encodeURIComponent(id)}/cancel`, json({reason})),
   paymentOptions: () =>
     request<{ codEnabled: boolean; razorpayEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' }>('/payments/options'),
   createPayment: (orderId: string, method: 'razorpay' | 'cashfree' | 'cod') =>

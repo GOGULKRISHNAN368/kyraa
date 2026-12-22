@@ -4,9 +4,7 @@ const Banner = require('../models/Banner');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
 const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
 
-const uploadBannerImage = (file) => process.env.USE_CLOUDINARY_UPLOADS === 'true'
-  ? uploadToCloudinary(file.path, 'kyraastyle/banners')
-  : storeLocalImage(file, 'banners');
+const uploadBannerImage = (file) => storeLocalImage(file, 'banners');
 
 // @desc    Get all active banners for public storefront (sorted by displayOrder)
 // @route   GET /api/banners
@@ -124,7 +122,7 @@ exports.createBanner = async (req, res, next) => {
       // Clean up uploaded files if present
       if (req.files) {
         Object.values(req.files).flat().forEach((f) => {
-          if (fs.existsSync(f.path)) fs.unlinkSync(f.path);
+          if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
         });
       }
       return res.status(400).json({
@@ -139,7 +137,7 @@ exports.createBanner = async (req, res, next) => {
     if (!desktopFile) {
       if (req.files) {
         Object.values(req.files).flat().forEach((f) => {
-          if (fs.existsSync(f.path)) fs.unlinkSync(f.path);
+          if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
         });
       }
       return res.status(400).json({
@@ -166,7 +164,7 @@ exports.createBanner = async (req, res, next) => {
 
     // Clean up temp disk files
     tempFiles.forEach((p) => {
-      if (fs.existsSync(p)) fs.unlinkSync(p);
+      if (p && fs.existsSync(p)) fs.unlinkSync(p);
     });
 
     // 3. Create Banner Document
@@ -212,7 +210,7 @@ exports.createBanner = async (req, res, next) => {
     for (const url of uploadedLocalUrls) await removeLocalImage(url).catch(() => {});
     // Clean up local temp files
     tempFiles.forEach((p) => {
-      if (fs.existsSync(p)) {
+      if (p && fs.existsSync(p)) {
         try {
           fs.unlinkSync(p);
         } catch (e) {}
@@ -235,7 +233,7 @@ exports.updateBanner = async (req, res, next) => {
     if (!banner) {
       if (req.files) {
         Object.values(req.files).flat().forEach((f) => {
-          if (fs.existsSync(f.path)) fs.unlinkSync(f.path);
+          if (f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
         });
       }
       return res.status(404).json({
@@ -322,7 +320,7 @@ exports.updateBanner = async (req, res, next) => {
 
     // Clean up temp files
     tempFiles.forEach((p) => {
-      if (fs.existsSync(p)) fs.unlinkSync(p);
+      if (p && fs.existsSync(p)) fs.unlinkSync(p);
     });
 
     const updatedBanner = await banner.save();
@@ -341,7 +339,7 @@ exports.updateBanner = async (req, res, next) => {
     }
     for (const url of newLocalUrls) await removeLocalImage(url).catch(() => {});
     tempFiles.forEach((p) => {
-      if (fs.existsSync(p)) {
+      if (p && fs.existsSync(p)) {
         try {
           fs.unlinkSync(p);
         } catch (e) {}

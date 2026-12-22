@@ -1,5 +1,5 @@
 import { resolveImage } from '../services/resolveImage';
-import { adminFetch } from '../services/adminApi';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -20,7 +20,6 @@ import { adminBannerService } from '../services/api';
 import { BannerFormModal } from '../components/BannerFormModal';
 import { DeleteBannerModal } from '../components/DeleteBannerModal';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const OCCASION_FIELDS = [
   ['celebrationSuits', 'Celebration Suits'], ['bridesmaidCollective', 'The Bridesmaid Collective'],
   ['shadesOfCelebration', 'The Shades of Celebration'], ['wedding', 'Wedding'], ['reception', 'Reception'], ['sangeet', 'Sangeet']

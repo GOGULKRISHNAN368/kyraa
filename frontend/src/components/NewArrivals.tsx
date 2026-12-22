@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatalog';
 import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
+import { FavoriteButton } from './FavoriteButton';
 
 export const NewArrivals: React.FC = () => {
   const { products } = useHomepageCatalog();
@@ -228,6 +229,7 @@ export const NewArrivals: React.FC = () => {
                 >
                   {/* ================= 1. Image Container (Clean 3D Card with Zero Text) ================= */}
                   <div className="touch-product-gallery-host relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
+                    <FavoriteButton productId={item.id} className="absolute right-2 top-2 z-20 h-8 w-8" />
                     {/* Model Image (Visible by default) */}
                     <img
                       src={resolveImage(item.modelImage, 600)}

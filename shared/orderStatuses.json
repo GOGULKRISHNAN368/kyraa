@@ -1,0 +1,12 @@
+{
+  "values": ["pending", "confirmed", "packed", "shipped", "out_for_delivery", "delivered", "cancelled"],
+  "labels": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "packed": "Packed",
+    "shipped": "Shipped",
+    "out_for_delivery": "Out for Delivery",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  }
+}

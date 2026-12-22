@@ -12,7 +12,8 @@
     "dev": "nodemon src/server.js",
     "test": "node --test",
     "migrate": "node src/scripts/migrateData.js",
-    "sync:cloud": "node src/scripts/cloudSync.js"
+    "sync:cloud": "node src/scripts/cloudSync.js",
+    "migrate:diaries": "node src/scripts/migrateDiaryCollage.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,7 +30,8 @@
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^10.6.8",
-    "razorpay": "^2.9.8"
+    "razorpay": "^2.9.8",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"

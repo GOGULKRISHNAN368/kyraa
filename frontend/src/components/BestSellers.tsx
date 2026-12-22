@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Heart, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
+import { FavoriteButton } from './FavoriteButton';
 
 export interface BestSellerProduct {
   id: string;
@@ -27,7 +28,6 @@ type CategoryFilter = string;
 export const BestSellers: React.FC = () => {
   const { products, categories } = useHomepageCatalog();
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
-  const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [selectedProduct, setSelectedProduct] = useState<BestSellerProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('M');
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
@@ -44,10 +44,6 @@ export const BestSellers: React.FC = () => {
   const revealHoverImage = (id: string) => setRevealedHover((prev) => prev[id] ? prev : { ...prev, [id]: true });
   if (!filteredProducts.length) return null;
 
-  const toggleWishlist = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -132,7 +128,6 @@ export const BestSellers: React.FC = () => {
             className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
           >
             {filteredProducts.map((product) => {
-              const isWishlisted = !!wishlist[product.id];
 
               return (
                 <div
@@ -182,17 +177,7 @@ export const BestSellers: React.FC = () => {
                     </div>}
 
                     {/* Wishlist Heart Icon */}
-                    <button
-                      aria-label="Add to wishlist"
-                      onClick={(e) => toggleWishlist(product.id, e)}
-                      className="absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
-                    >
-                      <Heart
-                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-                          isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'
-                        }`}
-                      />
-                    </button>
+                    <FavoriteButton productId={product.id} className="absolute right-2.5 top-2.5 z-10 h-8 w-8" />
 
                     {/* Quick View Pill - Appears on Hover */}
                     <div className="absolute bottom-2.5 inset-x-3 flex justify-center transition-all duration-300 ease-out lg:opacity-0 lg:group-hover:opacity-100 lg:translate-y-1.5 lg:group-hover:translate-y-0 z-10">

@@ -61,7 +61,7 @@ exports.getCategories = async (req, res, next) => {
 exports.getAdminCategories = async (req, res, next) => {
   try {
     const categories = await Category.find()
-      .sort({ displayOrder: 1, createdAt: -1 })
+      .sort({ displayOrder: 1, name: 1, title: 1 })
       .lean();
 
     // Attach dynamic live product counts
@@ -148,7 +148,7 @@ exports.createCategory = async (req, res, next) => {
 
     const categoryName = (name || title || '').trim();
     if (!categoryName) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      if (req.file?.path) fs.unlinkSync(req.file.path);
       return res.status(400).json({
         success: false,
         error: 'Category name is required'
@@ -164,7 +164,7 @@ exports.createCategory = async (req, res, next) => {
     // Check duplicate slug
     const existing = await Category.findOne({ slug });
     if (existing) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      if (req.file?.path) fs.unlinkSync(req.file.path);
       return res.status(400).json({
         success: false,
         error: `A category with slug '${slug}' already exists. Please choose a different name or slug.`
@@ -179,15 +179,15 @@ exports.createCategory = async (req, res, next) => {
       });
     }
 
-    tempFilePath = req.file.path;
+    tempFilePath = req.file.path || null;
 
     // Upload to Cloudinary folder kyraastyle/categories/
-    const useCloudinary = process.env.USE_CLOUDINARY_UPLOADS === 'true';
+    const useCloudinary = false;
     if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
     else uploadedLocal = await storeLocalImage(req.file, 'categories');
 
     // Remove local temporary file
-    if (fs.existsSync(tempFilePath)) {
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
       fs.unlinkSync(tempFilePath);
       tempFilePath = null;
     }
@@ -262,7 +262,7 @@ exports.updateCategory = async (req, res, next) => {
     }
 
     if (!category) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      if (req.file?.path) fs.unlinkSync(req.file.path);
       return res.status(404).json({
         success: false,
         error: `Category not found with identifier '${id}'`
@@ -297,7 +297,7 @@ exports.updateCategory = async (req, res, next) => {
       if (cleanSlug !== category.slug) {
         const existing = await Category.findOne({ slug: cleanSlug, _id: { $ne: category._id } });
         if (existing) {
-          if (req.file) fs.unlinkSync(req.file.path);
+          if (req.file?.path) fs.unlinkSync(req.file.path);
           return res.status(400).json({
             success: false,
             error: `Slug '${cleanSlug}' is already in use by another category.`
@@ -309,13 +309,13 @@ exports.updateCategory = async (req, res, next) => {
 
     // If new image uploaded
     if (req.file) {
-      tempFilePath = req.file.path;
+      tempFilePath = req.file.path || null;
       replacedLocalUrl = category.image?.url || category.heroImage || '';
-      const useCloudinary = process.env.USE_CLOUDINARY_UPLOADS === 'true';
+      const useCloudinary = false;
       if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
       else uploadedLocal = await storeLocalImage(req.file, 'categories');
 
-      if (fs.existsSync(tempFilePath)) {
+      if (tempFilePath && fs.existsSync(tempFilePath)) {
         fs.unlinkSync(tempFilePath);
         tempFilePath = null;
       }

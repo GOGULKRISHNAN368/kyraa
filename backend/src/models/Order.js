@@ -24,10 +24,26 @@ const OrderSchema = new mongoose.Schema(
     shipping: { type: Number, required: true, min: 0 },
     discount: { type: Number, required: true, min: 0, default: 0 },
     couponCode: { type: String, default: '' },
+    discountAmount: { type: Number, min: 0, default: 0 },
+    expectedDelivery: { type: Date, default: null },
+    trackingId: { type: String, trim: true, default: '' },
+    milestones: {
+      placed: { type: Date, default: null },
+      paymentVerified: { type: Date, default: null },
+      packed: { type: Date, default: null },
+      shipped: { type: Date, default: null },
+      outForDelivery: { type: Date, default: null },
+      delivered: { type: Date, default: null }
+    },
+    cancelledAt: { type: Date, default: null },
+    cancelledBy: { type: String, enum: ['customer', 'admin', ''], default: '' },
+    cancelReason: { type: String, trim: true, maxlength: 500, default: '' },
+    stockRestoredAt: { type: Date, default: null },
+    couponUsageCounted: { type: Boolean, default: false },
     total: { type: Number, required: true, min: 0 },
     status: {
       type: String,
-      enum: ['pending', 'paid', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'failed'],
+      enum: ['pending', 'paid', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'out for delivery', 'delivered', 'cancelled', 'failed'],
       default: 'pending',
       index: true
     },

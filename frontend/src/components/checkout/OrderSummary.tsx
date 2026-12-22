@@ -1,6 +1,7 @@
 import { resolveImage } from '../../utils/resolveImage';
 import React from 'react';
 import { ShoppingBag } from 'lucide-react';
+import type { AvailableCoupon } from '../../services/checkoutService';
 
 export interface SummaryItem {
   id: string;
@@ -23,6 +24,9 @@ interface OrderSummaryProps {
   onCouponApply?: () => void;
   couponMessage?: string;
   isApplyingCoupon?: boolean;
+  offers?: AvailableCoupon[];
+  onApplyOffer?: (code: string) => void;
+  onRemoveCoupon?: () => void;
 }
 
 const money = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
@@ -38,6 +42,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   onCouponApply,
   couponMessage,
   isApplyingCoupon = false
+  , offers = [], onApplyOffer, onRemoveCoupon
 }) => (
   <aside className="rounded-sm border border-gray-200 bg-[#FAF8F5] p-4 sm:p-5">
     <h2 className="font-serif text-lg text-gray-950 flex items-center gap-2 pb-3 border-b border-gray-200">
@@ -83,6 +88,8 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
           </button>
         </div>
         {couponMessage && <p className="text-[11px] mt-1.5 text-[#6B1D2F]">{couponMessage}</p>}
+        {couponCode && onRemoveCoupon && <button type="button" onClick={onRemoveCoupon} className="mt-2 min-h-10 text-xs font-semibold text-[#6B1D2F] underline">Remove coupon</button>}
+        {offers.length > 0 && onApplyOffer && <details className="mt-3"><summary className="cursor-pointer py-2 text-xs font-semibold text-[#6B1D2F]">Offers for you ({offers.length})</summary><div className="space-y-2">{offers.map((offer) => <div key={offer._id} className="flex items-center justify-between gap-3 rounded-lg border border-[#eadbd2] bg-white p-2"><div><p className="text-xs font-bold">{offer.code}</p><p className="text-[10px] text-gray-500">{offer.type==='percentage'?`${offer.value}% off${offer.maxDiscount?`, up to ₹${offer.maxDiscount}`:''}`:`₹${offer.value} off`} · Min ₹{offer.minPurchase}</p></div><button type="button" onClick={()=>onApplyOffer(offer.code)} className="min-h-10 rounded-md bg-[#6B1D2F] px-3 text-[10px] font-semibold text-white">Apply</button></div>)}</div></details>}
       </div>
     )}
 

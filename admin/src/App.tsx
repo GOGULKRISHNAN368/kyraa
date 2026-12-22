@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
@@ -8,12 +8,13 @@ import { BannersPage } from './pages/BannersPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { OrdersPage } from './pages/OrdersPage';
-import { UsersPage } from './pages/UsersPage';
+import { DiariesPage, DiaryEditorPage } from './pages/DiariesPage';
 
 const AdminManagement: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  return <div className="flex min-h-screen bg-gray-50 text-gray-900 font-sans relative"><Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} /><div className="flex-1 flex flex-col min-w-0 w-full overflow-x-hidden"><Navbar title="KYRAA Atelier Management" subtitle="Category, Banner & Dress Inventory Control" onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} /><main className="flex-1 overflow-y-auto"><Routes><Route path="/" element={<DashboardPage />} /><Route path="/categories" element={<CategoriesPage />} /><Route path="/banners" element={<BannersPage />} /><Route path="/products" element={<ProductsPage />} /><Route path="/orders" element={<OrdersPage />} /><Route path="/users" element={<UsersPage />} /><Route path="/settings" element={<SettingsPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></main></div></div>;
+  return <div className="flex min-h-screen bg-gray-50 text-gray-900 font-sans relative"><Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} /><div className="flex-1 flex flex-col min-w-0 w-full overflow-x-hidden"><Navbar title="KYRAA Atelier Management" subtitle="Category, Banner & Dress Inventory Control" onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} /><main className="flex-1 overflow-y-auto"><Routes><Route path="/" element={<DashboardPage />} /><Route path="/categories" element={<CategoriesPage />} /><Route path="/banners" element={<BannersPage />} /><Route path="/products" element={<ProductsPage />} /><Route path="/orders" element={<OrdersPage />} /><Route path="/orders/completed" element={<OrdersPage mode="completed" />} /><Route path="/orders/cancelled" element={<OrdersPage mode="cancelled" />} /><Route path="/diaries" element={<DiariesPage />} /><Route path="/diaries/new" element={<DiaryEditorPage />} /><Route path="/diaries/:id/edit" element={<DiaryEditorPage />} /><Route path="/settings" element={<SettingsPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></main></div></div>;
 };
 
 export const App: React.FC = () => <BrowserRouter><AdminManagement /></BrowserRouter>;
 export default App;
+

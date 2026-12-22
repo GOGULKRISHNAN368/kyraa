@@ -20,6 +20,7 @@ backend/uploads/*
 !backend/uploads/categories/
 !backend/uploads/products/
 !backend/uploads/banners/
+!backend/uploads/diaries/
 
 # Logs
 logs

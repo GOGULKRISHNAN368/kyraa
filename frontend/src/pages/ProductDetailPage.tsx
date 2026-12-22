@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
   ChevronLeft,
-  Heart,
   Star,
   Check,
   Truck,
@@ -31,6 +30,7 @@ import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
 import { TouchProductGallery } from '../components/common/TouchProductGallery';
+import { FavoriteButton } from '../components/FavoriteButton';
 
 const RECENTLY_VIEWED_KEY = 'kyraa_recently_viewed_slugs';
 const EMPTY_PRODUCT: Product = {
@@ -87,7 +87,6 @@ export const ProductDetailPage: React.FC = () => {
   const [isAddingToBag, setIsAddingToBag] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [colorError, setColorError] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
 
   // Modals & Pincode
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
@@ -356,17 +355,7 @@ export const ProductDetailPage: React.FC = () => {
                 )}
 
                 {/* Floating Wishlist Button */}
-                <button
-                  onClick={() => setIsWishlisted((prev) => !prev)}
-                  aria-label="Wishlist"
-                  className="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 shadow-md transition-all cursor-pointer z-10 active:scale-90"
-                >
-                  <Heart
-                    className={`w-4 h-4 transition-colors ${
-                      isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'
-                    }`}
-                  />
-                </button>
+                <FavoriteButton productId={product.id} className="absolute right-3.5 top-3.5 z-10 shadow-md" />
 
                 {/* Prev & Next Image Navigation Chevrons */}
                 <button

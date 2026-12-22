@@ -9,7 +9,9 @@ const adminController = require('../controllers/adminController');
 
 router.get('/payments/options', paymentController.paymentOptions);
 router.get('/admin/orders', adminController.listAdminOrders);
+router.get('/admin/orders/:id', adminController.getAdminOrder);
 router.get('/admin/stats', adminController.getAdminStats);
+router.patch('/admin/orders/:id', adminController.updateAdminOrderStatus);
 router.patch('/admin/orders/:id/status', adminController.updateAdminOrderStatus);
 router.get('/admin/users', adminController.listAdminUsers);
 
@@ -33,6 +35,7 @@ router.delete('/addresses/:id', requireAuth, addressController.deleteAddress);
 router.post('/orders/create', requireAuth, orderController.createOrder);
 router.get('/orders', requireAuth, orderController.listOrders);
 router.get('/orders/:id', requireAuth, orderController.getOrder);
+router.post('/orders/:id/cancel', requireAuth, orderController.cancelOrder);
 
 router.post('/payments/create', requireAuth, paymentController.createPayment);
 router.post('/payments/verify', requireAuth, paymentController.verifyPayment);

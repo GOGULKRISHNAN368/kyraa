@@ -10,6 +10,8 @@ export default defineConfig({
     strictPort: true,
     host: true,
     proxy: {
+      '/api': { target: 'http://127.0.0.1:5000', changeOrigin: true },
+      '/uploads': { target: 'http://127.0.0.1:5000', changeOrigin: true },
       '/aza-cdn': {
         target: 'https://static3.azafashions.com',
         changeOrigin: true,

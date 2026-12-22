@@ -4,7 +4,6 @@ import {
   ChevronRight,
   SlidersHorizontal,
   X,
-  Heart,
   Star,
   Check,
   ShoppingBag,
@@ -19,6 +18,7 @@ import {
 import { productService } from '../services/productService';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { TouchProductGallery } from '../components/common/TouchProductGallery';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { resolveImage } from '../utils/resolveImage';
 import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
@@ -68,7 +68,6 @@ export const CategoryPage: React.FC = () => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [desktopFilterVisible, setDesktopFilterVisible] = useState(true);
   const [gridCols, setGridCols] = useState<3 | 4>(4);
-  const [wishlist, setWishlist] = useState<string[]>([]);
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
 
   const revealHoverImage = (id: string) => {
@@ -93,13 +92,6 @@ export const CategoryPage: React.FC = () => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const toggleWishlist = (productId: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  };
 
   const handleSizeToggle = (size: ProductSize) => {
     setSelectedSizes((prev) =>
@@ -600,7 +592,6 @@ export const CategoryPage: React.FC = () => {
                   } gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10`}
                 >
                   {filteredProducts.map((product, idx) => {
-                    const isWishlisted = wishlist.includes(product.id);
                     const isAboveFold = idx < 4;
                     return (
                       <div
@@ -653,17 +644,7 @@ export const CategoryPage: React.FC = () => {
                           )}
 
                           {/* Floating Wishlist Heart */}
-                          <button
-                            onClick={(e) => toggleWishlist(product.id, e)}
-                            aria-label="Wishlist"
-                            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
-                          >
-                            <Heart
-                              className={`w-3.5 h-3.5 transition-colors ${
-                                isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-700'
-                              }`}
-                            />
-                          </button>
+                          <FavoriteButton productId={product.id} className="absolute right-2.5 top-2.5 z-10 h-8 w-8" />
 
                           {/* Signature White "QUICK VIEW" Bar (Slide up on hover) */}
                           <div className="absolute bottom-3 inset-x-3 hidden lg:flex justify-center transition-all duration-300 ease-out opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 z-10">

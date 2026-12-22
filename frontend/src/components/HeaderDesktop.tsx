@@ -4,13 +4,12 @@ import { useHomepageCatalog } from '../services/homepageCatalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { ChevronDown, MapPin, User, Heart, ShoppingBag, Search, Camera, MessageCircle } from 'lucide-react';
+import { MapPin, User, Heart, ShoppingBag, MessageCircle } from 'lucide-react';
+import { ProductSearchBox } from './common/ProductSearchBox';
 
 export const HeaderDesktop: React.FC = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [currencyOpen, setCurrencyOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [currency, setCurrency] = useState('INR (₹)');
   const { totalCount, openCart } = useCart();
   const { user, logout } = useAuth();
   const { openAuthModal } = useAuthModal();
@@ -24,67 +23,27 @@ export const HeaderDesktop: React.FC = () => {
   return (
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
       {/* Main Bar */}
-      <div className="wrapperContainer flex items-center justify-between h-[64px]">
-        {/* Left: Currency */}
-        <div className="flex items-center gap-x-5">
-          {/* Currency Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setCurrencyOpen(!currencyOpen)}
-              className="flex items-center gap-1 text-[13px] font-normal text-gray-700 hover:text-black cursor-pointer transition-colors"
-            >
-              <span>{currency}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-            </button>
-            {currencyOpen && (
-              <div className="absolute left-0 mt-2 w-32 bg-white border border-gray-200 shadow-lg rounded-sm py-1 z-[110] text-xs">
-                {['INR (₹)', 'USD ($)', 'GBP (£)', 'EUR (€)', 'AED (د.إ)', 'CAD ($)', 'AUD ($)'].map((curr) => (
-                  <button
-                    key={curr}
-                    onClick={() => {
-                      setCurrency(curr);
-                      setCurrencyOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-1.5 hover:bg-gray-100 transition-colors"
-                  >
-                    {curr}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
+      <div className="wrapperContainer relative flex items-center justify-between h-[64px]">
+        <Link to="/" aria-label="Kyraa Style home" className="relative z-[1] flex h-[52px] w-[94px] shrink-0 items-center">
+          <img src="/logo.jpeg" alt="Kyraa Style" className="h-full w-full object-contain" />
+        </Link>
         {/* Center: Search input */}
-        <div className="flex-1 max-w-[560px] mx-6">
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex items-center border border-gray-200 rounded-sm hover:border-gray-400 focus-within:border-black transition-colors px-3 py-1.5 bg-white"
-          >
-            <Search className="w-4 h-4 mr-2.5 text-gray-400 flex-shrink-0" />
-            <input
-              type="search"
-              placeholder="Search for products, brands and more"
-              className="w-full text-xs xl:text-[13px] placeholder:text-gray-400 font-light focus:outline-none bg-transparent"
-            />
-            {/* Image Search Button */}
-            <div className="flex items-center pl-2.5 gap-x-1.5 border-l border-gray-300 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
-              <Camera className="w-4 h-3.5 text-gray-500 flex-shrink-0" />
-              <span className="text-xs font-light text-gray-600 hidden xl:inline">Image Search</span>
-            </div>
-          </form>
+        <div className="absolute left-1/2 w-[min(560px,calc(100%-560px))] -translate-x-1/2">
+          <ProductSearchBox />
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-x-5 text-[#222222]">
+        <div className="ml-auto flex items-center gap-x-5 text-[#222222]">
           {/* Find a store */}
-          <Link
-            to="/collection/women/lehengas"
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=10%2C%20Vel%20Kudil%20Building%2C%20Sri%20Dhanam%20Nagar%20Phase%202%2C%20Mylampatti%2C%20Coimbatore%20641062"
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-1.5 text-gray-700 hover:text-black transition-colors"
           >
             <MapPin className="w-4 h-4 text-gray-500" />
             <span className="text-xs xl:text-[13px] font-normal">Find a store</span>
-          </Link>
+          </a>
 
           {/* User Account */}
           <div className="relative">
@@ -101,7 +60,7 @@ export const HeaderDesktop: React.FC = () => {
 
           {/* Wishlist */}
           <Link
-            to="/collection/women/lehengas"
+            to="/favorites"
             className="text-gray-700 hover:text-black transition-colors cursor-pointer relative"
             title="Wishlist"
           >
@@ -137,14 +96,13 @@ export const HeaderDesktop: React.FC = () => {
       </div>
 
       {/* Primary Category Navigation Bar */}
-      <nav className="border-t border-gray-100 relative">
+      <nav className="border-t border-gray-100 relative" onMouseLeave={() => setActiveDropdown(null)}>
         <div className="wrapperContainer flex items-center justify-center px-2">
           <ul className="flex flex-wrap items-center justify-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal">
             {primaryNav.map((nav, idx) => (
               <li
                 key={idx}
                 onMouseEnter={() => setActiveDropdown(nav.name)}
-                onMouseLeave={() => setActiveDropdown(null)}
                 className="relative h-full flex items-center cursor-pointer group"
               >
                 <Link
@@ -162,7 +120,22 @@ export const HeaderDesktop: React.FC = () => {
             ))}
           </ul>
         </div>
-
+        {categories.some((category) => (category.name || category.title || category.slug) === activeDropdown) && (
+          <div className="absolute left-0 top-full z-[110] w-full border-t border-gray-200 bg-white px-8 py-7 shadow-2xl">
+            <div className="wrapperContainer grid grid-cols-4 gap-8 text-xs">
+              {categories.map((category) => (
+                <Link
+                  key={category.slug}
+                  to={`/collection/women/${category.slug}`}
+                  onClick={() => setActiveDropdown(null)}
+                  className="font-semibold tracking-wide text-gray-800 transition-colors hover:text-[#6B1D2F]"
+                >
+                  {category.name || category.title || category.slug}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </nav>
     </header>
   );

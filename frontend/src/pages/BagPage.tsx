@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { CartItem, useCart } from '../context/CartContext';
 import { CheckoutLayout } from '../components/checkout/CheckoutLayout';
 import { OrderSummary, SummaryItem } from '../components/checkout/OrderSummary';
-import { BagSummary, checkoutApi } from '../services/checkoutService';
+import { AvailableCoupon, BagSummary, checkoutApi } from '../services/checkoutService';
 import { useAuthModal } from '../context/AuthModalContext';
 
 const EMPTY_PRICING: BagSummary = {
@@ -39,6 +39,7 @@ export const BagPage: React.FC = () => {
   const [pricing, setPricing] = useState(EMPTY_PRICING);
   const [pageError, setPageError] = useState('');
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [offers, setOffers] = useState<AvailableCoupon[]>([]);
   const quoteSequence = useRef(0);
 
   const localSubtotal = useMemo(
@@ -46,6 +47,11 @@ export const BagPage: React.FC = () => {
     [items]
   );
   const summaryItems = useMemo(() => items.map(toSummaryItem), [items]);
+
+  useEffect(() => {
+    if (!items.length) { setOffers([]); return; }
+    void checkoutApi.availableCoupons(localSubtotal, [...new Set(items.map((item) => item.product.id))]).then(setOffers).catch(() => setOffers([]));
+  }, [items, localSubtotal]);
 
   useEffect(() => {
     if (isAuthLoading || isLoading) return;
@@ -111,6 +117,9 @@ export const BagPage: React.FC = () => {
     if (user) navigate('/checkout/address');
     else openAuthModal('/checkout/address');
   };
+
+  const applyOffer = async (code: string) => { setCouponInput(code); setIsApplyingCoupon(true); try { const quote = user ? await checkoutApi.getBag(code) : await checkoutApi.quoteBag(items, code); setAppliedCoupon(code); setPricing({ ...EMPTY_PRICING, ...quote }); setCouponMessage(`${quote.couponCode} applied successfully.`); sessionStorage.setItem('kyraa_checkout_coupon', quote.couponCode); } catch (error) { setCouponMessage(error instanceof Error ? error.message : 'The coupon could not be applied.'); } finally { setIsApplyingCoupon(false); } };
+  const removeCoupon = () => { setCouponInput(''); setAppliedCoupon(''); setCouponMessage(''); sessionStorage.removeItem('kyraa_checkout_coupon'); };
 
   return (
     <CheckoutLayout title="Your Shopping Bag" activeStep={0}>
@@ -194,6 +203,9 @@ export const BagPage: React.FC = () => {
               onCouponApply={() => void applyCoupon()}
               couponMessage={couponMessage}
               isApplyingCoupon={isApplyingCoupon}
+            offers={offers}
+            onApplyOffer={applyOffer}
+            onRemoveCoupon={removeCoupon}
             />
             <button
               type="button"

@@ -1,5 +1,6 @@
 const BagItem = require('../models/BagItem');
 const { getProduct, getPriceSummary } = require('../services/commerce');
+const { validateCoupon } = require('../services/couponService');
 
 const validateVariant = async (input) => {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
@@ -56,7 +57,9 @@ const serializeBag = async (userId, couponCode = '') => {
   });
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  return { items, ...getPriceSummary(subtotal, couponCode) };
+  const base = getPriceSummary(subtotal, '');
+  const coupon = couponCode ? await validateCoupon(couponCode, items.map((item) => ({ productId: item.productId, unitPrice: item.product.price, quantity: item.quantity })), subtotal) : { couponCode: '', discount: 0 };
+  return { items, ...base, discount: coupon.discount, couponCode: coupon.couponCode, total: Math.max(0, base.subtotal + base.shipping - coupon.discount) };
 };
 
 exports.getBag = async (req, res, next) => {
@@ -77,6 +80,7 @@ exports.quoteBag = async (req, res, next) => {
 
     const quantities = new Map();
     let subtotal = 0;
+    const pricedItems = [];
     for (const input of guestItems) {
       const { product, size, color, quantity } = await validateVariant(input);
       const key = `${product.productId}|${size}|${color}`;
@@ -86,10 +90,14 @@ exports.quoteBag = async (req, res, next) => {
       }
       quantities.set(key, totalQuantity);
       subtotal += Number(product.price) * quantity;
+      pricedItems.push({ productId: product.productId, unitPrice: Number(product.price), quantity });
     }
 
-    res.status(200).json({ success: true, data: getPriceSummary(subtotal, req.body.couponCode) });
+    const base = getPriceSummary(subtotal, '');
+    const coupon = req.body.couponCode ? await validateCoupon(req.body.couponCode, pricedItems, subtotal) : { couponCode: '', discount: 0 };
+    res.status(200).json({ success: true, data: { ...base, discount: coupon.discount, couponCode: coupon.couponCode, total: Math.max(0, base.subtotal + base.shipping - coupon.discount) } });
   } catch (error) {
+    if (error.code === 'INVALID_COUPON') return res.status(400).json({ success: false, error: error.message });
     next(error);
   }
 };

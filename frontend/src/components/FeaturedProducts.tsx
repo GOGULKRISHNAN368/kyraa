@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 
-import { Heart } from 'lucide-react';
+import { FavoriteButton } from './FavoriteButton';
 import { resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const FeaturedProducts: React.FC = () => {
   const { products, categories } = useHomepageCatalog();
   const items = interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
-  const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
 
   const revealHoverImage = (id: string) => {
@@ -18,11 +17,6 @@ export const FeaturedProducts: React.FC = () => {
 
   if (!items.length) return null;
 
-  const toggleWishlist = (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   return (
     <section className="py-8 sm:py-12 lg:py-16 bg-white relative overflow-hidden scroll-mt-28" id="featured-designs">
@@ -51,8 +45,6 @@ export const FeaturedProducts: React.FC = () => {
         {/* 2 columns on mobile, 3 on tablet, 4 on desktop */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {items.slice(0, 8).map((product, idx) => {
-            const isWishlisted = !!wishlist[product.id];
-
             return (
               <Link
                 key={product.id}
@@ -88,17 +80,7 @@ export const FeaturedProducts: React.FC = () => {
                   <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} />
                   {product.tag && <span className="mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
-                  <button
-                    aria-label="Add to wishlist"
-                    onClick={(e) => toggleWishlist(product.id, e)}
-                    className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/85 hover:bg-white flex items-center justify-center text-gray-700 hover:text-red-500 transition-all shadow-xs z-10 cursor-pointer active:scale-90"
-                  >
-                    <Heart
-                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-                        isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'
-                      }`}
-                    />
-                  </button>
+                  <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10 h-8 w-8" />
 
                   {/* Quick View Button - Navigates directly to that particular dress in that category */}
                   <div className="absolute bottom-2 sm:bottom-2.5 inset-x-3 sm:inset-x-5 flex justify-center transition-all duration-300 ease-out lg:opacity-0 lg:group-hover:opacity-100 lg:translate-y-1.5 lg:group-hover:translate-y-0 z-10">

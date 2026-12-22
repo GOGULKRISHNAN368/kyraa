@@ -5,8 +5,10 @@ const { Cashfree, CFEnvironment } = require('cashfree-pg');
 const BagItem = require('../models/BagItem');
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const Coupon = require('../models/Coupon');
 const Product = require('../models/Product');
-const { getProduct } = require('../services/commerce');
+const { getProduct, getPriceSummary } = require('../services/commerce');
+const { validateCoupon } = require('../services/couponService');
 const { sendOrderConfirmation } = require('../services/orderEmail');
 const { verifyRazorpaySignature } = require('../services/razorpaySignature');
 const { getUserForOrder } = require('./orderController');
@@ -239,7 +241,17 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
 
       order.status = method === 'cod' ? 'confirmed' : 'paid';
       order.paymentStatus = method === 'cod' ? 'pending' : 'paid';
+      if (method !== 'cod' && !order.milestones?.paymentVerified) order.milestones.paymentVerified = new Date();
       order.paymentMethod = method;
+      if (order.couponCode && !order.couponUsageCounted) {
+        const coupon = await Coupon.findOneAndUpdate(
+          { code: order.couponCode, isActive: true, expiresAt: { $gte: new Date() }, $or: [{ usageLimit: 0 }, { $expr: { $lt: ['$usedCount', '$usageLimit'] } }] },
+          { $inc: { usedCount: 1 } },
+          { new: true, session }
+        );
+        if (!coupon) throw Object.assign(new Error('This coupon is no longer available. Please return to your bag and reapply an eligible offer.'), { statusCode: 409 });
+        order.couponUsageCounted = true;
+      }
       await order.save({ session });
       await BagItem.deleteMany({ user: order.user }, { session });
       finalOrder = order.toObject();
@@ -290,6 +302,15 @@ exports.createPayment = async (req, res, next) => {
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
     if (order.status !== 'pending') return res.status(409).json({ success: false, error: 'This order is no longer awaiting payment.' });
     await validateCurrentOrder(order);
+    if (order.couponCode) {
+      const subtotal = order.items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
+      const coupon = await validateCoupon(order.couponCode, order.items, subtotal);
+      const base = getPriceSummary(subtotal, '');
+      order.discount = coupon.discount;
+      order.discountAmount = coupon.discount;
+      order.total = Math.max(0, base.subtotal + base.shipping - coupon.discount);
+      await order.save();
+    }
 
     if (method === 'cod') {
       if (!codEnabled()) {

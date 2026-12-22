@@ -2,7 +2,9 @@ const Address = require('../models/Address');
 const BagItem = require('../models/BagItem');
 const Order = require('../models/Order');
 const User = require('../models/User');
+const Product = require('../models/Product');
 const { getProduct, getPriceSummary, getOrderSnapshot } = require('../services/commerce');
+const { validateCoupon } = require('../services/couponService');
 
 const normalizeIndianMobile = (value) => {
   let digits = String(value || '').replace(/\D/g, '');
@@ -53,7 +55,9 @@ exports.createOrder = async (req, res, next) => {
     }
 
     const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-    const priceSummary = getPriceSummary(subtotal, req.body.couponCode);
+    const basePrice = getPriceSummary(subtotal, '');
+    const couponResult = req.body.couponCode ? await validateCoupon(req.body.couponCode, items, subtotal) : { couponCode: '', discount: 0 };
+    const priceSummary = { ...basePrice, discount: couponResult.discount, couponCode: couponResult.couponCode, total: Math.max(0, basePrice.subtotal + basePrice.shipping - couponResult.discount) };
     const estimatedDelivery = new Date();
     estimatedDelivery.setDate(estimatedDelivery.getDate() + 7);
     const order = await Order.create({
@@ -63,12 +67,16 @@ exports.createOrder = async (req, res, next) => {
       items,
       ...priceSummary,
       estimatedDelivery,
+      expectedDelivery: estimatedDelivery,
+      milestones: { placed: new Date() },
+      discountAmount: couponResult.discount,
       status: 'pending',
       paymentStatus: 'pending'
     });
 
     res.status(201).json({ success: true, data: order });
   } catch (error) {
+    if (error.code === 'INVALID_COUPON') return res.status(400).json({ success: false, error: error.message });
     next(error);
   }
 };
@@ -88,6 +96,25 @@ exports.listOrders = async (req, res, next) => {
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(50).lean();
     res.status(200).json({ success: true, data: orders });
   } catch (error) { next(error); }
+};
+
+exports.cancelOrder = async (req, res, next) => {
+  try {
+    const before = await Order.findOne({ _id: req.params.id, user: req.user._id, status: { $in: ['pending', 'confirmed', 'packed'] }, cancelledAt: null }).select('status').lean();
+    if (!before) return res.status(409).json({ success: false, error: 'This order can no longer be cancelled.' });
+    const order = await Order.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id, status: { $in: ['pending', 'confirmed', 'packed'] }, cancelledAt: null },
+      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: 'customer', cancelReason: String(req.body?.reason || 'Cancelled by customer').trim().slice(0, 500) } },
+      { new: true }
+    );
+    if (!order) return res.status(409).json({ success: false, error: 'This order can no longer be cancelled.' });
+    if (['confirmed', 'packed'].includes(before.status)) {
+      for (const item of order.items) await Product.updateOne({ productId: item.productId }, { $inc: { stock: item.quantity } });
+      order.stockRestoredAt = new Date();
+      await order.save();
+    }
+    return res.json({ success: true, data: order });
+  } catch (error) { return next(error); }
 };
 
 exports.getUserForOrder = async (userId, order) => {

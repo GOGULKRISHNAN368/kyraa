@@ -1,13 +1,112 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { adminFetch, API_BASE_URL } from '../services/adminApi';
 import { resolveImage } from '../services/resolveImage';
+import orderStatuses from '../../../shared/orderStatuses.json';
 
-type OrderRow = { _id: string; status: string; total: number; createdAt: string; user?: { fullName?: string; email?: string } | null; items?: Array<{ name: string; quantity: number; image?: string }> };
-const statuses = ['pending','paid','confirmed','processing','shipped','delivered','cancelled','failed'];
-export const OrdersPage: React.FC = () => {
-  const [orders, setOrders] = useState<OrderRow[]>([]); const [error, setError] = useState('');
-  const load = useCallback(async () => { try { const response = await adminFetch(`${API_BASE_URL}/admin/orders?limit=200`); const json = await response.json(); if (!response.ok) throw new Error(json.error || 'Could not load orders.'); setOrders(json.data || []); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'Could not load orders.'); } }, []);
-  useEffect(() => { void load(); }, [load]);
-  const changeStatus = async (id: string, status: string) => { const response = await adminFetch(`${API_BASE_URL}/admin/orders/${id}/status`, { method: 'PATCH', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ status }) }); const json = await response.json(); if (!response.ok) { setError(json.error || 'Could not update order.'); return; } setOrders(rows => rows.map(row => row._id === id ? { ...row, status } : row)); };
-  return <section className="p-4 sm:p-6 lg:p-8"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold">Orders</h1><p className="mt-1 text-sm text-gray-500">Latest customer orders from MongoDB.</p></div><button onClick={()=>void load()} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm">Refresh</button></div>{error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<div className="space-y-3">{orders.map(order=><article key={order._id} className="rounded-xl border border-gray-200 bg-white p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">#{order._id}</p><p className="mt-1 text-sm text-gray-600">{order.user?.fullName || 'Customer'} · {order.user?.email || ''}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleString()}</p></div><select value={order.status} onChange={e=>void changeStatus(order._id,e.target.value)} className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm capitalize">{statuses.map(status=><option key={status} value={status}>{status}</option>)}</select></div><div className="mt-3 flex items-center gap-3 border-t border-gray-100 pt-3"><img src={resolveImage(order.items?.[0]?.image)} alt={order.items?.[0]?.name || 'Order item'} className="h-16 w-12 rounded object-cover"/><p className="min-w-0 flex-1 truncate text-sm">{order.items?.[0]?.name || 'Order item'}{(order.items?.length || 0)>1 ? ` +${order.items!.length-1} more` : ''}</p><strong className="text-sm">₹{Number(order.total || 0).toLocaleString('en-IN')}</strong></div></article>)}</div>{!orders.length && !error && <p className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">No orders found.</p>}</section>;
+type Order = {
+  _id: string; status: string; total: number; subtotal: number; discountAmount?: number; couponCode?: string;
+  createdAt: string; expectedDelivery?: string; estimatedDelivery?: string; trackingId?: string; paymentMethod: string; paymentStatus: string;
+  user?: { fullName?: string; email?: string; mobile?: string }; addressSnapshot?: Record<string, string>;
+  items: Array<{ name: string; quantity: number; size: string; color: string; image?: string }>;
+  milestones?: Record<string, string | null>; cancelledBy?: string; cancelReason?: string;
+};
+type Props = { mode?: 'active' | 'completed' | 'cancelled' };
+const statuses = orderStatuses.values;
+const statusLabels = orderStatuses.labels as Record<string, string>;
+const canonicalStatus = (status: string) => status === 'paid' ? 'confirmed' : status === 'processing' ? 'packed' : status.trim().toLowerCase().replace(/\s+/g, '_');
+const milestoneKeys = ['placed', 'paymentVerified', 'packed', 'shipped', 'outForDelivery', 'delivered'];
+const labels: Record<string, string> = { placed: 'Order Placed', paymentVerified: 'Payment Verified', packed: 'Packed', shipped: 'Shipped', outForDelivery: 'Out for Delivery', delivered: 'Delivered' };
+const localDate = (value?: string | null) => value ? new Date(value).toISOString().slice(0, 10) : '';
+const placedDate = (value: string) => new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(value));
+
+export const OrdersPage: React.FC<Props> = ({ mode = 'active' }) => {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [error, setError] = useState('');
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('');
+  const [method, setMethod] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [edit, setEdit] = useState<Record<string, any>>({});
+
+  const load = useCallback(async () => {
+    try {
+      const params = new URLSearchParams({ page: String(page), limit: '20' });
+      if (q) params.set('q', q);
+      if (method) params.set('paymentMethod', method);
+      if (mode === 'completed') params.set('status', 'delivered');
+      else if (mode === 'cancelled') params.set('status', 'cancelled');
+      else if (status) params.set('status', status);
+      const response = await adminFetch(`${API_BASE_URL}/admin/orders?${params}`);
+      const json = await response.json();
+      if (!response.ok) throw new Error(`${response.status} ${json.message || json.error || 'Orders could not be loaded.'}`);
+      setOrders(json.data || []); setTotal(json.total || 0); setError('');
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message === 'Failed to fetch' ? 'Cannot reach the server on port 5000.' : cause instanceof Error ? cause.message : 'Orders could not be loaded.');
+    }
+  }, [page, q, status, method, mode]);
+
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => void load(), 30000);
+    const focus = () => void load();
+    window.addEventListener('focus', focus);
+    return () => { clearInterval(timer); window.removeEventListener('focus', focus); };
+  }, [load]);
+
+  const save = async (order: Order) => {
+    const fields = edit[order._id] || {};
+    const response = await adminFetch(`${API_BASE_URL}/admin/orders/${order._id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
+    const json = await response.json();
+    if (!response.ok) { setError(json.error || 'Order update failed.'); return; }
+    setEdit({ ...edit, [order._id]: {} });
+    await load();
+  };
+
+  const title = mode === 'completed' ? 'Completed Orders' : mode === 'cancelled' ? 'Cancelled Orders' : 'Orders';
+  return <section className="p-3 sm:p-4 lg:p-5">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div><h1 className="text-lg font-semibold">{title}</h1><p className="mt-0.5 text-xs text-gray-500">{total} order(s), newest first. Refreshes every 30 seconds.</p></div>
+      <button onClick={() => void load()} className="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs">Refresh</button>
+    </div>
+    <div className="mb-3 grid gap-2 sm:grid-cols-3">
+      <input value={q} onChange={event => { setQ(event.target.value); setPage(1); }} placeholder="Search order ID, email or phone" className="h-9 min-h-9 min-w-0 rounded-lg border border-gray-300 bg-white px-3 text-xs" />
+      {mode === 'active' && <select value={status} onChange={event => setStatus(event.target.value)} className="h-9 min-h-9 min-w-0 rounded-lg border border-gray-300 bg-white px-3 text-xs"><option value="">All active statuses</option>{statuses.filter(value => value !== 'delivered' && value !== 'cancelled').map(value => <option key={value} value={value}>{statusLabels[value]}</option>)}</select>}
+      <select value={method} onChange={event => setMethod(event.target.value)} className="h-9 min-h-9 min-w-0 rounded-lg border border-gray-300 bg-white px-3 text-xs"><option value="">All payment methods</option><option value="cod">COD</option><option value="cashfree">Cashfree</option><option value="razorpay">Razorpay</option></select>
+    </div>
+    {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-2.5 text-xs text-red-700">{error}<button onClick={() => void load()} className="ml-3 underline">Retry</button></p>}
+
+    <div className="space-y-3">
+      {orders.map(order => {
+        const draft = edit[order._id] || {};
+        const milestones = { ...(order.milestones || {}), ...(draft.milestones || {}) };
+        return <article key={order._id} className="rounded-xl border border-gray-200 bg-white p-3 shadow-xs sm:p-3.5">
+          <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 border-b border-gray-100 pb-2.5">
+            <div className="min-w-0"><p className={`text-sm font-semibold ${mode === 'cancelled' ? 'line-through decoration-rose-600 decoration-2' : ''}`}>Order #{order._id.slice(-8)}</p><p className="mt-0.5 truncate text-xs text-gray-600">{order.user?.email || 'Customer'}{order.user?.mobile ? ` · ${order.user.mobile}` : ''}</p><p className="mt-0.5 text-[11px] text-gray-500">Placed {placedDate(order.createdAt)}</p>{mode === 'completed' && <p className="mt-0.5 text-[11px] font-medium text-emerald-700">Delivered {milestones.delivered ? new Date(milestones.delivered).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}</p>}</div>
+            <div className="ml-auto text-right"><p className="text-base font-semibold text-[#6B1D2F]">₹{Number(order.total).toLocaleString('en-IN')}</p><p className={`text-[11px] capitalize ${mode === 'cancelled' ? 'font-semibold text-rose-700' : 'text-gray-500'}`}>{mode === 'cancelled' ? 'Cancelled' : statusLabels[canonicalStatus(order.status)] || order.status} · {order.paymentMethod} · {order.paymentStatus}</p></div>
+          </header>
+
+          <div className="grid gap-2.5 py-2.5 md:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3">
+              <label className="text-[11px] font-medium text-gray-500">{mode === 'cancelled' ? 'Restore Status' : 'Update Status'}<select value={draft.status ?? (statuses.includes(order.status) ? order.status : canonicalStatus(order.status))} onChange={event => setEdit({ ...edit, [order._id]: { ...draft, status: event.target.value } })} className="mt-1 h-9 min-h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs">{statuses.map(value => <option key={value} value={value}>{statusLabels[value]}</option>)}</select></label>
+              <label className="text-[11px] font-medium text-gray-500">Expected Delivery<input type="date" value={localDate(draft.expectedDelivery ?? order.expectedDelivery ?? order.estimatedDelivery)} onChange={event => setEdit({ ...edit, [order._id]: { ...draft, expectedDelivery: event.target.value } })} className="mt-1 h-9 min-h-9 w-full rounded-lg border border-gray-300 px-2.5 text-xs" /></label>
+              <label className="text-[11px] font-medium text-gray-500">Tracking ID<input value={draft.trackingId ?? order.trackingId ?? ''} onChange={event => setEdit({ ...edit, [order._id]: { ...draft, trackingId: event.target.value } })} className="mt-1 h-9 min-h-9 w-full rounded-lg border border-gray-300 px-2.5 text-xs" /></label>
+            </div>
+            <div className="rounded-lg bg-gray-50 px-3 py-2 text-xs"><p className="mb-0.5 font-semibold">Delivery Address</p><p>{order.addressSnapshot?.fullName}{order.addressSnapshot?.mobile ? ` · ${order.addressSnapshot.mobile}` : ''}</p><p>{[order.addressSnapshot?.addressLine1, order.addressSnapshot?.addressLine2, order.addressSnapshot?.city, order.addressSnapshot?.state, order.addressSnapshot?.pincode].filter(Boolean).join(', ')}</p>{mode === 'cancelled' && <p className="mt-1 text-[11px] text-rose-700">Cancelled by {order.cancelledBy || 'unknown'}: {order.cancelReason || 'No reason provided'}</p>}</div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 sm:grid-cols-3">
+            {milestoneKeys.map(key => <label key={key} className="min-w-0 text-[10px] text-gray-500">{labels[key]}<input type="date" value={localDate(milestones[key])} onChange={event => setEdit({ ...edit, [order._id]: { ...draft, milestones: { ...milestones, [key]: event.target.value || null } } })} className="mt-0.5 h-8 min-h-8 w-full rounded-lg border border-gray-300 px-2 text-[11px]" /></label>)}
+          </div>
+
+          <div className="mt-2 divide-y divide-gray-100 border-y border-gray-100">
+            {order.items.map((item, index) => <div key={index} className="flex items-center gap-2 py-1.5"><img src={resolveImage(item.image)} alt={item.name} className="h-10 w-8 shrink-0 rounded object-cover" /><p className="min-w-0 flex-1 text-xs">{item.quantity} × {item.name}<span className="block truncate text-[10px] text-gray-500">{item.size} · {item.color}</span></p></div>)}
+          </div>
+          <button onClick={() => void save(order)} className="mt-2.5 min-h-9 rounded-lg bg-[#6B1D2F] px-4 text-xs font-semibold text-white">Save Order Updates</button>
+        </article>;
+      })}
+    </div>
+    {!orders.length && !error && <p className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">No orders found.</p>}
+    <div className="mt-4 flex items-center justify-center gap-3"><button disabled={page <= 1} onClick={() => setPage(page - 1)} className="min-h-9 rounded-lg border px-3 text-xs disabled:opacity-40">Previous</button><span className="text-xs">Page {page} · {total}</span><button disabled={page * 20 >= total} onClick={() => setPage(page + 1)} className="min-h-9 rounded-lg border px-3 text-xs disabled:opacity-40">Next</button></div>
+  </section>;
 };

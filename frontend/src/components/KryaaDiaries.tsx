@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
+import { API_BASE_URL } from '../services/apiConfig';
 import './KryaaDiaries.css';
 
 export interface LookbookPost {
@@ -15,6 +16,7 @@ export interface LookbookPost {
   description: string;
   commentsCount: number;
   timestamp: string;
+  verified: boolean;
 }
 
 interface LookbookPostMedia extends LookbookPost {
@@ -24,87 +26,22 @@ interface LookbookPostMedia extends LookbookPost {
   thumbnailAlts: string[];
 }
 
-const LOOKBOOK_POSTS: LookbookPost[] = [
-  {
-    id: 'priya',
-    name: 'Priya Dharshini',
-    initials: 'PD',
-    followers: '3,645 followers',
-    plusCount: 31,
-    likes: 1812,
-    category: 'Chic Tops',
-    subtitle: 'Casual Wear',
-    description: 'Fresh, easy tops for brunch, college and city days.',
-    commentsCount: 64,
-    timestamp: '3 DAYS AGO'
-  },
-  {
-    id: 'kavya',
-    name: 'Kavya Lakshmi',
-    initials: 'KL',
-    followers: '3,084 followers',
-    plusCount: 27,
-    likes: 1248,
-    category: 'Festive Glow',
-    subtitle: 'Ethnic Wear',
-    description: 'Comfortable for festive evenings and family functions.',
-    commentsCount: 48,
-    timestamp: '2 HOURS AGO'
-  },
-  {
-    id: 'meenakshi',
-    name: 'Meenakshi Sundaram',
-    initials: 'MS',
-    followers: '2,716 followers',
-    plusCount: 24,
-    likes: 986,
-    category: 'Everyday Chic',
-    subtitle: 'Kurta Sets',
-    description: 'Light, easy outfits for office and casual days.',
-    commentsCount: 31,
-    timestamp: '5 HOURS AGO'
-  },
-  {
-    id: 'thenmozhi',
-    name: 'Thenmozhi Rajan',
-    initials: 'TR',
-    followers: '4,152 followers',
-    plusCount: 25,
-    likes: 2031,
-    category: 'Evening Elegance',
-    subtitle: 'Salwar Suits',
-    description: 'Statement sets for receptions and festive nights.',
-    commentsCount: 72,
-    timestamp: '1 DAY AGO'
-  },
-  {
-    id: 'aarthi',
-    name: 'Aarthi Karthik',
-    initials: 'AK',
-    followers: '1,978 followers',
-    plusCount: 27,
-    likes: 1574,
-    category: 'Sparkle in Style',
-    subtitle: 'Saree',
-    description: 'Rich drapes for weddings, cocktails and evening receptions.',
-    commentsCount: 56,
-    timestamp: '2 DAYS AGO'
-  }
-];
-
 export const KryaaDiaries: React.FC = () => {
   const { products, categories } = useHomepageCatalog();
-  const imageProducts = interleaveProductsByCategory(products, categories, LOOKBOOK_POSTS.length * 4);
-  const posts: LookbookPostMedia[] = LOOKBOOK_POSTS.map((post, index) => {
-    const media = imageProducts.slice(index * 4, index * 4 + 4);
-    return {
-      ...post,
-      mainImage: media[0]?.images[0] || '',
-      mainImageAlt: media[0]?.name || post.name,
-      thumbnails: media.slice(1).map((product) => product.images[0]),
-      thumbnailAlts: media.slice(1).map((product) => product.name)
-    };
-  });
+  type DiaryApi = { _id: string; slots: Array<{position:number; image:string; alt:string}>; authorName?: string; authorInitials?: string; verified?: boolean; followers?: number; likes?: number; captionTitle?: string; caption?: string; commentsCount?: number; timeAgo?: string; extraCount?: number };
+  const [diaries, setDiaries] = useState<DiaryApi[]>([]);
+  React.useEffect(() => { let active = true; void fetch(`${API_BASE_URL}/diaries`, { cache: 'no-store' }).then((response) => response.json()).then((json) => { if (active && Array.isArray(json.data)) setDiaries(json.data.filter((diary: DiaryApi) => Array.isArray(diary.slots) && diary.slots.length === 4)); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const imageProducts = interleaveProductsByCategory(products, categories, 4);
+  const fallbackPosts: LookbookPostMedia[] = imageProducts.length >= 4 ? [{
+    id: 'catalog-fallback', name: 'Kyraa Style', initials: 'KS', followers: '', plusCount: 0, likes: 0, category: '', subtitle: '', description: '', commentsCount: 0, timestamp: '', verified: false,
+    mainImage: imageProducts[0]?.images[0] || '', mainImageAlt: imageProducts[0]?.name || 'Kyraa Style', thumbnails: imageProducts.slice(1, 4).map(product => product.images[0]), thumbnailAlts: imageProducts.slice(1, 4).map(product => product.name)
+  }] : [];
+  const posts: LookbookPostMedia[] = diaries.length ? diaries.map((diary) => {
+    const slots = [...diary.slots].sort((a, b) => a.position - b.position);
+    const titleParts = (diary.captionTitle || '').split('|').map(value => value.trim());
+    const name = diary.authorName || 'Kyraa Style';
+    return { id: diary._id, name, initials: diary.authorInitials || 'KS', followers: diary.followers ? `${diary.followers.toLocaleString('en-US')} followers` : '', plusCount: diary.extraCount || 0, likes: diary.likes || 0, category: titleParts[0] || '', subtitle: titleParts[1] || '', description: diary.caption || '', commentsCount: diary.commentsCount || 0, timestamp: diary.timeAgo || '', verified: diary.verified !== false, mainImage: slots[0].image, mainImageAlt: slots[0].alt || name, thumbnails: slots.slice(1).map(slot => slot.image), thumbnailAlts: slots.slice(1).map(slot => slot.alt || name) };
+  }) : fallbackPosts;
   // Active index 2 corresponds to Meenakshi Sundaram as shown in user's screenshot!
   const [activeIndex, setActiveIndex] = useState(2);
   const [selectedImages, setSelectedImages] = useState<Record<string, string>>({});
@@ -122,7 +59,7 @@ export const KryaaDiaries: React.FC = () => {
   const toastTimeoutRef = useRef<number | null>(null);
   // Hooks must run in the same order while the catalog is loading and after it arrives.
   const touchStartXRef = useRef<number | null>(null);
-  if (imageProducts.length < LOOKBOOK_POSTS.length * 4 || posts.some((post) => !post.mainImage || post.thumbnails.length !== 3)) return null;
+  if (!posts.length || posts.some((post) => !post.mainImage || post.thumbnails.length !== 3)) return null;
 
   const showToast = (msg: string) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -132,12 +69,11 @@ export const KryaaDiaries: React.FC = () => {
     }, 2000);
   };
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % posts.length);
-  };
+  const safeActiveIndex = posts.length ? activeIndex % posts.length : 0;
+  const handleNext = () => { if (posts.length) setActiveIndex((prev) => (prev + 1) % posts.length); };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + posts.length) % posts.length);
+    if (posts.length) setActiveIndex((prev) => (prev - 1 + posts.length) % posts.length);
   };
 
   const handleToggleLike = (postId: string) => {
@@ -203,9 +139,10 @@ export const KryaaDiaries: React.FC = () => {
         <div className="relative w-full h-full max-w-[1400px] mx-auto">
           {posts.map((post, index) => {
             // Calculate relative offset from activeIndex: -2, -1, 0, 1, 2
-            let offset = index - activeIndex;
-            if (offset > 2) offset -= 5;
-            if (offset < -2) offset += 5;
+            let offset = index - safeActiveIndex;
+            while (offset > posts.length / 2) offset -= posts.length;
+            while (offset < -posts.length / 2) offset += posts.length;
+            if (Math.abs(offset) > 2) return null;
 
             const isCenter = offset === 0;
 
@@ -284,7 +221,7 @@ export const KryaaDiaries: React.FC = () => {
                           {post.name}
                         </span>
                         {/* Blue Verified Badge */}
-                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none">
+                        {post.verified && <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none">
                           <path
                             d="M8 1.2 9.8 2l1.9-.1.8 1.7 1.6 1-.3 1.9.6 1.8-1.3 1.4-.5 1.9-1.9.4-1.5 1.2-1.7-.8-1.9.1-.8-1.7-1.6-1 .3-1.9-.6-1.8 1.3-1.4.5-1.9 1.9-.4L8 1.2Z"
                             fill="#0095f6"
@@ -296,7 +233,7 @@ export const KryaaDiaries: React.FC = () => {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                           />
-                        </svg>
+                        </svg>}
                       </div>
                       <span className="text-[11px] text-gray-500 font-light block leading-none mt-0.5">
                         {post.followers}
@@ -547,7 +484,7 @@ export const KryaaDiaries: React.FC = () => {
 
                   <p className="text-xs text-gray-800 leading-snug line-clamp-2">
                     <span className="font-bold mr-1">{post.name}</span>
-                    <span className="font-medium text-gray-700 mr-1">{post.category} | {post.subtitle}</span>
+                    {(post.category || post.subtitle) && <span className="font-medium text-gray-700 mr-1">{[post.category, post.subtitle].filter(Boolean).join(' | ')}</span>}
                     <span className="text-gray-600">{post.description}</span>
                   </p>
 
@@ -579,7 +516,7 @@ export const KryaaDiaries: React.FC = () => {
         onTouchEnd={handleTouchEnd}
       >
         {(() => {
-          const post = posts[activeIndex];
+          const post = posts[safeActiveIndex];
           const currentMain = selectedImages[post.id] || post.mainImage;
           const isLiked = !!likedPosts[post.id];
           const isSaved = !!savedPosts[post.id];
@@ -602,7 +539,7 @@ export const KryaaDiaries: React.FC = () => {
                       <span className="font-semibold text-xs text-gray-900 truncate">
                         {post.name}
                       </span>
-                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none">
+                      {post.verified && <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none">
                         <path
                           d="M8 1.2 9.8 2l1.9-.1.8 1.7 1.6 1-.3 1.9.6 1.8-1.3 1.4-.5 1.9-1.9.4-1.5 1.2-1.7-.8-1.9.1-.8-1.7-1.6-1 .3-1.9-.6-1.8 1.3-1.4.5-1.9 1.9-.4L8 1.2Z"
                           fill="#0095f6"
@@ -614,7 +551,7 @@ export const KryaaDiaries: React.FC = () => {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
-                      </svg>
+                      </svg>}
                     </div>
                     <span className="text-[10px] text-gray-500 font-light block leading-none">
                       {post.followers}
@@ -820,7 +757,7 @@ export const KryaaDiaries: React.FC = () => {
                 </p>
                 <p className="text-xs text-gray-800 leading-snug line-clamp-2">
                   <span className="font-bold mr-1">{post.name}</span>
-                  <span className="font-medium text-gray-700 mr-1">{post.category} | {post.subtitle}</span>
+                  {(post.category || post.subtitle) && <span className="font-medium text-gray-700 mr-1">{[post.category, post.subtitle].filter(Boolean).join(' | ')}</span>}
                   <span className="text-gray-600">{post.description}</span>
                 </p>
                 <button
@@ -841,7 +778,7 @@ export const KryaaDiaries: React.FC = () => {
         {/* Mobile Pagination Indicator Dots */}
         <div className="flex items-center justify-center gap-1.5 mt-4">
           {posts.map((_, dotIdx) => {
-            const isActive = dotIdx === activeIndex;
+            const isActive = dotIdx === safeActiveIndex;
             return (
               <button
                 key={dotIdx}

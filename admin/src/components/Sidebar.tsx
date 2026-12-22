@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Layers,
   ShoppingBag,
-  Users,
   ClipboardList,
   Settings,
   ExternalLink,
   Sparkles,
-  X
+  X,
+  BookOpen
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -18,6 +19,13 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
+  const [pendingCount, setPendingCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = () => void adminFetch(`${API_BASE_URL}/admin/stats`).then((response) => response.json()).then((json) => { if (active) setPendingCount(Number(json.data?.pendingOrders) || 0); }).catch(() => undefined);
+    load(); const timer = window.setInterval(load, 30000); window.addEventListener('focus', load);
+    return () => { active = false; clearInterval(timer); window.removeEventListener('focus', load); };
+  }, []);
   return (
     <>
       {/* Mobile Backdrop Overlay */}
@@ -134,13 +142,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             </span>
           </NavLink>
 
-          <NavLink to="/orders" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
-            <ClipboardList className="w-4 h-4 shrink-0" /><span>Orders</span>
+          <NavLink to="/orders" end onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
+            <ClipboardList className="w-4 h-4 shrink-0" /><span>Orders</span>{pendingCount>0&&<span className="ml-auto rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">{pendingCount}</span>}
           </NavLink>
-          <NavLink to="/users" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}>
-            <Users className="w-4 h-4 shrink-0" /><span>Customers</span>
-          </NavLink>
-
+          <NavLink to="/orders/completed" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><ClipboardList className="w-4 h-4 shrink-0"/><span>Completed Orders</span></NavLink>
+          <NavLink to="/orders/cancelled" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><ClipboardList className="w-4 h-4 shrink-0"/><span>Cancelled Orders</span></NavLink>
+          <NavLink to="/diaries" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><BookOpen className="w-4 h-4 shrink-0"/><span>Kyraa Diaries</span></NavLink>
           <div className="px-3 pt-6 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
             System
           </div>

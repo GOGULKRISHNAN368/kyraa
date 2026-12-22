@@ -24,7 +24,7 @@ export const SettingsPage: React.FC = () => {
             </p>
             <div className="mt-3 flex items-center gap-2">
               <span className="font-mono text-xs bg-gray-100 text-gray-800 px-3 py-1.5 rounded-lg border border-gray-200">
-                http://localhost:5000/api
+                VITE_API_BASE_URL (defaults to /api)
               </span>
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                 ● Live Endpoint
