@@ -32,5 +32,6 @@ router.get('/orders/:id', requireAuth, orderController.getOrder);
 router.post('/payments/create', requireAuth, paymentController.createPayment);
 router.post('/payments/verify', requireAuth, paymentController.verifyPayment);
 router.post('/payments/fail', requireAuth, paymentController.failPayment);
+router.post('/payments/cashfree/webhook', paymentController.cashfreeWebhook);
 
 module.exports = router;

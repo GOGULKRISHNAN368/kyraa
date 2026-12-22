@@ -88,6 +88,14 @@ export const AppRoutes: React.FC = () => {
               </ProtectedCheckoutRoute>
             }
           />
+          <Route
+            path="/payment/cashfree/return/:orderId"
+            element={
+              <ProtectedCheckoutRoute>
+                <OrderFailurePage />
+              </ProtectedCheckoutRoute>
+            }
+          />
 
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to="/" replace />} />
