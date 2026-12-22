@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Database, Cloud, ExternalLink, Menu } from 'lucide-react';
+import { API_BASE_URL } from '../services/adminApi';
 
 interface NavbarProps {
   title: string;
@@ -8,6 +9,23 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ title, subtitle, onToggleSidebar }) => {
+  const [databaseConnected, setDatabaseConnected] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    const checkDatabase = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/health`, { cache: 'no-store' });
+        const result = await response.json();
+        if (active) setDatabaseConnected(response.ok && result.mongoConnection === 'Connected to MongoDB Atlas');
+      } catch {
+        if (active) setDatabaseConnected(false);
+      }
+    };
+    void checkDatabase();
+    const timer = window.setInterval(() => void checkDatabase(), 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+
   return (
     <header className="h-16 bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
       <div className="flex items-center gap-3">
@@ -36,9 +54,9 @@ export const Navbar: React.FC<NavbarProps> = ({ title, subtitle, onToggleSidebar
 
       <div className="flex items-center gap-2 sm:gap-4">
         {/* Cloud Status Badges */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full border border-emerald-200 text-xs font-medium">
-          <Database className="w-3.5 h-3.5 text-emerald-600" />
-          <span>MongoDB Atlas Connected</span>
+        <div className={`hidden md:flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium ${databaseConnected ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+          <Database className={`w-3.5 h-3.5 ${databaseConnected ? 'text-emerald-600' : 'text-amber-600'}`} />
+          <span>{databaseConnected === null ? 'Checking database' : databaseConnected ? 'MongoDB Atlas Connected' : 'MongoDB Atlas Unavailable'}</span>
         </div>
 
         <div className="hidden lg:flex items-center gap-2 px-3 py-1 bg-sky-50 text-sky-800 rounded-full border border-sky-200 text-xs font-medium">

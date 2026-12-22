@@ -24,9 +24,6 @@ export const HeaderDesktop: React.FC = () => {
     <header className="sticky top-0 z-[100] hidden lg:block bg-white border-b border-gray-100 shadow-xs">
       {/* Main Bar */}
       <div className="wrapperContainer relative flex items-center justify-between h-[64px]">
-        <Link to="/" aria-label="Kyraa Style home" className="relative z-[1] flex h-[52px] w-[94px] shrink-0 items-center">
-          <img src="/logo.jpeg" alt="Kyraa Style" className="h-full w-full object-contain" />
-        </Link>
         {/* Center: Search input */}
         <div className="absolute left-1/2 w-[min(560px,calc(100%-560px))] -translate-x-1/2">
           <ProductSearchBox />

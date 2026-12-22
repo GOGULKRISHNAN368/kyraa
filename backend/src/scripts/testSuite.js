@@ -5,7 +5,14 @@ const Category = require('../models/Category');
 
 async function runTests() {
   console.log('--- STARTING SECTION 22 VERIFICATION SUITE ---');
-  await mongoose.connect(process.env.MONGODB_URI);
+  const testUri = process.env.TEST_MONGODB_URI;
+  const databaseName = (uri) => String(uri || '').match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/i)?.[1];
+  const testDatabase = databaseName(testUri);
+  const realDatabase = databaseName(process.env.MONGODB_URI);
+  if (!testUri || !testDatabase || !realDatabase || testDatabase.toLowerCase() === realDatabase.toLowerCase()) {
+    throw new Error('Refusing to run this destructive suite: set TEST_MONGODB_URI to a separate test database first.');
+  }
+  await mongoose.connect(testUri, { serverSelectionTimeoutMS: 8000 });
   console.log('✓ Connected to MongoDB Atlas');
 
   try {
@@ -196,5 +203,10 @@ async function runTests() {
   }
 }
 
-runTests();
+runTests().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+}).finally(async () => {
+  await mongoose.disconnect().catch(() => {});
+});
 

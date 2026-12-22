@@ -18,6 +18,12 @@ export const HeaderMobile: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-[100] lg:hidden bg-white shadow-[0px_1px_3px_0px_rgba(66,66,66,0.12)]">
+        <div className="overflow-x-auto whitespace-nowrap border-b border-[#f1e6e1] bg-[#fff8f4] px-3 scrollbar-none">
+          <div className="flex w-max items-center gap-4 text-[10px] text-gray-700">
+            {categories.map((category) => <Link key={`top-${category.slug}`} to={`/collection/women/${category.slug}`} className="py-2.5">{category.name || category.title || category.slug}</Link>)}
+            <a href="https://api.whatsapp.com/send?phone=918754170514" target="_blank" rel="noreferrer" className="hidden py-2.5 underline sm:inline">WhatsApp +91-8754170514</a>
+          </div>
+        </div>
         {/* Top Icons Bar */}
         <div className="flex items-center justify-between px-3 pt-3 pb-2.5">
           <div className="flex items-center">
@@ -28,9 +34,6 @@ export const HeaderMobile: React.FC = () => {
             >
               <Menu className="w-5 h-5 stroke-[1.8]" />
             </button>
-            <Link to="/" aria-label="Kyraa Style home" className="ml-2 flex h-10 w-[72px] items-center">
-              <img src="/logo.jpeg" alt="Kyraa Style" className="h-full w-full object-contain" />
-            </Link>
           </div>
 
           {/* Right: Wishlist + Bag */}
@@ -56,7 +59,7 @@ export const HeaderMobile: React.FC = () => {
 
         {/* Horizontal Category Switcher Strip */}
         <div className="overflow-x-auto scrollbar-none border-t border-gray-100 flex px-2 bg-white">
-          <ul className="flex text-xs font-normal text-[#333333] whitespace-nowrap">
+          <ul className="flex items-center text-xs font-normal text-[#333333] whitespace-nowrap">
             {categories.map((cat) => {
               const isActive = location.pathname.includes(cat.slug);
               return (
@@ -78,6 +81,9 @@ export const HeaderMobile: React.FC = () => {
             </li>
             <li className="relative px-3 py-2 cursor-pointer">
               <Link to="/collection/women/sarees" className="font-medium text-[#c04c36]">On Sale</Link>
+            </li>
+            <li className="px-3 py-2 text-[10px] text-gray-600 sm:hidden">
+              <a href="https://api.whatsapp.com/send?phone=918754170514" target="_blank" rel="noreferrer" className="underline">WhatsApp: +91-8754170514</a>
             </li>
           </ul>
         </div>
