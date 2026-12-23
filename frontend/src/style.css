@@ -199,3 +199,5 @@
  .new-arrival-text-badge{display:none}
 }
 .touch-product-badge{display:none}
+.mobile-image-product-badge{display:none!important}
+.mobile-inline-product-badge{display:inline-flex;align-items:center;line-height:1.2}

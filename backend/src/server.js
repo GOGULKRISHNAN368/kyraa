@@ -29,7 +29,7 @@ const diaryRoutes = require('./routes/diaryRoutes');
 const favoriteRoutes = require('./routes/favoriteRoutes');
 
 // Connect to MongoDB Atlas
-connectDB();
+connectDB({ retryForever: true });
 
 const app = express();
 

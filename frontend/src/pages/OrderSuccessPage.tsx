@@ -89,7 +89,7 @@ const OrderSuccessPage: React.FC = () => {
             </div>
           </section>
 
-          <Link to="/collection/women/lehengas" className="mt-5 inline-flex w-full justify-center py-3 bg-[#6B1D2F] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#521422]">
+          <Link to="/" className="mt-5 inline-flex w-full justify-center py-3 bg-[#6B1D2F] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#521422]">
             Continue Shopping
           </Link>
         </div>

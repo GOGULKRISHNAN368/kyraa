@@ -628,7 +628,7 @@ export const CategoryPage: React.FC = () => {
 
                           {/* Tag / Badge */}
                           {product.tag && (
-                            <div className="mobile-product-badge-wrap absolute top-2.5 left-2.5 pointer-events-none z-10">
+                            <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 pointer-events-none z-10">
                               <span
                                 className={`mobile-product-badge px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
                                   product.tag === 'BESTSELLER'
@@ -667,9 +667,12 @@ export const CategoryPage: React.FC = () => {
                         {/* Product Information Directly Below Image (Pure Whitespace, No Box) */}
                         <div className="mt-3 flex flex-col flex-1">
                           {/* Designer Name in tracked uppercase */}
-                          <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600 line-clamp-1">
-                            {product.designer}
-                          </span>
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="min-w-0 truncate text-[11px] font-bold uppercase tracking-widest text-gray-600">
+                              {product.designer}
+                            </span>
+                            {product.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{product.tag}</span>}
+                          </div>
 
                           {/* Product Title */}
                           <Link

@@ -78,7 +78,7 @@ export const FeaturedProducts: React.FC = () => {
                   )}
 
                   <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} />
-                  {product.tag && <span className="mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
+                  {product.tag && <span className="mobile-image-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
                   <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10 h-8 w-8" />
 
@@ -94,9 +94,12 @@ export const FeaturedProducts: React.FC = () => {
 
                 {/* Product Typography & Pricing */}
                 <div className="mt-2.5 sm:mt-3 flex flex-col flex-1">
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#1a1a1a] line-clamp-1">
-                    {product.designer}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="min-w-0 truncate text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#1a1a1a]">
+                      {product.designer}
+                    </span>
+                    {product.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{product.tag}</span>}
+                  </div>
                   
                   <h3 className="text-xs sm:text-[13px] text-gray-600 font-light font-serif mt-0.5 line-clamp-1">
                     {product.name}

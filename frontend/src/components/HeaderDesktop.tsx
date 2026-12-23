@@ -8,7 +8,6 @@ import { MapPin, User, Heart, ShoppingBag, MessageCircle } from 'lucide-react';
 import { ProductSearchBox } from './common/ProductSearchBox';
 
 export const HeaderDesktop: React.FC = () => {
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const { totalCount, openCart } = useCart();
   const { user, logout } = useAuth();
@@ -93,13 +92,12 @@ export const HeaderDesktop: React.FC = () => {
       </div>
 
       {/* Primary Category Navigation Bar */}
-      <nav className="border-t border-gray-100 relative" onMouseLeave={() => setActiveDropdown(null)}>
+      <nav className="border-t border-gray-100 relative">
         <div className="wrapperContainer flex items-center justify-center px-2">
           <ul className="flex flex-wrap items-center justify-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal">
             {primaryNav.map((nav, idx) => (
               <li
                 key={idx}
-                onMouseEnter={() => setActiveDropdown(nav.name)}
                 className="relative h-full flex items-center cursor-pointer group"
               >
                 <Link
@@ -117,22 +115,6 @@ export const HeaderDesktop: React.FC = () => {
             ))}
           </ul>
         </div>
-        {categories.some((category) => (category.name || category.title || category.slug) === activeDropdown) && (
-          <div className="absolute left-0 top-full z-[110] w-full border-t border-gray-200 bg-white px-8 py-7 shadow-2xl">
-            <div className="wrapperContainer grid grid-cols-4 gap-8 text-xs">
-              {categories.map((category) => (
-                <Link
-                  key={category.slug}
-                  to={`/collection/women/${category.slug}`}
-                  onClick={() => setActiveDropdown(null)}
-                  className="font-semibold tracking-wide text-gray-800 transition-colors hover:text-[#6B1D2F]"
-                >
-                  {category.name || category.title || category.slug}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </nav>
     </header>
   );

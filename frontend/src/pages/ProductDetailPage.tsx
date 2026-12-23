@@ -339,7 +339,7 @@ export const ProductDetailPage: React.FC = () => {
 
                 {/* Tag Badge */}
                 {product.tag && (
-                  <div className="absolute top-3.5 left-3.5 z-10 pointer-events-none">
+                  <div className="mobile-image-product-badge absolute top-3.5 left-3.5 z-10 pointer-events-none">
                     <span className={`px-2.5 py-1 text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-sm ${
                       product.tag === 'BESTSELLER'
                         ? 'bg-[#1a1a1a] text-white'
@@ -388,10 +388,13 @@ export const ProductDetailPage: React.FC = () => {
               {/* Designer & Title */}
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[#8c6b3e] flex items-center gap-1">
-                    {product.designer}
-                    <Check className="w-3 h-3 text-emerald-600" />
-                  </span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="min-w-0 truncate text-xs font-semibold uppercase tracking-widest text-[#8c6b3e] flex items-center gap-1">
+                      {product.designer}
+                      <Check className="w-3 h-3 shrink-0 text-emerald-600" />
+                    </span>
+                    {product.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{product.tag}</span>}
+                  </div>
                   <button
                     onClick={() => {
                       if (navigator.share) {
@@ -779,16 +782,19 @@ export const ProductDetailPage: React.FC = () => {
                       />
                       <TouchProductGallery images={rel.images} alt={rel.name} eager={false} fadeMs={500} />
                       {rel.tag && (
-                        <span className="mobile-product-badge absolute top-2 left-2 bg-[#1a1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-xs uppercase">
+                        <span className="mobile-image-product-badge mobile-product-badge absolute top-2 left-2 bg-[#1a1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-xs uppercase">
                           {rel.tag}
                         </span>
                       )}
                     </div>
                     <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between">
                       <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 line-clamp-1">
-                          {rel.designer}
-                        </span>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            {rel.designer}
+                          </span>
+                          {rel.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{rel.tag}</span>}
+                        </div>
                         <h3 className="text-xs sm:text-sm font-medium text-gray-900 group-hover:text-[#b38e5d] line-clamp-1 mt-0.5 transition-colors">
                           {rel.name}
                         </h3>

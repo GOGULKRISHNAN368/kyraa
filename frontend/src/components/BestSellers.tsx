@@ -162,7 +162,7 @@ export const BestSellers: React.FC = () => {
                     <TouchProductGallery images={product.images} alt={product.name} eager={filteredProducts.indexOf(product) === 0} />
 
                     {/* Tag / Badge */}
-                    {product.tag && <div className="mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">
+                    {product.tag && <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">
                       <span className={`mobile-product-badge px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs ${
                         product.tag === 'BESTSELLER'
                           ? 'bg-[#1a1a1a] text-white'
@@ -195,9 +195,12 @@ export const BestSellers: React.FC = () => {
 
                   {/* Typography & Pricing */}
                   <div className="mt-2.5 sm:mt-3 flex flex-col flex-1">
-                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-500 line-clamp-1">
-                      {product.designer}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="min-w-0 truncate text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        {product.designer}
+                      </span>
+                      {product.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{product.tag}</span>}
+                    </div>
                     
                     <h3 className="text-xs sm:text-sm text-gray-900 font-medium mt-0.5 line-clamp-1 group-hover:text-[#b38e5d] transition-colors">
                       {product.name}

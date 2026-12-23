@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { ORDER_STATUSES, normalizeStatus, statusFilterFor, canTransitionOrderStatus } = require('../services/orderStatus');
+const { sendOrderStatusUpdate } = require('../services/orderEmail');
 
 const milestoneByStatus = { pending: 'placed', paid: 'paymentVerified', confirmed: 'placed', packed: 'packed', shipped: 'shipped', out_for_delivery: 'outForDelivery', delivered: 'delivered' };
 
@@ -79,6 +80,9 @@ exports.updateAdminOrderStatus = async (req, res, next) => {
       }
     }
     const updated = await Order.findByIdAndUpdate(order._id, { $set: update }, { new: true, runValidators: true }).populate('user', 'fullName email mobile').lean();
+    if (updated && update.status && update.status !== order.status) {
+      await sendOrderStatusUpdate(updated.user, updated);
+    }
     return res.json({ success: true, data: updated });
   } catch (error) { return next(error); }
 };

@@ -253,7 +253,7 @@ export const NewArrivals: React.FC = () => {
                       />
                     )}
                     <TouchProductGallery images={item.images} alt={item.category} eager={idx === 0} fadeMs={500} />
-                    {item.tag && <span className="touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
+                    {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
                     <div
@@ -288,16 +288,18 @@ export const NewArrivals: React.FC = () => {
                   {/* ================= 2. Details Below Image (Matches User Reference) ================= */}
                   <div className="mt-3 flex flex-col items-start text-left">
                     {/* Designer Name (Bold Uppercase Sans-Serif) */}
-                    <span className="text-[12px] sm:text-[13px] font-bold text-[#1a1a1a] uppercase tracking-wider leading-tight">
-                      {item.designer}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="min-w-0 truncate text-[12px] sm:text-[13px] font-bold text-[#1a1a1a] uppercase tracking-wider leading-tight">
+                        {item.designer}
+                      </span>
+                      {item.tag && <span className="mobile-inline-product-badge shrink-0 rounded-sm bg-rose-700 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-white">{item.tag}</span>}
+                    </div>
 
                     {/* Dress Title / Subtitle (Clean Serif) */}
                     <span className="text-[12px] sm:text-[13px] text-gray-600 font-serif line-clamp-1 mt-0.5">
                       {item.category}
                     </span>
 
-                    {item.tag && <span className="new-arrival-text-badge mt-1 text-[10px] font-semibold tracking-wide text-[#8c6b3e] uppercase">{item.tag}</span>}
                     {/* Price Row: Current Price + Strikethrough Original + Green Discount */}
                     {(item.price || item.originalPrice || item.discount) && <div className="flex items-center gap-2 mt-1">
                       {item.price && <span className="text-[13px] sm:text-[14px] font-bold text-[#1a1a1a]">{item.price}</span>}

@@ -263,6 +263,7 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
 };
 
 const sendConfirmation = async (order) => {
+  if (order.confirmationEmailSent) return true;
   let user;
   try {
     user = await getUserForOrder(order.user, order);

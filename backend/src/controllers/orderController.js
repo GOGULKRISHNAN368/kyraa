@@ -5,6 +5,7 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const { getProduct, getPriceSummary, getOrderSnapshot } = require('../services/commerce');
 const { validateCoupon } = require('../services/couponService');
+const { sendOrderStatusUpdate } = require('../services/orderEmail');
 
 const normalizeIndianMobile = (value) => {
   let digits = String(value || '').replace(/\D/g, '');
@@ -113,6 +114,7 @@ exports.cancelOrder = async (req, res, next) => {
       order.stockRestoredAt = new Date();
       await order.save();
     }
+    await sendOrderStatusUpdate(req.user, order);
     return res.json({ success: true, data: order });
   } catch (error) { return next(error); }
 };

@@ -111,7 +111,7 @@ const CheckoutPaymentPage: React.FC = () => {
   const { user } = useAuth();
   const { items, refreshCart } = useCart();
   const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cashfree');
   const [options, setOptions] = useState<{ codEnabled: boolean; razorpayEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' } | null>(null);
   const [retryOrder, setRetryOrder] = useState<CommerceOrder | null>(null);
   const [pricing, setPricing] = useState<BagSummary | null>(null);
@@ -133,6 +133,15 @@ const CheckoutPaymentPage: React.FC = () => {
           return;
         }
         setOptions(paymentOptions);
+        setPaymentMethod(
+          paymentOptions.cashfreeEnabled
+            ? 'cashfree'
+            : paymentOptions.razorpayEnabled
+              ? 'upi'
+              : paymentOptions.codEnabled
+                ? 'cod'
+                : 'cashfree'
+        );
         setPricing(bag);
 
         if (retryOrderId) {
@@ -332,6 +341,9 @@ const CheckoutPaymentPage: React.FC = () => {
     { value: 'wallet', label: 'Wallets', description: 'Wallets via Razorpay', icon: <Banknote className="w-4 h-4" /> },
     { value: 'cashfree', label: 'Cashfree', description: 'UPI, cards, wallets and net banking', icon: <Landmark className="w-4 h-4" /> }
   ];
+  const availableMethods = methods.filter((method) => method.value === 'cashfree'
+    ? options?.cashfreeEnabled
+    : options?.razorpayEnabled);
 
   return (
     <CheckoutLayout title="Payment" activeStep={3}>
@@ -357,7 +369,7 @@ const CheckoutPaymentPage: React.FC = () => {
             <section className="border border-gray-200 p-4 sm:p-5">
               <h2 className="font-serif text-lg text-gray-950 mb-4">Choose Payment Method</h2>
               <div className="space-y-2">
-                {methods.map((method) => (
+                {availableMethods.map((method) => (
                   <label key={method.value} className={`flex items-center gap-3 p-3 border cursor-pointer ${paymentMethod === method.value ? 'border-[#6B1D2F] bg-[#FAF8F5]' : 'border-gray-200'}`}>
                     <input type="radio" name="payment-method" checked={paymentMethod === method.value} onChange={() => setPaymentMethod(method.value)} className="accent-[#6B1D2F]" />
                     <span className="w-8 h-8 bg-white border border-gray-200 flex items-center justify-center text-[#8c6b3e]">{method.icon}</span>
@@ -365,9 +377,6 @@ const CheckoutPaymentPage: React.FC = () => {
                       <span className="block text-xs font-semibold text-gray-900">{method.label}</span>
                       <span className="block text-[11px] text-gray-500 mt-0.5">{method.description}</span>
                     </span>
-                    {(method.value === 'cashfree'
-                      ? !options?.cashfreeEnabled
-                      : !options?.razorpayEnabled) && <span className="text-[9px] text-gray-400">Unavailable</span>}
                   </label>
                 ))}
                 {options?.codEnabled && (
@@ -381,9 +390,9 @@ const CheckoutPaymentPage: React.FC = () => {
                   </label>
                 )}
               </div>
-              {(!options?.razorpayEnabled || !options?.cashfreeEnabled) && (
+              {!options?.razorpayEnabled && !options?.cashfreeEnabled && (
                 <p className="mt-3 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2">
-                  Online payment options are available only when their gateway is configured.
+                  Online payment is unavailable right now. Please use Cash on Delivery if it is available.
                 </p>
               )}
             </section>
