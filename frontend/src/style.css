@@ -393,7 +393,10 @@
 @media (prefers-reduced-motion:reduce){.kyraa-auth-photo-image:not(:first-child),.kyraa-auth-photo-dots{display:none!important}.kyraa-auth-ring,.kyraa-auth-ring-arc{animation:none;stroke-dashoffset:0}.kyraa-auth-card,.kyraa-auth-card *{animation:none!important;transition:none!important}}
 
 .touch-product-gallery{display:none}
-@media (hover:none) and (max-width:819px){
+@media (hover: hover) and (pointer: fine){
+ .touch-product-gallery{display:none}
+}
+@media (hover: none), (pointer: coarse){
  .touch-product-gallery{position:absolute;inset:0;z-index:2;display:block;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x mandatory;touch-action:pan-y;}
  .touch-product-gallery::-webkit-scrollbar{display:none}
  .touch-product-gallery-track{display:flex;width:100%;height:100%}
