@@ -22,8 +22,8 @@
   }
   .shop-category-cards::-webkit-scrollbar { display: none; }
   .shop-category-card, .shop-category-skeleton {
-    flex: 0 0 clamp(70px, 13vw, 96px);
-    width: clamp(70px, 13vw, 96px);
+    flex: 0 0 clamp(110px, 30vw, 130px);
+    width: clamp(110px, 30vw, 130px);
     max-width: none;
   }
   .shop-category-image { aspect-ratio: 1 / 1.38; }

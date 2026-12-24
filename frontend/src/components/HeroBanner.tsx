@@ -100,7 +100,7 @@ export const HeroBanner: React.FC = () => {
               prevSlide();
             }}
             aria-label="Previous Slide"
-            className="mobile-hero-arrow-left absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
+            className="mobile-carousel-arrow mobile-hero-arrow-left absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -112,7 +112,7 @@ export const HeroBanner: React.FC = () => {
               nextSlide();
             }}
             aria-label="Next Slide"
-            className="mobile-hero-arrow-right absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
+            className="mobile-carousel-arrow mobile-hero-arrow-right absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all cursor-pointer z-20 backdrop-blur-xs shadow-md"
           >
             <ChevronRight className="w-5 h-5" />
           </button>

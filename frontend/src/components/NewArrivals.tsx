@@ -4,6 +4,7 @@ import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatal
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { FavoriteButton } from './FavoriteButton';
+import { useTouchAutoSlide } from '../hooks/useTouchAutoSlide';
 
 export const NewArrivals: React.FC = () => {
   const { products } = useHomepageCatalog();
@@ -23,6 +24,12 @@ export const NewArrivals: React.FC = () => {
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [displayItems, setDisplayItems] = useState(items);
+  useEffect(() => setDisplayItems(items), [products]);
+  const advanceItem = useCallback(() => {
+    setDisplayItems((current) => current.length > 1 ? [...current.slice(1), current[0]] : current);
+  }, []);
+  const touchLayout = useTouchAutoSlide(scrollRef, displayItems.length, advanceItem, displayItems.length > 1);
   const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
@@ -171,7 +178,7 @@ export const NewArrivals: React.FC = () => {
             onClick={() => handleScroll('left')}
             aria-label="Previous dresses"
             disabled={!canScrollLeft}
-            className={`w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -left-2 sm:-left-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
+            className={`mobile-carousel-arrow w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -left-2 sm:-left-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollLeft ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
           >
@@ -183,7 +190,7 @@ export const NewArrivals: React.FC = () => {
             onClick={() => handleScroll('right')}
             aria-label="Next dresses"
             disabled={!canScrollRight}
-            className={`w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -right-2 sm:-right-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
+            className={`mobile-carousel-arrow w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -right-2 sm:-right-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollRight ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
           >
@@ -196,7 +203,7 @@ export const NewArrivals: React.FC = () => {
             className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {items.map((item, idx) => {
+            {displayItems.map((item, idx) => {
               const isActive = activeCard === item.id;
               const isHovered = hoveredCardId === item.id;
 
@@ -234,7 +241,8 @@ export const NewArrivals: React.FC = () => {
                     onError={fallbackBrokenImage}
                       alt={item.category}
                       className="touch-product-desktop-image product-card-primary-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out"
-                      loading="lazy"
+                      loading={touchLayout ? 'eager' : 'lazy'}
+                      fetchPriority={idx < 2 ? 'high' : 'low'}
                       decoding="async"
                     />
 
@@ -248,7 +256,7 @@ export const NewArrivals: React.FC = () => {
                         decoding="async"
                       />
                     )}
-                    <TouchProductGallery images={item.images} alt={item.category} eager={idx === 0} fadeMs={500} firstImageOnly />
+                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly pressHoldImage={item.dressImage !== item.modelImage ? item.dressImage : undefined} />
                     {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}

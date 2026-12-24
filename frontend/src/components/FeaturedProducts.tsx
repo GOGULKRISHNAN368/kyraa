@@ -5,11 +5,13 @@ import { interleaveProductsByCategory, useHomepageCatalog } from '../services/ho
 import { FavoriteButton } from './FavoriteButton';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
+import { useTouchLayout } from '../hooks/useTouchAutoSlide';
 
 export const FeaturedProducts: React.FC = () => {
   const { products, categories, featuredProducts } = useHomepageCatalog();
   const items = featuredProducts.length ? featuredProducts.slice(0, 8) : interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
+  const touchLayout = useTouchLayout();
 
   const revealHoverImage = (id: string) => {
     setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -60,7 +62,8 @@ export const FeaturedProducts: React.FC = () => {
                     src={resolveImage(product.images[0], 600)}
                     onError={fallbackBrokenImage}
                     alt={product.name}
-                    loading="lazy"
+                    loading={touchLayout ? 'eager' : 'lazy'}
+                    fetchPriority={idx < 2 ? 'high' : 'low'}
                     decoding="async"
                     className={`touch-product-desktop-image w-full h-full object-cover object-top transition-all duration-700 ease-out ${
                       product.images[1] ? 'product-card-primary-image' : 'product-card-primary-zoom'
@@ -77,7 +80,7 @@ export const FeaturedProducts: React.FC = () => {
                     />
                   )}
 
-                  <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} firstImageOnly />
+                  <TouchProductGallery images={product.images} alt={product.name} eager={touchLayout ? idx < 2 : idx === 0} firstImageOnly pressHoldImage={product.images[1]} />
                   {product.tag && <span className="mobile-image-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
                   <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10 h-8 w-8" />

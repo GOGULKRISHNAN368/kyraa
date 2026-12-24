@@ -1,0 +1,98 @@
+import { useEffect, useState, type RefObject } from 'react';
+
+export function useTouchLayout() {
+  const [touchLayout, setTouchLayout] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 820px), (hover: none), (pointer: coarse)').matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 820px), (hover: none), (pointer: coarse)');
+    const update = () => setTouchLayout(query.matches);
+    query.addEventListener('change', update);
+    update();
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return touchLayout;
+}
+
+export function useTouchAutoSlide<T extends HTMLElement>(
+  trackRef: RefObject<T | null>,
+  itemCount: number,
+  onAdvance: () => void,
+  enabled = true
+) {
+  const touchLayout = useTouchLayout();
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!enabled || !touchLayout || itemCount < 2 || !track) return;
+
+    let timer = 0;
+    let settleTimer = 0;
+    let frame = 0;
+    let disposed = false;
+    let pauseUntil = 0;
+    const firstStep = () => {
+      const first = track.children[0] as HTMLElement | undefined;
+      const second = track.children[1] as HTMLElement | undefined;
+      return first && second ? second.offsetLeft - first.offsetLeft : 0;
+    };
+    const schedule = (delay = 3000) => {
+      window.clearTimeout(timer);
+      if (disposed) return;
+      timer = window.setTimeout(() => {
+        if (performance.now() < pauseUntil) return schedule(Math.max(100, pauseUntil - performance.now()));
+        const step = firstStep();
+        if (step <= 0) return schedule();
+        const start = track.scrollLeft;
+        const startedAt = performance.now();
+        const animate = (now: number) => {
+          if (disposed) return;
+          const progress = Math.min(1, (now - startedAt) / 600);
+          const eased = progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+          track.scrollLeft = start + step * eased;
+          if (progress < 1) {
+            frame = window.requestAnimationFrame(animate);
+            return;
+          }
+          onAdvance();
+          window.setTimeout(() => { if (!disposed) track.scrollLeft = 0; }, 40);
+          schedule();
+        };
+        frame = window.requestAnimationFrame(animate);
+      }, delay);
+    };
+    const pause = () => {
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(frame);
+    };
+    const resume = () => {
+      pauseUntil = performance.now() + 3000;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        const step = firstStep();
+        const advancedBySwipe = step > 0 ? Math.round(track.scrollLeft / step) : 0;
+        for (let index = 0; index < Math.max(0, Math.min(advancedBySwipe, itemCount)); index += 1) onAdvance();
+        if (advancedBySwipe > 0) track.scrollLeft = 0;
+        schedule(Math.max(100, pauseUntil - performance.now()));
+      }, 120);
+    };
+
+    schedule();
+    track.addEventListener('pointerdown', pause, { passive: true });
+    track.addEventListener('pointerup', resume, { passive: true });
+    track.addEventListener('pointercancel', resume, { passive: true });
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(frame);
+      track.removeEventListener('pointerdown', pause);
+      track.removeEventListener('pointerup', resume);
+      track.removeEventListener('pointercancel', resume);
+    };
+  }, [enabled, itemCount, onAdvance, touchLayout, trackRef]);
+
+  return touchLayout;
+}

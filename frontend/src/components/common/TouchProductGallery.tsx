@@ -7,35 +7,26 @@ interface TouchProductGalleryProps {
   eager?: boolean;
   fadeMs?: number;
   firstImageOnly?: boolean;
+  pressHoldImage?: string;
 }
 
-export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, fadeMs = 700, firstImageOnly = false }) => {
+export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, fadeMs = 700, firstImageOnly = false, pressHoldImage }) => {
   const galleryRef = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(false);
   const suppressClickRef = useRef(false);
   const startXRef = useRef<number | null>(null);
   const startYRef = useRef<number | null>(null);
+  const holdStartRef = useRef<{ x: number; y: number } | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const releaseTimerRef = useRef<number | null>(null);
+  const [pressImageVisible, setPressImageVisible] = useState(false);
+  const [pressImageHeld, setPressImageHeld] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const displayImages = images.filter(Boolean).slice(0, firstImageOnly ? 1 : 4);
 
-  useEffect(() => {
-    const gallery = galleryRef.current;
-    if (!gallery || displayImages.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (startedRef.current || !entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.6)) return;
-      startedRef.current = true;
-      window.setTimeout(() => {
-        if (!gallery.isConnected) return;
-        gallery.scrollTo({ left: gallery.clientWidth, behavior: 'smooth' });
-        window.setTimeout(() => {
-          if (gallery.isConnected) gallery.scrollTo({ left: 0, behavior: 'smooth' });
-        }, 1500);
-      }, 600);
-      observer.disconnect();
-    }, { threshold: [0.6] });
-    observer.observe(gallery);
-    return () => observer.disconnect();
-  }, [displayImages.length]);
+  useEffect(() => () => {
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    if (releaseTimerRef.current !== null) window.clearTimeout(releaseTimerRef.current);
+  }, []);
 
   if (!displayImages.length) return null;
 
@@ -54,6 +45,14 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
     }
   };
 
+  const stopPress = () => {
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = null;
+    holdStartRef.current = null;
+    setPressImageHeld(false);
+    if (pressImageVisible) releaseTimerRef.current = window.setTimeout(() => setPressImageVisible(false), 500);
+  };
+
   return (
     <div
       ref={galleryRef}
@@ -61,6 +60,18 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
       aria-label={`${alt} product images`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      onPointerDown={(event) => {
+        if (!pressHoldImage || event.pointerType !== 'touch') return;
+        if (releaseTimerRef.current !== null) window.clearTimeout(releaseTimerRef.current);
+        holdStartRef.current = { x: event.clientX, y: event.clientY };
+        holdTimerRef.current = window.setTimeout(() => { setPressImageVisible(true); setPressImageHeld(true); }, 250);
+      }}
+      onPointerMove={(event) => {
+        if (holdStartRef.current && Math.hypot(event.clientX - holdStartRef.current.x, event.clientY - holdStartRef.current.y) > 10) stopPress();
+      }}
+      onPointerUp={stopPress}
+      onPointerCancel={stopPress}
+      onContextMenu={(event) => { if (pressHoldImage) event.preventDefault(); }}
       onClickCapture={(event) => {
         if (suppressClickRef.current) { event.preventDefault(); event.stopPropagation(); }
       }}
@@ -76,6 +87,7 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
           </div>
         ))}
       </div>
+      {pressHoldImage && pressImageVisible && <img className={`touch-product-press-hold-image${pressImageHeld ? ' is-held' : ''}`} src={resolveImage(pressHoldImage, 600)} onError={fallbackBrokenImage} alt={`${alt} alternate view`} loading="eager" fetchPriority="low" decoding="async" />}
       {displayImages.length > 1 && <div className="touch-product-gallery-dots" aria-hidden="true">
         {displayImages.map((image, index) => <span key={`${image}-dot-${index}`} className={index === activeIndex ? 'is-active' : ''} />)}
       </div>}

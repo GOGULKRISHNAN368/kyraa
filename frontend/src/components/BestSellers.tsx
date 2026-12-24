@@ -1,9 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { FavoriteButton } from './FavoriteButton';
+import { useTouchAutoSlide } from '../hooks/useTouchAutoSlide';
 
 export interface BestSellerProduct {
   id: string;
@@ -32,15 +33,20 @@ export const BestSellers: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('M');
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const catalogProducts = products.filter((product) => product.collections?.isBestSeller || product.tag?.toUpperCase() === 'BESTSELLER');
-  const filteredProducts: BestSellerProduct[] = catalogProducts.filter((product) => activeCategory === 'all' || product.category === activeCategory).map((product) => ({
+  const filteredProducts = useMemo<BestSellerProduct[]>(() => products.filter((product) => product.collections?.isBestSeller || product.tag?.toUpperCase() === 'BESTSELLER').filter((product) => activeCategory === 'all' || product.category === activeCategory).map((product) => ({
     id: product.id, name: product.name, designer: product.designer || product.brand || 'KYRAA ATELIER', category: product.category,
     categoryLabel: categories.find((category) => category.slug === product.category)?.name || categories.find((category) => category.slug === product.category)?.title || product.category,
     price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
     originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
     discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
     rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.hoverImage || product.images[1] || '', images: [...new Set([product.images[0], product.hoverImage || product.images[1] || '', ...product.images].filter(Boolean))], description: product.description
-  }));
+  })), [activeCategory, categories, products]);
+  const [displayProducts, setDisplayProducts] = useState(filteredProducts);
+  useEffect(() => setDisplayProducts(filteredProducts), [filteredProducts]);
+  const advanceProduct = useCallback(() => {
+    setDisplayProducts((current) => current.length > 1 ? [...current.slice(1), current[0]] : current);
+  }, []);
+  const touchLayout = useTouchAutoSlide(scrollContainerRef, displayProducts.length, advanceProduct, displayProducts.length > 1);
   const revealHoverImage = (id: string) => setRevealedHover((prev) => prev[id] ? prev : { ...prev, [id]: true });
   if (!filteredProducts.length) return null;
 
@@ -107,7 +113,7 @@ export const BestSellers: React.FC = () => {
             onClick={() => scroll('left')}
             aria-label="Previous best sellers"
             title="Previous"
-            className="absolute -left-3 sm:-left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
+            className="mobile-carousel-arrow absolute -left-3 sm:-left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -117,7 +123,7 @@ export const BestSellers: React.FC = () => {
             onClick={() => scroll('right')}
             aria-label="Next best sellers"
             title="Next"
-            className="absolute -right-3 sm:-right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
+            className="mobile-carousel-arrow absolute -right-3 sm:-right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -127,7 +133,7 @@ export const BestSellers: React.FC = () => {
             ref={scrollContainerRef}
             className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
           >
-            {filteredProducts.map((product) => {
+            {displayProducts.map((product, idx) => {
 
               return (
                 <div
@@ -144,7 +150,8 @@ export const BestSellers: React.FC = () => {
                       src={resolveImage(product.image, 600)}
                       onError={fallbackBrokenImage}
                       alt={product.name}
-                      loading="lazy"
+                      loading={touchLayout ? 'eager' : 'lazy'}
+                      fetchPriority={idx < 2 ? 'high' : 'low'}
                       decoding="async"
                       className="touch-product-desktop-image product-card-primary-image w-full h-full object-cover object-top transition-opacity duration-700 ease-out"
                     />
@@ -159,7 +166,7 @@ export const BestSellers: React.FC = () => {
                         className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                       />
                     )}
-                    <TouchProductGallery images={product.images} alt={product.name} eager={filteredProducts.indexOf(product) === 0} firstImageOnly />
+                    <TouchProductGallery images={product.images} alt={product.name} eager={idx < 2} firstImageOnly pressHoldImage={product.hoverImage || product.images[1]} />
 
                     {/* Tag / Badge */}
                     {product.tag && <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">

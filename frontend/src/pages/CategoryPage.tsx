@@ -26,10 +26,12 @@ import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
+import { useTouchLayout } from '../hooks/useTouchAutoSlide';
 
 type SortOption = 'recommended' | 'newest' | 'price-low' | 'price-high' | 'bestselling';
 
 export const CategoryPage: React.FC = () => {
+  const touchLayout = useTouchLayout();
   const { category = 'lehengas' } = useParams<{ category: string }>();
   const navigate = useNavigate();
   const { addToCart, openCart } = useCart();
@@ -610,8 +612,8 @@ export const CategoryPage: React.FC = () => {
                               src={resolveImage(product.images[0], 600)}
                               onError={fallbackBrokenImage}
                               alt={product.name}
-                              loading={isAboveFold ? 'eager' : 'lazy'}
-                              fetchPriority={idx === 0 ? 'high' : undefined}
+                              loading={touchLayout ? 'eager' : isAboveFold ? 'eager' : 'lazy'}
+                              fetchPriority={idx < (touchLayout ? 2 : 1) ? 'high' : 'low'}
                               decoding="async"
                               className="touch-product-desktop-image product-card-primary-image w-full h-full object-cover object-top transition-opacity duration-500 ease-out"
                             />
@@ -626,7 +628,7 @@ export const CategoryPage: React.FC = () => {
                                 className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                               />
                             )}
-                            <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={idx === 0} fadeMs={500} firstImageOnly />
+                            <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={touchLayout ? idx < 2 : idx === 0} fadeMs={500} firstImageOnly pressHoldImage={product.clothImage || product.images[1]} />
                           </Link>
 
                           {/* Tag / Badge */}
