@@ -26,6 +26,7 @@ const OrdersPage = lazy(() => import('./pages/AccountPages').then((module) => ({
 const OrderDetailPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.OrderDetailPage })));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const SavedAddressesPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.SavedAddressesPage })));
+const StoreInfoPage = lazy(() => import('./pages/StoreInfoPage').then((module) => ({ default: module.StoreInfoPage })));
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -58,6 +59,19 @@ export const AppRoutes: React.FC = () => {
           <Route path="/orders" element={<ProtectedCheckoutRoute><OrdersPage /></ProtectedCheckoutRoute>} />
           <Route path="/orders/:id" element={<ProtectedCheckoutRoute><OrderDetailPage /></ProtectedCheckoutRoute>} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/about-us" element={<StoreInfoPage />} />
+          <Route path="/careers" element={<StoreInfoPage />} />
+          <Route path="/events" element={<StoreInfoPage />} />
+          <Route path="/press" element={<StoreInfoPage />} />
+          <Route path="/magazine" element={<StoreInfoPage />} />
+          <Route path="/contact-us" element={<StoreInfoPage />} />
+          <Route path="/shipping-delivery" element={<StoreInfoPage />} />
+          <Route path="/returns-exchanges" element={<StoreInfoPage />} />
+          <Route path="/faqs" element={<StoreInfoPage />} />
+          <Route path="/privacy-policy" element={<StoreInfoPage />} />
+          <Route path="/terms-conditions" element={<StoreInfoPage />} />
+          <Route path="/designers" element={<StoreInfoPage />} />
+          <Route path="/designers/:slug" element={<StoreInfoPage />} />
           <Route path="/addresses" element={<ProtectedCheckoutRoute><SavedAddressesPage /></ProtectedCheckoutRoute>} />
           <Route
             path="/checkout/address"

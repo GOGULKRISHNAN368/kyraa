@@ -3,6 +3,22 @@ import { InstagramIcon, FacebookIcon, TwitterIcon, YoutubeIcon } from './SocialI
 import { Link } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 
+const aboutLinks = [
+  ['About Us', '/about-us'], ['Careers', '/careers'], ['Find a Store', '/store-locator'],
+  ['In Store Events', '/events'], ['Press & Media', '/press'], ['Kyraastyle Magazine', '/magazine']
+] as const;
+const careLinks = [
+  ['Contact Us', '/contact-us'], ['Shipping & Delivery', '/shipping-delivery'],
+  ['Returns & Exchanges', '/returns-exchanges'], ['Track Your Order', '/orders'],
+  ['FAQs', '/faqs'], ['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-conditions']
+] as const;
+const designerLinks = [
+  ['Anita Dongre', '/designers/anita-dongre'], ['Tarun Tahiliani', '/designers/tarun-tahiliani'],
+  ['Seema Gujral', '/designers/seema-gujral'], ['Amit Aggarwal', '/designers/amit-aggarwal'],
+  ['House of Masaba', '/designers/masaba'], ['Ritu Kumar', '/designers/ritu-kumar'],
+  ['A-Z Designer Directory →', '/designers']
+] as const;
+
 export const Footer: React.FC = () => {
   const { categories } = useHomepageCatalog();
   return (
@@ -23,12 +39,7 @@ export const Footer: React.FC = () => {
               About Kyraastyle
             </h4>
             <ul className="space-y-2 text-xs font-light text-gray-600">
-              <li><a href="/about-us" className="hover:text-black transition-colors">About Us</a></li>
-              <li><a href="/careers" className="hover:text-black transition-colors">Careers</a></li>
-              <li><a href="/store-locator" className="hover:text-black transition-colors">Find a Store</a></li>
-              <li><a href="/events" className="hover:text-black transition-colors">In Store Events</a></li>
-              <li><a href="/press" className="hover:text-black transition-colors">Press &amp; Media</a></li>
-              <li><a href="/magazine" className="hover:text-black transition-colors">Kyraastyle Magazine</a></li>
+              {aboutLinks.map(([label, href]) => <li key={href}>{href === '/store-locator' ? <a href="https://www.google.com/maps/search/?api=1&query=10%2C%20Vel%20Kudil%20Building%2C%20Sri%20Dhanam%20Nagar%20Phase%202%2C%20Mylampatti%2C%20Coimbatore%20641062" target="_blank" rel="noreferrer" className="hover:text-black transition-colors">{label}</a> : <Link to={href} className="hover:text-black transition-colors">{label}</Link>}</li>)}
             </ul>
           </div>
 
@@ -38,13 +49,7 @@ export const Footer: React.FC = () => {
               Customer Care
             </h4>
             <ul className="space-y-2 text-xs font-light text-gray-600">
-              <li><a href="/contact-us" className="hover:text-black transition-colors">Contact Us</a></li>
-              <li><a href="/shipping-delivery" className="hover:text-black transition-colors">Shipping &amp; Delivery</a></li>
-              <li><a href="/returns-exchanges" className="hover:text-black transition-colors">Returns &amp; Exchanges</a></li>
-              <li><a href="/track-order" className="hover:text-black transition-colors">Track Your Order</a></li>
-              <li><a href="/faqs" className="hover:text-black transition-colors">FAQs</a></li>
-              <li><a href="/privacy-policy" className="hover:text-black transition-colors">Privacy Policy</a></li>
-              <li><a href="/terms-conditions" className="hover:text-black transition-colors">Terms of Service</a></li>
+              {careLinks.map(([label, href]) => <li key={href}><Link to={href} className="hover:text-black transition-colors">{label}</Link></li>)}
             </ul>
           </div>
 
@@ -64,13 +69,7 @@ export const Footer: React.FC = () => {
               Top Designers
             </h4>
             <ul className="space-y-2 text-xs font-light text-gray-600">
-              <li><a href="/designers/anita-dongre" className="hover:text-black transition-colors">Anita Dongre</a></li>
-              <li><a href="/designers/tarun-tahiliani" className="hover:text-black transition-colors">Tarun Tahiliani</a></li>
-              <li><a href="/designers/seema-gujral" className="hover:text-black transition-colors">Seema Gujral</a></li>
-              <li><a href="/designers/amit-aggarwal" className="hover:text-black transition-colors">Amit Aggarwal</a></li>
-              <li><a href="/designers/masaba" className="hover:text-black transition-colors">House of Masaba</a></li>
-              <li><a href="/designers/ritu-kumar" className="hover:text-black transition-colors">Ritu Kumar</a></li>
-              <li><a href="/designers" className="hover:text-black font-medium transition-colors">A-Z Designer Directory &rarr;</a></li>
+              {designerLinks.map(([label, href]) => <li key={href}><Link to={href} className="hover:text-black transition-colors">{label}</Link></li>)}
             </ul>
           </div>
         </div>

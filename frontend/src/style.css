@@ -161,18 +161,18 @@
 }
 @media (max-width:699px){
  .kyraa-auth-backdrop{height:100dvh;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
- .kyraa-auth-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0;width:min(360px,92vw);height:auto;min-height:0;max-height:calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:8px;overflow-y:auto;overflow-x:hidden;border-radius:24px;scrollbar-width:none}
+ .kyraa-auth-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0;width:min(340px,90vw);height:auto;min-height:0;max-height:calc(88dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:7px;overflow-y:auto;overflow-x:hidden;border-radius:22px;scrollbar-width:none}
  .kyraa-auth-card::-webkit-scrollbar{display:none}
  .kyraa-auth-close{top:12px;right:12px;width:40px;height:40px}
- .kyraa-auth-photo{display:none}
+ .kyraa-auth-photo{display:block;align-self:auto;width:100%;aspect-ratio:1.62;min-height:0;border-radius:17px}
  .kyraa-auth-photo-image{object-position:center top}
- .kyraa-auth-photo-wordmark{top:50%;left:16px;width:148px;align-items:center;padding:9px 7px 8px;border-radius:0;transform:translateY(-50%)}
- .kyraa-auth-photo-wordmark span{font-size:27px}
- .kyraa-auth-photo-wordmark small{margin-top:5px;font-size:8px}
- .kyraa-auth-photo-wordmark i{width:28px;margin-top:6px}
- .kyraa-auth-content{box-sizing:border-box;width:100%;gap:12px;margin:0 auto;padding:18px 20px 20px}
- .kyraa-auth-title{font-size:26px}
- .kyraa-auth-form{gap:12px}
+ .kyraa-auth-photo-wordmark{display:none}
+ .kyraa-auth-content{box-sizing:border-box;width:100%;gap:9px;margin:0 auto;padding:13px 16px 16px}
+ .kyraa-auth-title{font-size:24px}
+ .kyraa-auth-field>span{display:none}
+ .kyraa-auth-form{gap:9px}
+ .kyraa-auth-field>input,.kyraa-auth-submit,.kyraa-auth-google-shell{height:44px;min-height:44px}
+ .kyraa-auth-switch{font-size:13px}
  .kyraa-auth-code-boxes{gap:5px}
  .kyraa-auth-code-boxes input{height:44px;font-size:17px}
 }
