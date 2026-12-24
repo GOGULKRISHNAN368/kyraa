@@ -6,6 +6,7 @@ import { FavoriteButton } from './FavoriteButton';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { useTouchLayout } from '../hooks/useTouchAutoSlide';
+import { productPagePath } from '../utils/productRoute';
 
 export const FeaturedProducts: React.FC = () => {
   const { products, categories, featuredProducts } = useHomepageCatalog();
@@ -50,7 +51,7 @@ export const FeaturedProducts: React.FC = () => {
             return (
               <Link
                 key={product.id}
-                to={`/product/${product.slug}`}
+                to={productPagePath(product)}
                 onMouseEnter={() => revealHoverImage(product.id)}
                 className={`group flex-col cursor-pointer select-none transition-transform hover:-translate-y-1 ${
                   idx >= 4 ? 'hidden md:flex' : 'flex'

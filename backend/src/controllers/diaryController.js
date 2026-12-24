@@ -1,6 +1,6 @@
 const Diary = require('../models/Diary');
 const DiaryCollage = require('../models/DiaryCollage');
-const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
+const { storeImage, removeImage } = require('../services/gridFsStorage');
 
 const sortedSlots = (slots) => [1, 2, 3, 4].map((position) => slots.find((slot) => Number(slot.position) === position));
 const errorResponse = (res, status, message, field) => res.status(status).json({ success: false, message, error: message, field });
@@ -38,7 +38,7 @@ async function makeSlots(req, current) {
     const existing = current?.slots?.find((slot) => slot.position === position);
     const file = req.files?.[`slot${position}`]?.[0];
     let image = existing?.image || '';
-    if (file) { const stored = await storeLocalImage(file, 'diaries', 1600); image = stored.url; createdUrls.push(image); }
+    if (file) { const stored = await storeImage(file, 'diaries', 1600); image = stored.url; createdUrls.push(image); }
     if (!image) { const error = new Error(`Upload an image for slot ${position}.`); error.statusCode = 400; error.field = `slot${position}`; throw error; }
     const submittedAlt = req.body?.[`alt${position}`];
     slots.push({ position, image, alt: String(submittedAlt ?? existing?.alt ?? '').trim().slice(0, 180) });
@@ -53,7 +53,7 @@ exports.createDiary = async (req, res, next) => {
     const order = Number.isFinite(Number(req.body?.order)) ? Number(req.body.order) : 0;
     const diary = await Diary.create({ slots: made.slots, isPublished: req.body?.isPublished !== 'false', order, ...diaryDetails(req.body) });
     return res.status(201).json({ success: true, data: diary });
-  } catch (error) { await Promise.all(createdUrls.map(removeLocalImage)); if (error.field) return errorResponse(res, error.statusCode || 400, error.message, error.field); return next(error); }
+  } catch (error) { await Promise.all(createdUrls.map(removeImage)); if (error.field) return errorResponse(res, error.statusCode || 400, error.message, error.field); return next(error); }
 };
 
 exports.updateDiary = async (req, res, next) => {
@@ -66,9 +66,9 @@ exports.updateDiary = async (req, res, next) => {
     Object.assign(update, diaryDetails(req.body));
     if (req.body?.order !== undefined && Number.isFinite(Number(req.body.order))) update.order = Number(req.body.order);
     const diary = await Diary.findByIdAndUpdate(current._id, { $set: update }, { new: true, runValidators: true });
-    for (const oldSlot of current.slots) { const nextSlot = made.slots.find((slot) => slot.position === oldSlot.position); if (nextSlot?.image !== oldSlot.image) await removeLocalImage(oldSlot.image).catch(() => {}); }
+    for (const oldSlot of current.slots) { const nextSlot = made.slots.find((slot) => slot.position === oldSlot.position); if (nextSlot?.image !== oldSlot.image) await removeImage(oldSlot.image).catch(() => {}); }
     return res.json({ success: true, data: diary });
-  } catch (error) { await Promise.all(createdUrls.map(removeLocalImage)); if (error.field) return errorResponse(res, error.statusCode || 400, error.message, error.field); return next(error); }
+  } catch (error) { await Promise.all(createdUrls.map(removeImage)); if (error.field) return errorResponse(res, error.statusCode || 400, error.message, error.field); return next(error); }
 };
 
 const optionalText = (value, max = 500) => String(value ?? '').trim().slice(0, max);
@@ -97,7 +97,7 @@ exports.deleteDiary = async (req, res, next) => {
   try {
     const diary = await Diary.findOneAndUpdate({ _id: req.params.id, isDeleted: false }, { $set: { isDeleted: true, isPublished: false } }, { new: true });
     if (!diary) return errorResponse(res, 404, 'Diary not found.', 'id');
-    await Promise.all((diary.slots || []).map((slot) => removeLocalImage(slot.image)));
+    await Promise.all((diary.slots || []).map((slot) => removeImage(slot.image)));
     return res.json({ success: true, message: 'Diary hidden from lists.', data: diary });
   } catch (error) { return next(error); }
 };

@@ -10,7 +10,8 @@ import {
   ExternalLink,
   Sparkles,
   X,
-  BookOpen
+  BookOpen,
+  Activity
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -148,6 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
           <NavLink to="/orders/completed" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><ClipboardList className="w-4 h-4 shrink-0"/><span>Completed Orders</span></NavLink>
           <NavLink to="/orders/cancelled" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><ClipboardList className="w-4 h-4 shrink-0"/><span>Cancelled Orders</span></NavLink>
           <NavLink to="/diaries" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><BookOpen className="w-4 h-4 shrink-0"/><span>Kyraa Diaries</span></NavLink>
+          <NavLink to="/activity" onClick={() => onClose?.()} className={({ isActive }) => `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-[#6B1D2F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}`}><Activity className="w-4 h-4 shrink-0"/><span>Activity</span></NavLink>
           <div className="px-3 pt-6 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
             System
           </div>

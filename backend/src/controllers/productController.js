@@ -2,8 +2,8 @@ const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { deleteFromCloudinary } = require('../services/cloudinaryService');
 const { normalizeProductBadge } = require('../utils/productBadge');
-const { removeLocalImage } = require('../services/localImageStorage');
-const { deriveSizeStock, validateSizeStock } = require('../services/sizeStock');
+const { removeImage } = require('../services/gridFsStorage');
+const { deriveSizeStock, validateSizeStock, recordAdminStockEdit } = require('../services/sizeStock');
 const withSizeStock = (product) => {
   if (!product) return product;
   const sizeStock = deriveSizeStock(product);
@@ -604,6 +604,7 @@ exports.createProduct = async (req, res, next) => {
     }
 
     const product = await Product.create(data);
+    await recordAdminStockEdit(null, product, 'admin-create');
 
     res.status(201).json({
       success: true,
@@ -711,15 +712,17 @@ exports.updateProduct = async (req, res, next) => {
       data.collections.isFeatured = Boolean(data.collections.isFeatured);
     }
 
+    const previousStock = { _id: product._id, productId: product.productId, sizes: product.sizes, sizeStock: product.sizeStock, stock: product.stock };
     // Assign updates and save to trigger pre-save discount hooks
     Object.assign(product, data);
     await product.save();
+    await recordAdminStockEdit(previousStock, product, 'admin-edit');
     const currentLocalImages = new Set([
       ...(product.images || []).map((image) => image.url),
       product.thumbnail, product.clothImage, product.hoverImage,
       ...(product.colours || []).map((colour) => colour.image)
     ]);
-    for (const url of new Set(previousLocalImages)) if (!currentLocalImages.has(url)) await removeLocalImage(url).catch(() => {});
+    for (const url of new Set(previousLocalImages)) if (!currentLocalImages.has(url)) await removeImage(url).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -808,7 +811,7 @@ exports.deleteProduct = async (req, res, next) => {
     for (const url of [
       ...(product.images || []).map((image) => image.url), product.thumbnail, product.clothImage, product.hoverImage,
       ...(product.colours || []).map((colour) => colour.image)
-    ]) await removeLocalImage(url).catch(() => {});
+    ]) await removeImage(url).catch(() => {});
 
     await Product.findByIdAndDelete(product._id);
 

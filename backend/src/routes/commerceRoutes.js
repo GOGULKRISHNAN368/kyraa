@@ -6,11 +6,13 @@ const addressController = require('../controllers/addressController');
 const orderController = require('../controllers/orderController');
 const paymentController = require('../controllers/paymentController');
 const adminController = require('../controllers/adminController');
+const activityController = require('../controllers/activityController');
 
 router.get('/payments/options', paymentController.paymentOptions);
 router.get('/admin/orders', adminController.listAdminOrders);
 router.get('/admin/orders/:id', adminController.getAdminOrder);
 router.get('/admin/stats', adminController.getAdminStats);
+router.get('/admin/activity', activityController.listAdminActivity);
 router.patch('/admin/orders/:id', adminController.updateAdminOrderStatus);
 router.patch('/admin/orders/:id/status', adminController.updateAdminOrderStatus);
 router.get('/admin/users', adminController.listAdminUsers);

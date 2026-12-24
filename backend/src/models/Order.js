@@ -16,6 +16,7 @@ const OrderItemSchema = new mongoose.Schema(
 
 const OrderSchema = new mongoose.Schema(
   {
+    orderNumber: { type: String, unique: true, sparse: true, trim: true, maxlength: 40 },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     address: { type: mongoose.Schema.Types.ObjectId, ref: 'Address', required: true },
     addressSnapshot: { type: mongoose.Schema.Types.Mixed, required: true },
@@ -55,5 +56,9 @@ const OrderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+OrderSchema.pre('validate', function () {
+  if (!this.orderNumber) this.orderNumber = `KY-${new mongoose.Types.ObjectId().toString().toUpperCase()}`;
+});
 
 module.exports = mongoose.model('Order', OrderSchema);

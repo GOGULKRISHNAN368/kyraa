@@ -237,7 +237,7 @@ export const ProductDetailPage: React.FC = () => {
       <HeaderDesktop />
       <HeaderMobile />
       <main className="wrapperContainer flex-1 py-16 text-center text-sm text-gray-500" role="status">
-        {productLoaded ? 'Product unavailable.' : 'Loading product…'}
+        {productLoaded ? 'Product not found. Please check the product link and try again.' : 'Loading product…'}
       </main>
       <Footer />
     </div>

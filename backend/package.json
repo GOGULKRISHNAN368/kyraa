@@ -10,11 +10,15 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --test",
+    "test": "node --require ./test/setup.js --test",
     "migrate": "node src/scripts/migrateData.js",
     "sync:cloud": "node src/scripts/cloudSync.js",
     "migrate:diaries": "node src/scripts/migrateDiaryCollage.js",
-    "init:size-stock": "node src/scripts/init-size-stock.js"
+    "init:size-stock": "node src/scripts/init-size-stock.js",
+    "migrate:uploads-gridfs": "node src/scripts/migrate-uploads-to-gridfs.js",
+    "db:report": "node src/scripts/db-report.js",
+    "backup": "node src/scripts/backup.js",
+    "restore": "node src/scripts/restore.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

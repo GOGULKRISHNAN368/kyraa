@@ -5,8 +5,6 @@ import {
   SlidersHorizontal,
   X,
   Star,
-  Check,
-  ShoppingBag,
   Sparkles,
   ArrowUpDown,
   Grid3X3,
@@ -20,13 +18,13 @@ import { useHomepageCatalog } from '../services/homepageCatalog';
 import { TouchProductGallery } from '../components/common/TouchProductGallery';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
-import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
-import { useCart } from '../context/CartContext';
+import { Product, ProductSize } from '../types/product';
 import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
 import { useTouchLayout } from '../hooks/useTouchAutoSlide';
+import { productPagePath } from '../utils/productRoute';
 
 type SortOption = 'recommended' | 'newest' | 'price-low' | 'price-high' | 'bestselling';
 
@@ -34,7 +32,6 @@ export const CategoryPage: React.FC = () => {
   const touchLayout = useTouchLayout();
   const { category = 'lehengas' } = useParams<{ category: string }>();
   const navigate = useNavigate();
-  const { addToCart, openCart } = useCart();
   const { categories } = useHomepageCatalog();
 
   // Category Metadata
@@ -78,10 +75,6 @@ export const CategoryPage: React.FC = () => {
   const revealHoverImage = (id: string) => {
     setRevealedHover((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   };
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [quickViewSize, setQuickViewSize] = useState<ProductSize | null>(null);
-  const [quickViewColor, setQuickViewColor] = useState<ProductColor | null>(null);
-  const [quickViewError, setQuickViewError] = useState(false);
 
   // Accordion open/close state for sidebar sections
   const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({
@@ -599,14 +592,15 @@ export const CategoryPage: React.FC = () => {
                   {filteredProducts.map((product, idx) => {
                     const isAboveFold = idx < 4;
                     return (
-                      <div
+                      <Link
                         key={product.id}
+                        to={productPagePath(product)}
                         onMouseEnter={() => revealHoverImage(product.id)}
                         className="group flex flex-col cursor-pointer select-none"
                       >
                         {/* Image Container with Tall Portrait Aspect Ratio & Clean Hover Swap */}
                         <div className="touch-product-gallery-host relative aspect-[1/1.45] bg-[#f5f5f5] overflow-hidden rounded-xs">
-                          <Link to={`/product/${product.slug}`} className="block w-full h-full">
+                          <div className="block w-full h-full">
                             {/* Primary Image */}
                             <img
                               src={resolveImage(product.images[0], 600)}
@@ -629,7 +623,7 @@ export const CategoryPage: React.FC = () => {
                               />
                             )}
                             <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={touchLayout ? idx < 2 : idx === 0} fadeMs={500} firstImageOnly pressHoldImage={product.clothImage || product.images[1]} />
-                          </Link>
+                          </div>
 
                           {/* Tag / Badge */}
                           {product.tag && (
@@ -653,19 +647,11 @@ export const CategoryPage: React.FC = () => {
 
                           {/* Signature White "QUICK VIEW" Bar (Slide up on hover) */}
                           <div className="absolute bottom-3 inset-x-3 hidden lg:flex justify-center transition-all duration-300 ease-out opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 z-10">
-                            <button
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setQuickViewProduct(product);
-                                setQuickViewSize(null);
-                                setQuickViewColor(null);
-                                setQuickViewError(false);
-                              }}
+                            <span
                               className="w-full py-2 bg-white text-black text-[11px] font-bold uppercase tracking-widest shadow-md hover:bg-black hover:text-white transition-colors cursor-pointer text-center"
                             >
                               QUICK VIEW
-                            </button>
+                            </span>
                           </div>
                         </div>
 
@@ -680,12 +666,9 @@ export const CategoryPage: React.FC = () => {
                           </div>
 
                           {/* Product Title */}
-                          <Link
-                            to={`/product/${product.slug}`}
-                            className="text-xs sm:text-[13px] font-normal text-gray-900 hover:text-[#c04c36] line-clamp-1 mt-0.5 transition-colors"
-                          >
+                          <span className="text-xs sm:text-[13px] font-normal text-gray-900 hover:text-[#c04c36] line-clamp-1 mt-0.5 transition-colors">
                             {product.name}
-                          </Link>
+                          </span>
 
                           {/* Price Row: INR, strikethrough, discount */}
                           <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
@@ -706,7 +689,7 @@ export const CategoryPage: React.FC = () => {
                           </div>
                         </div>
 
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
@@ -820,153 +803,6 @@ export const CategoryPage: React.FC = () => {
               >
                 Apply
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================= 7. QUICK VIEW MODAL ================= */}
-      {quickViewProduct && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
-            onClick={() => setQuickViewProduct(null)}
-          />
-
-          <div className="relative bg-white max-w-2xl w-full rounded-sm shadow-2xl z-10 overflow-hidden flex flex-col md:flex-row">
-            {/* Close button */}
-            <button
-              onClick={() => setQuickViewProduct(null)}
-              className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-600 hover:text-black cursor-pointer shadow-xs"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            {/* Left Image */}
-            <div className="md:w-1/2 aspect-[3/4] bg-neutral-100 relative">
-              <img
-                src={resolveImage(quickViewProduct.images[0], 900)}
-                onError={fallbackBrokenImage}
-                alt={quickViewProduct.name}
-                decoding="async"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-
-            {/* Right Information */}
-            <div className="p-6 md:w-1/2 flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
-                  {quickViewProduct.designer}
-                </span>
-                <h3 className="font-serif text-lg text-gray-900 mt-1 font-medium">
-                  {quickViewProduct.name}
-                </h3>
-
-                {/* Price */}
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="text-base font-bold text-gray-950">
-                    ₹{quickViewProduct.price.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs text-gray-400 line-through">
-                    ₹{quickViewProduct.originalPrice.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs font-medium text-[#c04c36]">
-                    ({quickViewProduct.discountPercent}% off)
-                  </span>
-                </div>
-
-                <p className="text-xs text-gray-600 font-light mt-3 line-clamp-3">
-                  {quickViewProduct.description}
-                </p>
-
-                <div className="mt-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-900">
-                    Colour{quickViewColor ? `: ${quickViewColor.name}` : ''}
-                  </span>
-                  <div className="flex items-center gap-2 mt-2">
-                    {quickViewProduct.colours.map((color) => (
-                      <button
-                        key={color.name}
-                        type="button"
-                        onClick={() => {
-                          setQuickViewColor(color);
-                          setQuickViewError(false);
-                        }}
-                        aria-label={`Select ${color.name}`}
-                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
-                          quickViewColor?.name === color.name ? 'border-[#6B1D2F] ring-2 ring-[#6B1D2F]/20' : 'border-gray-300'
-                        }`}
-                        style={{ backgroundColor: color.hex }}
-                      >
-                        {quickViewColor?.name === color.name && <Check className="w-3 h-3 text-white drop-shadow" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Size Selector */}
-                <div className="mt-4">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-900">
-                      Select Size
-                    </span>
-                    {quickViewError && <span className="text-[10px] text-red-600 font-medium">* Choose a colour and size</span>}
-                  </div>
-                  <div className="flex gap-1.5 flex-wrap">
-                    {quickViewProduct.sizes.map((sz) => (
-                      <button
-                        key={sz}
-                        disabled={Number(quickViewProduct.sizeStock?.find((entry) => entry.size === sz)?.stock ?? quickViewProduct.stock ?? 0) <= 0}
-                        onClick={() => {
-                          setQuickViewSize(sz);
-                          setQuickViewError(false);
-                        }}
-                        className={`w-9 h-9 text-xs rounded-xs font-semibold border transition-colors cursor-pointer ${
-                          quickViewSize === sz
-                            ? 'bg-black text-white border-black'
-                            : 'border-gray-200 text-gray-800 hover:border-black'
-                        }`}
-                      >
-                        {sz}
-                      </button>
-                    ))}
-                  </div>
-                  {quickViewProduct.sizes.length > 0 && quickViewProduct.sizes.every((size) => Number(quickViewProduct.sizeStock?.find((entry) => entry.size === size)?.stock ?? quickViewProduct.stock ?? 0) <= 0) && <p className="text-xs font-medium text-red-700 mt-2">Out of stock</p>}
-                  {quickViewSize && <p className="text-xs text-gray-600 mt-2">{Number(quickViewProduct.sizeStock?.find((entry) => entry.size === quickViewSize)?.stock ?? quickViewProduct.stock ?? 0) > 0 ? `${Number(quickViewProduct.sizeStock?.find((entry) => entry.size === quickViewSize)?.stock ?? quickViewProduct.stock ?? 0)} left` : 'Out of stock'}</p>}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="mt-6 space-y-2 pt-4 border-t border-gray-100">
-                <button
-                  onClick={() => {
-                    if (!quickViewSize || !quickViewColor) {
-                      setQuickViewError(true);
-                      return;
-                    }
-                    void addToCart(quickViewProduct, quickViewSize, quickViewColor).then((added) => {
-                      if (added) {
-                        setQuickViewProduct(null);
-                        openCart();
-                      } else {
-                        openCart();
-                      }
-                    });
-                  }}
-                  className="w-full py-2.5 bg-[#6B1D2F] hover:bg-[#521624] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  Add to Bag
-                </button>
-                <Link
-                  to={`/product/${quickViewProduct.slug}`}
-                  onClick={() => setQuickViewProduct(null)}
-                  className="w-full py-2 text-center text-xs font-medium text-gray-800 hover:text-black uppercase tracking-wider block"
-                >
-                  View Full Product Details &rarr;
-                </Link>
-              </div>
             </div>
           </div>
         </div>

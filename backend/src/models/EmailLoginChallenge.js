@@ -10,7 +10,7 @@ const EmailLoginChallengeSchema = new mongoose.Schema({
   requestedAt: { type: Date, required: true },
   sendCount: { type: Number, default: 1 },
   sendWindowStartedAt: { type: Date, required: true }
-}, { versionKey: false });
+}, { versionKey: false, timestamps: true });
 
 EmailLoginChallengeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 

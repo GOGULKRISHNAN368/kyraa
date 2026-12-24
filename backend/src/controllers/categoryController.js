@@ -3,7 +3,7 @@ const fs = require('fs');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
-const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
+const { storeImage, removeImage } = require('../services/gridFsStorage');
 const { createCategoryRecord } = require('../services/categoryAdmin');
 
 // Helper to generate slug from name
@@ -177,7 +177,7 @@ exports.createCategory = async (req, res, next) => {
       tempFilePath = req.file.path || null;
       const useCloudinary = false;
       if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
-      else uploadedLocal = await storeLocalImage(req.file, 'categories');
+      else uploadedLocal = await storeImage(req.file, 'categories');
     }
 
     // Remove local temporary file
@@ -216,7 +216,7 @@ exports.createCategory = async (req, res, next) => {
         console.warn('Failed to clean up orphaned Cloudinary image:', cleanErr.message);
       }
     }
-    if (uploadedLocal?.url) await removeLocalImage(uploadedLocal.url).catch(() => {});
+    if (uploadedLocal?.url) await removeImage(uploadedLocal.url).catch(() => {});
     // Clean up local temp file if still on disk
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {
@@ -312,7 +312,7 @@ exports.updateCategory = async (req, res, next) => {
       replacedLocalUrl = category.image?.url || category.heroImage || '';
       const useCloudinary = false;
       if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
-      else uploadedLocal = await storeLocalImage(req.file, 'categories');
+      else uploadedLocal = await storeImage(req.file, 'categories');
 
       if (tempFilePath && fs.existsSync(tempFilePath)) {
         fs.unlinkSync(tempFilePath);
@@ -345,7 +345,7 @@ exports.updateCategory = async (req, res, next) => {
         { $set: { category: category.slug, categoryId: category._id, categoryTitle: category.name || category.title } }
       );
     }
-    if (uploadedLocal?.url && replacedLocalUrl !== uploadedLocal.url) await removeLocalImage(replacedLocalUrl).catch(() => {});
+    if (uploadedLocal?.url && replacedLocalUrl !== uploadedLocal.url) await removeImage(replacedLocalUrl).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -358,7 +358,7 @@ exports.updateCategory = async (req, res, next) => {
         await deleteFromCloudinary(uploadedCloudinary.publicId);
       } catch (e) {}
     }
-    if (uploadedLocal?.url) await removeLocalImage(uploadedLocal.url).catch(() => {});
+    if (uploadedLocal?.url) await removeImage(uploadedLocal.url).catch(() => {});
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {
         fs.unlinkSync(tempFilePath);
@@ -450,8 +450,8 @@ exports.deleteCategory = async (req, res, next) => {
         console.warn('Could not delete Cloudinary image on category delete:', cErr.message);
       }
     }
-    await removeLocalImage(category.image?.url).catch(() => {});
-    if (category.heroImage !== category.image?.url) await removeLocalImage(category.heroImage).catch(() => {});
+    await removeImage(category.image?.url).catch(() => {});
+    if (category.heroImage !== category.image?.url) await removeImage(category.heroImage).catch(() => {});
 
     await Category.deleteOne({ _id: category._id });
 

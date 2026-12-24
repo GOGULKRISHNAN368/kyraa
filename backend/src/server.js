@@ -15,7 +15,9 @@ const morgan = require('morgan');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
+const auditAdminAction = require('./middleware/auditAdminAction');
 const { expirePendingReservations } = require('./services/sizeStock');
+const { streamImage } = require('./services/gridFsStorage');
 
 // Route files
 const productRoutes = require('./routes/productRoutes');
@@ -50,6 +52,7 @@ app.use(express.json({
 }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
+app.use('/api', auditAdminAction);
 
 // CORS configuration
 const configuredOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
@@ -99,6 +102,7 @@ app.use(
 // Static product images must pass through CORS so browser image search can
 // inspect their pixels for local matching.
 const uploadsDirectory = path.resolve(process.env.UPLOADS_DIR || path.resolve(__dirname, '../uploads'));
+app.get('/uploads/:folder/:filename', streamImage);
 app.use('/uploads', express.static(uploadsDirectory, { maxAge: '1h' }));
 
 // Logging

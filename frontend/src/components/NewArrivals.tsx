@@ -5,6 +5,8 @@ import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { FavoriteButton } from './FavoriteButton';
 import { useTouchAutoSlide } from '../hooks/useTouchAutoSlide';
+import { Link } from 'react-router-dom';
+import { productPagePath } from '../utils/productRoute';
 
 export const NewArrivals: React.FC = () => {
   const { products } = useHomepageCatalog();
@@ -18,7 +20,7 @@ export const NewArrivals: React.FC = () => {
     modelImage: product.images[0],
     dressImage: product.images[1] || product.images[0],
     images: product.images,
-    link: '/product/' + product.slug,
+    link: productPagePath(product),
     tag: product.tag || ''
   }));
   const [activeCard, setActiveCard] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export const NewArrivals: React.FC = () => {
   const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const isAnimatingRef = useRef(false);
@@ -133,7 +135,7 @@ export const NewArrivals: React.FC = () => {
   };
 
   // 3D Tilt on mouse move
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, id: string) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -206,8 +208,9 @@ export const NewArrivals: React.FC = () => {
               const isHovered = hoveredCardId === item.id;
 
               return (
-                <div
+                <Link
                   key={`${item.id}-${idx}`}
+                  to={item.link}
                   ref={(el) => { cardRefs.current[idx] = el; }}
                   className="mobile-touch-product-slide group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col cursor-pointer select-none transition-transform duration-700 cubic-bezier(0.16,1,0.3,1) will-change-transform"
                   style={
@@ -275,15 +278,11 @@ export const NewArrivals: React.FC = () => {
                           : 'opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none group-hover:pointer-events-auto'
                       }`}
                     >
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          window.location.href = item.link;
-                        }}
+                      <span
                         className="w-full py-2.5 px-3 bg-white text-[#1a1a1a] hover:bg-black hover:text-white transition-colors duration-200 text-xs font-semibold uppercase tracking-wider text-center shadow-lg cursor-pointer border border-gray-100 active:scale-95"
                       >
                         Shop Now
-                      </button>
+                      </span>
                     </div>
                   </div>
 
@@ -309,7 +308,7 @@ export const NewArrivals: React.FC = () => {
                       {item.discount && <span className="text-[11px] sm:text-[12px] font-semibold text-[#2e7d32]">({item.discount})</span>}
                     </div>}
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>

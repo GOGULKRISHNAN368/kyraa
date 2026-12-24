@@ -2,9 +2,9 @@ const path = require('path');
 const fs = require('fs');
 const Banner = require('../models/Banner');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
-const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
+const { storeImage, removeImage } = require('../services/gridFsStorage');
 
-const uploadBannerImage = (file) => storeLocalImage(file, 'banners');
+const uploadBannerImage = (file) => storeImage(file, 'banners');
 
 // @desc    Get all active banners for public storefront (sorted by displayOrder)
 // @route   GET /api/banners
@@ -207,7 +207,7 @@ exports.createBanner = async (req, res, next) => {
         console.warn('Failed cleaning up orphaned banner asset:', cleanErr.message);
       }
     }
-    for (const url of uploadedLocalUrls) await removeLocalImage(url).catch(() => {});
+    for (const url of uploadedLocalUrls) await removeImage(url).catch(() => {});
     // Clean up local temp files
     tempFiles.forEach((p) => {
       if (p && fs.existsSync(p)) {
@@ -324,7 +324,7 @@ exports.updateBanner = async (req, res, next) => {
     });
 
     const updatedBanner = await banner.save();
-    for (const url of oldLocalUrls) await removeLocalImage(url).catch(() => {});
+    for (const url of oldLocalUrls) await removeImage(url).catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -337,7 +337,7 @@ exports.updateBanner = async (req, res, next) => {
         await deleteFromCloudinary(pid);
       } catch (e) {}
     }
-    for (const url of newLocalUrls) await removeLocalImage(url).catch(() => {});
+    for (const url of newLocalUrls) await removeImage(url).catch(() => {});
     tempFiles.forEach((p) => {
       if (p && fs.existsSync(p)) {
         try {
@@ -410,8 +410,8 @@ exports.deleteBanner = async (req, res, next) => {
       }
     }
 
-    await removeLocalImage(banner.desktopImage?.url).catch(() => {});
-    if (banner.mobileImage?.url !== banner.desktopImage?.url) await removeLocalImage(banner.mobileImage?.url).catch(() => {});
+    await removeImage(banner.desktopImage?.url).catch(() => {});
+    if (banner.mobileImage?.url !== banner.desktopImage?.url) await removeImage(banner.mobileImage?.url).catch(() => {});
 
     await Banner.deleteOne({ _id: banner._id });
 

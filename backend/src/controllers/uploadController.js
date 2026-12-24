@@ -1,5 +1,5 @@
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
-const { storeLocalImage } = require('../services/localImageStorage');
+const { storeImage } = require('../services/gridFsStorage');
 
 // @desc    Upload single image to Cloudinary
 // @route   POST /api/upload
@@ -14,7 +14,7 @@ exports.uploadImage = async (req, res, next) => {
 
     const categorySlug = req.body.categorySlug || 'general';
     const productSlug = req.body.productSlug || 'misc';
-    const result = await storeLocalImage(req.file, 'products');
+    const result = await storeImage(req.file, 'products');
 
     res.status(200).json({
       success: true,
@@ -42,7 +42,7 @@ exports.uploadMultipleImages = async (req, res, next) => {
     const results = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const uploaded = await storeLocalImage(file, 'products');
+      const uploaded = await storeImage(file, 'products');
       results.push({
         url: uploaded.url,
         publicId: uploaded.publicId || '',
