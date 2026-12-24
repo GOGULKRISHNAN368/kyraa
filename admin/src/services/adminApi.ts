@@ -1,4 +1,5 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const configuredApiUrl = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '/api' : 'https://kyraa-backend.onrender.com')).trim().replace(/\/+$/, '');
+export const API_BASE_URL = /\/api$/i.test(configuredApiUrl) ? configuredApiUrl : `${configuredApiUrl}/api`;
 export const STORE_URL = (import.meta.env.VITE_STORE_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://kyraastyle.com')).replace(/\/$/, '');
 
 export async function adminFetch(input: RequestInfo | URL, init: RequestInit = {}) {
