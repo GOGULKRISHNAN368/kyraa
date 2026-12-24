@@ -1,9 +1,8 @@
-import React, { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import React, { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Banknote, CreditCard, Landmark, Smartphone } from 'lucide-react';
+import { Banknote, Landmark } from 'lucide-react';
 import { CheckoutLayout } from '../components/checkout/CheckoutLayout';
 import { OrderSummary, SummaryItem } from '../components/checkout/OrderSummary';
-import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import {
   BagSummary,
@@ -12,32 +11,7 @@ import {
   checkoutApi
 } from '../services/checkoutService';
 
-type OnlineMethod = 'upi' | 'card' | 'netbanking' | 'wallet';
-type PaymentMethod = OnlineMethod | 'cashfree' | 'cod';
-
-interface RazorpayResponse {
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-}
-
-interface RazorpayInstance {
-  open: () => void;
-  on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void;
-}
-
-interface RazorpayOptions {
-  key: string;
-  amount: number;
-  currency: string;
-  name: string;
-  description: string;
-  order_id: string;
-  prefill: { name: string; email: string; contact: string };
-  method: Record<OnlineMethod, boolean>;
-  handler: (response: RazorpayResponse) => void;
-  modal: { ondismiss: () => void };
-}
+type PaymentMethod = 'cashfree' | 'cod';
 
 interface CashfreeCheckoutOptions {
   paymentSessionId: string;
@@ -54,33 +28,9 @@ interface CashfreeInstance {
 
 declare global {
   interface Window {
-    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
     Cashfree?: (options: { mode: 'sandbox' | 'production' }) => CashfreeInstance;
   }
 }
-
-const loadRazorpay = async () => {
-  if (window.Razorpay) return true;
-  const existingScript = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');
-  if (existingScript) {
-    await new Promise<void>((resolve, reject) => {
-      existingScript.addEventListener('load', () => resolve(), { once: true });
-      existingScript.addEventListener('error', () => reject(new Error('The secure payment window could not be loaded.')), { once: true });
-    });
-    return Boolean(window.Razorpay);
-  }
-
-  await new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.dataset.razorpayCheckout = 'true';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('The secure payment window could not be loaded.'));
-    document.body.appendChild(script);
-  });
-  return Boolean(window.Razorpay);
-};
 
 const loadCashfree = async () => {
   if (window.Cashfree) return true;
@@ -108,17 +58,15 @@ const CheckoutPaymentPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const retryOrderId = searchParams.get('retry');
-  const { user } = useAuth();
   const { items, refreshCart } = useCart();
   const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cashfree');
-  const [options, setOptions] = useState<{ codEnabled: boolean; razorpayEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' } | null>(null);
+  const [options, setOptions] = useState<{ codEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' } | null>(null);
   const [retryOrder, setRetryOrder] = useState<CommerceOrder | null>(null);
   const [pricing, setPricing] = useState<BagSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
-  const paymentHandled = useRef(false);
 
   useEffect(() => {
     const loadCheckout = async () => {
@@ -136,11 +84,7 @@ const CheckoutPaymentPage: React.FC = () => {
         setPaymentMethod(
           paymentOptions.cashfreeEnabled
             ? 'cashfree'
-            : paymentOptions.razorpayEnabled
-              ? 'upi'
-              : paymentOptions.codEnabled
-                ? 'cod'
-                : 'cashfree'
+            : paymentOptions.codEnabled ? 'cod' : 'cashfree'
         );
         setPricing(bag);
 
@@ -211,10 +155,6 @@ const CheckoutPaymentPage: React.FC = () => {
       setFormError('Cashfree is not configured. Please choose another payment method.');
       return;
     }
-    if (paymentMethod !== 'cod' && paymentMethod !== 'cashfree' && !options?.razorpayEnabled) {
-      setFormError('Online payments are not configured. Please choose Cash on Delivery or contact support.');
-      return;
-    }
     if (paymentMethod === 'cod' && !options?.codEnabled) {
       setFormError('Cash on Delivery is currently unavailable.');
       return;
@@ -222,7 +162,6 @@ const CheckoutPaymentPage: React.FC = () => {
 
     setFormError('');
     setIsSubmitting(true);
-    paymentHandled.current = false;
     try {
       const order = retryOrder || await checkoutApi.createOrder(
         activeAddress._id,
@@ -261,73 +200,7 @@ const CheckoutPaymentPage: React.FC = () => {
         }
       }
 
-      const paymentOrder = await checkoutApi.createPayment(order._id, 'razorpay');
-      if (!('razorpayOrderId' in paymentOrder)) {
-        throw new Error('The payment provider did not return a valid payment order.');
-      }
-      if (!(await loadRazorpay()) || !window.Razorpay) {
-        throw new Error('The secure payment window could not be loaded. Please try again.');
-      }
-
-      const gateway = new window.Razorpay({
-        key: paymentOrder.keyId,
-        amount: paymentOrder.amount,
-        currency: paymentOrder.currency,
-        name: 'Kyraastyle',
-        description: `Order ${order._id}`,
-        order_id: paymentOrder.razorpayOrderId,
-        prefill: {
-          name: user?.fullName || '',
-          email: user?.email || '',
-          contact: user?.mobile || activeAddress?.mobile || ''
-        },
-        method: {
-          upi: paymentMethod === 'upi',
-          card: paymentMethod === 'card',
-          netbanking: paymentMethod === 'netbanking',
-          wallet: paymentMethod === 'wallet'
-        },
-        handler: (response) => {
-          paymentHandled.current = true;
-          void checkoutApi.verifyPayment({
-            orderId: order._id,
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature
-          }).then(async (result) => {
-            await refreshCart();
-            sessionStorage.removeItem('kyraa_checkout_coupon');
-            navigate(`/order-success/${order._id}`, { state: { emailSent: result.emailSent } });
-          }).catch((error: unknown) => {
-            setFormError(error instanceof Error ? error.message : 'Payment verification failed.');
-            navigate(`/order-failed/${order._id}`);
-          }).finally(() => setIsSubmitting(false));
-        },
-        modal: {
-          ondismiss: () => {
-            if (paymentHandled.current) return;
-            paymentHandled.current = true;
-            void checkoutApi.failPayment(order._id, paymentOrder.razorpayOrderId)
-              .catch((error: unknown) => console.error('[Payment] Could not record the dismissed payment:', error))
-              .finally(() => {
-                setIsSubmitting(false);
-                navigate(`/order-failed/${order._id}`);
-              });
-          }
-        }
-      });
-
-      gateway.on('payment.failed', () => {
-        if (paymentHandled.current) return;
-        paymentHandled.current = true;
-        void checkoutApi.failPayment(order._id, paymentOrder.razorpayOrderId)
-          .catch((error: unknown) => console.error('[Payment] Could not record the failed payment:', error))
-          .finally(() => {
-            setIsSubmitting(false);
-            navigate(`/order-failed/${order._id}`);
-          });
-      });
-      gateway.open();
+      throw new Error('Choose Cashfree or Cash on Delivery.');
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'We could not start your payment. Please try again.');
       setIsSubmitting(false);
@@ -335,15 +208,9 @@ const CheckoutPaymentPage: React.FC = () => {
   };
 
   const methods: Array<{ value: PaymentMethod; label: string; description: string; icon: React.ReactNode }> = [
-    { value: 'upi', label: 'UPI', description: 'Pay by UPI apps', icon: <Smartphone className="w-4 h-4" /> },
-    { value: 'card', label: 'Cards', description: 'Credit or debit card', icon: <CreditCard className="w-4 h-4" /> },
-    { value: 'netbanking', label: 'Net Banking', description: 'All major banks', icon: <Landmark className="w-4 h-4" /> },
-    { value: 'wallet', label: 'Wallets', description: 'Wallets via Razorpay', icon: <Banknote className="w-4 h-4" /> },
     { value: 'cashfree', label: 'Cashfree', description: 'UPI, cards, wallets and net banking', icon: <Landmark className="w-4 h-4" /> }
   ];
-  const availableMethods = methods.filter((method) => method.value === 'cashfree'
-    ? options?.cashfreeEnabled
-    : options?.razorpayEnabled);
+  const availableMethods = methods.filter((method) => method.value === 'cashfree' && options?.cashfreeEnabled);
 
   return (
     <CheckoutLayout title="Payment" activeStep={3}>
@@ -390,7 +257,7 @@ const CheckoutPaymentPage: React.FC = () => {
                   </label>
                 )}
               </div>
-              {!options?.razorpayEnabled && !options?.cashfreeEnabled && (
+              {!options?.cashfreeEnabled && (
                 <p className="mt-3 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2">
                   Online payment is unavailable right now. Please use Cash on Delivery if it is available.
                 </p>
@@ -400,9 +267,7 @@ const CheckoutPaymentPage: React.FC = () => {
             {formError && <p role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{formError}</p>}
             <button type="submit" disabled={isSubmitting || (paymentMethod === 'cod'
               ? !options?.codEnabled
-              : paymentMethod === 'cashfree'
-                ? !options?.cashfreeEnabled
-                : !options?.razorpayEnabled)} className="hidden lg:block w-full py-3.5 bg-[#6B1D2F] hover:bg-[#521422] text-white text-xs font-semibold uppercase tracking-widest disabled:opacity-50">
+              : !options?.cashfreeEnabled)} className="hidden lg:block w-full py-3.5 bg-[#6B1D2F] hover:bg-[#521422] text-white text-xs font-semibold uppercase tracking-widest disabled:opacity-50">
               {isSubmitting ? 'Processing securely…' : paymentMethod === 'cod' ? 'Place Order' : `Pay ₹${total.toLocaleString('en-IN')}`}
             </button>
           </div>
@@ -418,9 +283,7 @@ const CheckoutPaymentPage: React.FC = () => {
           </div>
           <button type="submit" disabled={isSubmitting || (paymentMethod === 'cod'
             ? !options?.codEnabled
-            : paymentMethod === 'cashfree'
-              ? !options?.cashfreeEnabled
-              : !options?.razorpayEnabled)} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 py-4 bg-[#6B1D2F] text-white text-xs font-semibold uppercase tracking-wider disabled:opacity-50">
+            : !options?.cashfreeEnabled)} className="lg:hidden fixed bottom-0 left-0 right-0 z-30 py-4 bg-[#6B1D2F] text-white text-xs font-semibold uppercase tracking-wider disabled:opacity-50">
             {isSubmitting ? 'Processing securely…' : paymentMethod === 'cod' ? 'Place Order' : `Pay ₹${total.toLocaleString('en-IN')}`}
           </button>
         </form>

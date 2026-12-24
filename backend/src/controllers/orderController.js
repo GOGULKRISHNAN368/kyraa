@@ -18,6 +18,9 @@ const validIndianMobile = (value) => /^[6-9]\d{9}$/.test(value);
 exports.createOrder = async (req, res, next) => {
   let rollbackStock = null;
   try {
+    if (req.body?.paymentMethod !== undefined && !['cod', 'cashfree'].includes(String(req.body.paymentMethod).toLowerCase())) {
+      return res.status(400).json({ success: false, error: 'Choose Cashfree or Cash on Delivery.' });
+    }
     const address = await Address.findOne({ _id: req.body.addressId, user: req.user._id }).lean();
     if (!address) return res.status(400).json({ success: false, error: 'Choose a saved delivery address before continuing.' });
     const addressMobile = normalizeIndianMobile(address.mobile);
@@ -77,7 +80,7 @@ exports.createOrder = async (req, res, next) => {
       discountAmount: couponResult.discount,
       status: 'pending',
       paymentStatus: 'pending',
-      paymentMethod: ['cashfree', 'razorpay', 'cod'].includes(req.body.paymentMethod) ? req.body.paymentMethod : 'razorpay',
+      paymentMethod: req.body.paymentMethod === 'cod' ? 'cod' : 'cashfree',
       stockDeducted: true
     });
     rollbackStock = null;
@@ -115,12 +118,12 @@ exports.cancelOrder = async (req, res, next) => {
     if (!before) return res.status(409).json({ success: false, error: 'This order can no longer be cancelled.' });
     const order = await Order.findOneAndUpdate(
       { _id: req.params.id, user: req.user._id, status: { $in: ['pending', 'confirmed', 'packed'] }, cancelledAt: null },
-      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: 'customer', cancelReason: String(req.body?.reason || 'Cancelled by customer').trim().slice(0, 500) } },
+      { $set: { status: 'cancelled', cancelledAt: new Date(), cancelledBy: 'customer', cancelReason: String(req.body?.reason || 'Cancelled by customer').trim().slice(0, 500) }, $push: { statusHistory: { status: 'cancelled', time: new Date(), admin: 'customer' } } },
       { new: true }
     );
     if (!order) return res.status(409).json({ success: false, error: 'This order can no longer be cancelled.' });
     if (order.stockDeducted) { await restoreOrderStock(order._id); order.stockRestoredAt = new Date(); order.stockDeducted = false; await order.save(); }
-    await sendOrderStatusUpdate(req.user, order);
+    await sendOrderStatusUpdate(req.user, order).catch((error) => console.error(`[Order email] Cancellation email failed for ${order._id}: ${error.message}`));
     return res.json({ success: true, data: order });
   } catch (error) { return next(error); }
 };

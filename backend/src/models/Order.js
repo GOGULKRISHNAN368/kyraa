@@ -49,7 +49,8 @@ const OrderSchema = new mongoose.Schema(
       default: 'pending',
       index: true
     },
-    paymentMethod: { type: String, enum: ['razorpay', 'cashfree', 'cod'], default: 'razorpay' },
+    statusHistory: { type: [{ status: { type: String, required: true }, time: { type: Date, required: true }, admin: { type: String, trim: true, maxlength: 160, default: 'admin' } }], default: [] },
+    paymentMethod: { type: String, enum: ['razorpay', 'cashfree', 'cod'], default: 'cashfree' },
     paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
     estimatedDelivery: { type: Date, required: true },
     confirmationEmailSent: { type: Boolean, default: false }

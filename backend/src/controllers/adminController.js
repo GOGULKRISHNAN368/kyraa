@@ -2,11 +2,22 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
-const { restoreOrderStock, deductOrderStockAgain, expirePendingReservations } = require('../services/sizeStock');
-const { ORDER_STATUSES, normalizeStatus, statusFilterFor, canTransitionOrderStatus } = require('../services/orderStatus');
+const { restoreOrderStock, expirePendingReservations } = require('../services/sizeStock');
+const { ORDER_STATUSES, normalizeStatus, statusFilterFor } = require('../services/orderStatus');
 const { sendOrderStatusUpdate } = require('../services/orderEmail');
 
-const milestoneByStatus = { pending: 'placed', paid: 'paymentVerified', confirmed: 'placed', packed: 'packed', shipped: 'shipped', out_for_delivery: 'outForDelivery', delivered: 'delivered' };
+const milestoneByStatus = { pending: 'placed', confirmed: 'paymentVerified', packed: 'packed', shipped: 'shipped', out_for_delivery: 'outForDelivery', delivered: 'delivered' };
+const indiaDateToday = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (type) => parts.find((entry) => entry.type === type)?.value || '';
+  return new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00+05:30`);
+};
+const parseIndiaDate = (value) => {
+  if (value === null || value === '') return null;
+  if (value instanceof Date) return value;
+  const text = String(value);
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00+05:30`) : new Date(text);
+};
 
 exports.listAdminOrders = async (req, res, next) => {
   try {
@@ -50,45 +61,39 @@ exports.updateAdminOrderStatus = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
+    if (normalizeStatus(order.status) === 'cancelled') return res.status(409).json({ success: false, error: 'Cancelled orders cannot be edited.' });
     const patch = req.body || {};
     const update = {};
+    const statusChanged = patch.status !== undefined && normalizeStatus(patch.status) !== normalizeStatus(order.status);
     if (patch.status !== undefined) {
       const status = normalizeStatus(patch.status);
       if (!ORDER_STATUSES.has(status)) return res.status(400).json({ success: false, error: 'Unsupported order status.' });
-      if (!canTransitionOrderStatus(order.status, status)) return res.status(409).json({ success: false, error: `Order cannot move from ${order.status} to ${status}.` });
-      if (status === 'cancelled' && !['pending','confirmed','packed','processing','paid','out_for_delivery','out for delivery'].includes(order.status)) return res.status(409).json({ success: false, error: 'This order cannot be cancelled in its current status.' });
       update.status = status;
       const milestone = milestoneByStatus[status];
-      if (milestone && patch.milestones?.[milestone] === undefined) update[`milestones.${milestone}`] = new Date();
+      if (milestone && patch.milestones?.[milestone] === undefined && (statusChanged || !order.milestones?.[milestone])) update[`milestones.${milestone}`] = indiaDateToday();
       if (status === 'cancelled') {
         update.cancelledAt = new Date(); update.cancelledBy = 'admin';
         update.cancelReason = patch.cancelReason !== undefined ? String(patch.cancelReason).trim().slice(0, 500) : 'Cancelled by admin';
-        if (order.stockDeducted && !order.stockRestoredAt) {
-          await restoreOrderStock(order._id);
+        if (order.stockDeducted) {
+          await restoreOrderStock(order._id, 'order-cancelled');
           update.stockRestoredAt = new Date();
           update.stockDeducted = false;
         }
       }
-      if (status === 'pending' && order.status === 'cancelled') {
-        try { await deductOrderStockAgain(order._id, { allowCancelled: true }); }
-        catch (error) { return res.status(409).json({ success: false, error: error.message }); }
-        update.cancelledAt = null;
-        update.cancelledBy = '';
-        update.cancelReason = '';
-        update.stockRestoredAt = null;
-        update.stockDeducted = true;
-      }
     }
-    if (patch.expectedDelivery !== undefined) update.expectedDelivery = patch.expectedDelivery ? new Date(patch.expectedDelivery) : null;
+    if (patch.expectedDelivery !== undefined) update.expectedDelivery = parseIndiaDate(patch.expectedDelivery);
     if (patch.trackingId !== undefined) update.trackingId = String(patch.trackingId).trim().slice(0, 100);
     if (patch.milestones && typeof patch.milestones === 'object') {
       for (const key of ['placed','paymentVerified','packed','shipped','outForDelivery','delivered']) {
-        if (patch.milestones[key] !== undefined) update[`milestones.${key}`] = patch.milestones[key] ? new Date(patch.milestones[key]) : null;
+        if (patch.milestones[key] !== undefined) update[`milestones.${key}`] = parseIndiaDate(patch.milestones[key]);
       }
     }
-    const updated = await Order.findByIdAndUpdate(order._id, { $set: update }, { new: true, runValidators: true }).populate('user', 'fullName email mobile').lean();
-    if (updated && update.status && update.status !== order.status) {
-      await sendOrderStatusUpdate(updated.user, updated);
+    update.updatedAt = new Date();
+    const updateDocument = { $set: update };
+    if (statusChanged) updateDocument.$push = { statusHistory: { status: normalizeStatus(patch.status), time: new Date(), admin: String(req.user?.email || req.user?.fullName || 'admin').slice(0, 160) } };
+    const updated = await Order.findByIdAndUpdate(order._id, updateDocument, { new: true, runValidators: true }).populate('user', 'fullName email mobile').lean();
+    if (updated && statusChanged) {
+      await sendOrderStatusUpdate(updated.user, updated).catch((error) => console.error(`[Order email] Status email failed for ${updated._id}: ${error.message}`));
     }
     return res.json({ success: true, data: updated });
   } catch (error) { return next(error); }

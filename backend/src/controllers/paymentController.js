@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 const crypto = require('node:crypto');
-const Razorpay = require('razorpay');
 const { Cashfree, CFEnvironment } = require('cashfree-pg');
 const BagItem = require('../models/BagItem');
 const Order = require('../models/Order');
@@ -10,7 +9,6 @@ const Product = require('../models/Product');
 const { getProduct, getPriceSummary } = require('../services/commerce');
 const { validateCoupon } = require('../services/couponService');
 const { sendOrderConfirmation } = require('../services/orderEmail');
-const { verifyRazorpaySignature } = require('../services/razorpaySignature');
 const { getUserForOrder } = require('./orderController');
 const { deductOrderStockAgain, restoreOrderStock } = require('../services/sizeStock');
 
@@ -219,8 +217,6 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
       const payment = await Payment.findOne({ _id: paymentId, order: order._id }).session(session);
       if (!payment) throw Object.assign(new Error('Payment record not found.'), { statusCode: 404 });
       payment.status = method === 'cod' ? 'pending' : 'paid';
-      payment.razorpayPaymentId = paymentDetails.razorpayPaymentId || '';
-      payment.razorpaySignature = paymentDetails.razorpaySignature || '';
       payment.cashfreePaymentId = paymentDetails.cashfreePaymentId || payment.cashfreePaymentId || '';
       if (paymentDetails.cashfreeWebhookEventId) {
         payment.cashfreeWebhookEventId = paymentDetails.cashfreeWebhookEventId;
@@ -235,6 +231,7 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
       await payment.save({ session });
 
       order.status = method === 'cod' ? 'confirmed' : 'paid';
+      order.statusHistory = [...(order.statusHistory || []), { status: order.status, time: new Date(), admin: `payment:${method}` }];
       order.paymentStatus = method === 'cod' ? 'pending' : 'paid';
       if (method !== 'cod' && !order.milestones?.paymentVerified) order.milestones.paymentVerified = new Date();
       order.paymentMethod = method;
@@ -287,12 +284,12 @@ const sendConfirmation = async (order) => {
 
 exports.createPayment = async (req, res, next) => {
   try {
+    const method = String(req.body.method || '').toLowerCase();
+    if (!['cod', 'cashfree'].includes(method)) {
+      return res.status(400).json({ success: false, error: 'Choose Cashfree or Cash on Delivery.' });
+    }
     const expiry = require('../services/sizeStock').expirePendingReservations;
     await expiry();
-    const method = req.body.method;
-    if (!['cod', 'razorpay', 'cashfree'].includes(method)) {
-      return res.status(400).json({ success: false, error: 'Choose a supported payment method.' });
-    }
     if (typeof req.body.orderId !== 'string' || !req.body.orderId) {
       return res.status(400).json({ success: false, error: 'An order ID is required.' });
     }
@@ -581,58 +578,7 @@ exports.createPayment = async (req, res, next) => {
       }
     }
 
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      return res.status(503).json({ success: false, error: 'Online payments are not configured yet.' });
-    }
-
-    const existing = await Payment.findOne({
-      order: order._id,
-      user: req.user._id,
-      method: 'razorpay',
-      status: 'created'
-    });
-    if (existing?.razorpayOrderId) {
-      return res.status(200).json({
-        success: true,
-        data: {
-          orderId: String(order._id),
-          razorpayOrderId: existing.razorpayOrderId,
-          amount: existing.amount * 100,
-          currency: 'INR',
-          keyId: process.env.RAZORPAY_KEY_ID
-        }
-      });
-    }
-
-    const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET
-    });
-    const gatewayOrder = await razorpay.orders.create({
-      amount: Math.round(order.total * 100),
-      currency: 'INR',
-      receipt: String(order._id),
-      notes: { kyraaOrderId: String(order._id) }
-    });
-    const payment = await Payment.create({
-      user: req.user._id,
-      order: order._id,
-      method: 'razorpay',
-      status: 'created',
-      amount: order.total,
-      razorpayOrderId: gatewayOrder.id
-    });
-    res.status(201).json({
-      success: true,
-      data: {
-        orderId: String(order._id),
-        razorpayOrderId: gatewayOrder.id,
-        amount: gatewayOrder.amount,
-        currency: gatewayOrder.currency,
-        keyId: process.env.RAZORPAY_KEY_ID,
-        paymentRecordId: String(payment._id)
-      }
-    });
+    return res.status(400).json({ success: false, error: 'Choose Cashfree or Cash on Delivery.' });
   } catch (error) {
     next(error);
   }
@@ -711,44 +657,7 @@ exports.verifyPayment = async (req, res, next) => {
       });
     }
 
-    const { orderId, razorpay_order_id: razorpayOrderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body;
-    if (![orderId, razorpayOrderId, paymentId, signature].every((value) => typeof value === 'string' && value.length > 0 && value.length <= 200)) {
-      return res.status(400).json({ success: false, error: 'The payment response is invalid.' });
-    }
-    if (!/^[a-f\d]{64}$/i.test(signature)) {
-      return res.status(400).json({ success: false, error: 'The payment signature is invalid.' });
-    }
-
-    const payment = await Payment.findOne({
-      order: orderId,
-      user: req.user._id,
-      method: 'razorpay',
-      razorpayOrderId
-    });
-    if (!payment) return res.status(404).json({ success: false, error: 'Payment attempt not found.' });
-    if (!process.env.RAZORPAY_KEY_SECRET) {
-      return res.status(503).json({ success: false, error: 'Online payments are not configured yet.' });
-    }
-
-    if (!verifyRazorpaySignature(razorpayOrderId, paymentId, signature, process.env.RAZORPAY_KEY_SECRET)) {
-      return res.status(400).json({ success: false, error: 'We could not verify the payment. Please retry.' });
-    }
-
-    const order = await Order.findOne({ _id: orderId, user: req.user._id }).lean();
-    if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
-    if (order.status === 'paid') {
-      return res.status(200).json({ success: true, data: { orderId, status: 'paid', emailSent: false } });
-    }
-    if (payment.status !== 'created') {
-      return res.status(409).json({ success: false, error: 'This payment attempt is no longer active.' });
-    }
-
-    const finalized = await finalizeOrder(orderId, payment._id, 'razorpay', {
-      razorpayPaymentId: paymentId,
-      razorpaySignature: signature
-    });
-    const emailSent = await sendConfirmation(finalized);
-    res.status(200).json({ success: true, data: { orderId, status: 'paid', emailSent } });
+    return res.status(400).json({ success: false, error: 'Unsupported payment verification request.' });
   } catch (error) {
     next(error);
   }
@@ -783,22 +692,7 @@ exports.failPayment = async (req, res, next) => {
       });
     }
 
-    const { orderId, razorpayOrderId } = req.body;
-    if (typeof orderId !== 'string' || typeof razorpayOrderId !== 'string') {
-      return res.status(400).json({ success: false, error: 'The payment attempt details are invalid.' });
-    }
-    const payment = await Payment.findOneAndUpdate(
-      { order: orderId, user: req.user._id, razorpayOrderId, status: 'created' },
-      { $set: { status: 'failed' } },
-      { new: true }
-    );
-    if (!payment) return res.status(404).json({ success: false, error: 'Payment attempt not found.' });
-    await Order.updateOne(
-      { _id: orderId, user: req.user._id, status: 'pending' },
-      { $set: { paymentStatus: 'failed' } }
-    );
-    await restoreOrderStock(orderId);
-    res.status(200).json({ success: true });
+    return res.status(400).json({ success: false, error: 'Unsupported payment request.' });
   } catch (error) {
     next(error);
   }
@@ -906,7 +800,6 @@ exports.paymentOptions = (req, res) => {
     success: true,
     data: {
       codEnabled: codEnabled(),
-      razorpayEnabled: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
       cashfreeEnabled: cashfreeEnabled(),
       cashfreeMode: (process.env.CASHFREE_ENV || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox'
     }

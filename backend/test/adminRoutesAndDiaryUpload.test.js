@@ -11,7 +11,7 @@ const diaryRoutes = require('../src/routes/diaryRoutes');
 const Diary = require('../src/models/Diary');
 const Coupon = require('../src/models/Coupon');
 const errorHandler = require('../src/middleware/errorHandler');
-const { normalizeStatus, statusFilterFor, canTransitionOrderStatus } = require('../src/services/orderStatus');
+const { normalizeStatus, statusFilterFor, ORDER_STATUSES } = require('../src/services/orderStatus');
 const { storeLocalImage, removeLocalImage } = require('../src/services/localImageStorage');
 
 const routeSet = (router) => router.stack.filter(layer => layer.route).flatMap(layer => Object.keys(layer.route.methods).map(method => `${method.toUpperCase()} ${layer.route.path}`));
@@ -42,10 +42,7 @@ test('order status filters match delivered/cancelled only and accept legacy out-
   assert.equal(statusFilterFor('cancelled'), 'cancelled');
   assert.deepEqual(statusFilterFor('out_for_delivery'), { $in: ['out_for_delivery', 'out for delivery'] });
   assert.equal(normalizeStatus('Out for Delivery'), 'out_for_delivery');
-  assert.equal(canTransitionOrderStatus('pending', 'packed'), true);
-  assert.equal(canTransitionOrderStatus('packed', 'shipped'), true);
-  assert.equal(canTransitionOrderStatus('shipped', 'delivered'), true);
-  assert.equal(canTransitionOrderStatus('out_for_delivery', 'delivered'), true);
+  for (const status of ['pending', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']) assert.equal(ORDER_STATUSES.has(status), true);
 });
 
 test('diary upload routes accept exactly four slot field names and publish multipart endpoints', () => {

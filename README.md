@@ -85,9 +85,10 @@ JWT_SECRET=<random secret with at least 32 characters>
 USE_CLOUDINARY_UPLOADS=false
 COOKIE_SAME_SITE=lax
 
-# Razorpay (use test keys for development)
-RAZORPAY_KEY_ID=<your Razorpay key ID>
-RAZORPAY_KEY_SECRET=<your Razorpay key secret>
+# Cashfree (configure credentials on the backend host)
+CASHFREE_APP_ID=<your Cashfree app ID>
+CASHFREE_SECRET_KEY=<your Cashfree secret key>
+CASHFREE_ENV=sandbox
 ENABLE_COD=true
 
 # Optional order email (SMTP)
@@ -148,9 +149,9 @@ If any MongoDB URI previously committed in documentation is still active, rotate
 | `POST` | `/api/bag/quote` | Validate guest bag prices and coupon |
 | `GET/POST/PUT/DELETE` | `/api/addresses` | Manage saved delivery addresses |
 | `POST` | `/api/orders/create` | Revalidate price and stock and create a pending order |
-| `POST` | `/api/payments/create` | Create Razorpay payment or place a COD order |
-| `POST` | `/api/payments/verify` | Verify Razorpay signature and finalize an order |
-| `POST` | `/api/payments/fail` | Record a failed or dismissed Razorpay attempt |
+| `POST` | `/api/payments/create` | Create Cashfree payment or place a COD order |
+| `POST` | `/api/payments/verify` | Verify a Cashfree payment and finalize an order |
+| `POST` | `/api/payments/fail` | Record a failed Cashfree attempt |
 | `GET` | `/api/payments/options` | Get enabled payment methods |
 | `GET` | `/api/orders/:id` | Read the signed-in customer's order |
 

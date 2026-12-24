@@ -80,14 +80,6 @@ export interface AddressInput extends Omit<ShippingAddress, '_id' | 'isDefault'>
   isDefault?: boolean;
 }
 
-export interface RazorpayOrder {
-  orderId: string;
-  razorpayOrderId: string;
-  amount: number;
-  currency: string;
-  keyId: string;
-}
-
 export interface CashfreeOrder {
   orderId: string;
   cashfreeOrderId: string;
@@ -220,28 +212,14 @@ export const checkoutApi = {
   listOrders: () => request<CommerceOrder[]>('/orders'),
   cancelOrder: (id:string, reason='Cancelled by customer') => request<CommerceOrder>(`/orders/${encodeURIComponent(id)}/cancel`, json({reason})),
   paymentOptions: () =>
-    request<{ codEnabled: boolean; razorpayEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' }>('/payments/options'),
-  createPayment: (orderId: string, method: 'razorpay' | 'cashfree' | 'cod') =>
-    request<RazorpayOrder | CashfreeOrder | { orderId: string; method: 'cod'; emailSent: boolean }>(
+    request<{ codEnabled: boolean; cashfreeEnabled: boolean; cashfreeMode: 'sandbox' | 'production' }>('/payments/options'),
+  createPayment: (orderId: string, method: 'cashfree' | 'cod') =>
+    request<CashfreeOrder | { orderId: string; method: 'cod'; emailSent: boolean }>(
       '/payments/create',
       json({ orderId, method })
     ),
-  verifyPayment: (details:
-    | {
-      orderId: string;
-      razorpay_order_id: string;
-      razorpay_payment_id: string;
-      razorpay_signature: string;
-    }
-    | {
-      orderId: string;
-      cashfreeOrderId: string;
-    }
-  ) => request<{ orderId: string; emailSent: boolean; status: 'paid' | 'pending' | 'failed' }>('/payments/verify', json(details)),
-  failPayment: (orderId: string, gatewayOrderId: string, method: 'razorpay' | 'cashfree' = 'razorpay') =>
-    request<void>('/payments/fail', json(
-      method === 'cashfree'
-        ? { orderId, cashfreeOrderId: gatewayOrderId }
-        : { orderId, razorpayOrderId: gatewayOrderId }
-    ))
+  verifyPayment: (details: { orderId: string; cashfreeOrderId: string }) =>
+    request<{ orderId: string; emailSent: boolean; status: 'paid' | 'pending' | 'failed' }>('/payments/verify', json(details)),
+  failPayment: (orderId: string, cashfreeOrderId: string) =>
+    request<void>('/payments/fail', json({ orderId, cashfreeOrderId }))
 };

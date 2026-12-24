@@ -1,10 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const { getPriceSummary } = require('../src/services/commerce');
-const { verifyRazorpaySignature } = require('../src/services/razorpaySignature');
 const Payment = require('../src/models/Payment');
-const { __testPaymentHelpers } = require('../src/controllers/paymentController');
+const paymentController = require('../src/controllers/paymentController');
+const { __testPaymentHelpers } = paymentController;
 
 test('checkout pricing applies configured free shipping and a valid coupon', () => {
   const original = {
@@ -40,16 +39,18 @@ test('checkout pricing applies configured free shipping and a valid coupon', () 
   }
 });
 
-test('Razorpay signature verification accepts only the matching HMAC', () => {
-  const orderId = 'order_test_123';
-  const paymentId = 'pay_test_456';
-  const secret = 'test-secret';
-  const signature = crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
-  const incorrectSignature = crypto.createHmac('sha256', secret).update(`${orderId}|another-payment`).digest('hex');
-
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, signature, secret), true);
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, incorrectSignature, secret), false);
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, 'invalid', secret), false);
+test('new payment requests reject the removed gateway before database access', async () => {
+  const response = {
+    statusCode: 200,
+    payload: null,
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.payload = payload; return this; }
+  };
+  let nextError;
+  await paymentController.createPayment({ body: { method: 'razorpay' } }, response, (error) => { nextError = error; });
+  assert.equal(nextError, undefined);
+  assert.equal(response.statusCode, 400);
+  assert.match(response.payload.error, /Cashfree or Cash on Delivery/);
 });
 
 test('Cashfree creates unique idempotency keys for separate order attempts', () => {

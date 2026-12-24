@@ -33,7 +33,6 @@ Set secret values in Render's Environment page; do not put production values in 
 Set these when the corresponding feature is enabled:
 
 - Cashfree: `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV`
-- Razorpay: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
 - Resend email: `RESEND_API_KEY`, `EMAIL_FROM`
 - SMTP order email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`
 - Cloudinary uploads (only when enabled): `USE_CLOUDINARY_UPLOADS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
