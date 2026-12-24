@@ -24,7 +24,7 @@ exports.getCategories = async (req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store, max-age=0');
     const categories = await Category.find({ isActive: true })
-      .sort({ displayOrder: 1, name: 1, title: 1 })
+      .sort({ displayOrder: 1, name: 1 })
       .lean();
 
     // Attach dynamic live product counts
@@ -61,7 +61,7 @@ exports.getCategories = async (req, res, next) => {
 exports.getAdminCategories = async (req, res, next) => {
   try {
     const categories = await Category.find()
-      .sort({ displayOrder: 1, name: 1, title: 1 })
+      .sort({ displayOrder: 1, name: 1 })
       .lean();
 
     // Attach dynamic live product counts

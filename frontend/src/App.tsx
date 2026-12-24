@@ -42,6 +42,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="/" element={<HomePage />} />
 
           {/* 2. Category Listing Routes */}
+          <Route path="/collection/women/sale" element={<CategoryPage />} />
           <Route path="/collection/women/:category" element={<CategoryPage />} />
 
           {/* Also support shorthand or alternate category paths */}

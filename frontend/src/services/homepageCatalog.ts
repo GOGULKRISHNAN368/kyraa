@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
-import { API_BASE_URL, apiUrl } from './apiConfig';
+import { apiUrl } from './apiConfig';
 import { normalizeProduct } from './productService';
 import { CategoryMeta, Product } from '../types/product';
 
@@ -8,13 +8,18 @@ export interface HomepageCatalog {
   products: Product[];
   categories: CategoryMeta[];
   occasionImages: Record<string, string>;
+  banners: any[];
+  featuredProducts: Product[];
+  diaries: any[];
   loading: boolean;
 }
 
-const EMPTY_CATALOG: HomepageCatalog = { products: [], categories: [], occasionImages: {}, loading: true };
+const EMPTY_CATALOG: HomepageCatalog = { products: [], categories: [], occasionImages: {}, banners: [], featuredProducts: [], diaries: [], loading: true };
 let catalog = EMPTY_CATALOG;
 let requestInFlight: Promise<void> | null = null;
 let refreshTimer: number | null = null;
+let retryTimer: number | null = null;
+let initialRetryUsed = false;
 const listeners = new Set<() => void>();
 
 const publish = (next: HomepageCatalog) => {
@@ -22,23 +27,47 @@ const publish = (next: HomepageCatalog) => {
   listeners.forEach((listener) => listener());
 };
 
-export const refreshHomepageCatalog = async () => {
+export const refreshHomepageCatalog = () => {
   if (requestInFlight) return requestInFlight;
-  requestInFlight = Promise.all([
-    fetch(apiUrl('/products?limit=200'), { headers: { Accept: 'application/json' }, cache: 'no-store' }),
-    fetch(apiUrl('/categories?active=true'), { headers: { Accept: 'application/json' }, cache: 'no-store' }),
-    fetch(apiUrl('/homepage-settings'), { headers: { Accept: 'application/json' }, cache: 'no-store' }).catch(() => null)
-  ]).then(async ([productsResponse, categoriesResponse, settingsResponse]) => {
-    if (!productsResponse.ok || !categoriesResponse.ok) throw new Error('Homepage catalog is unavailable');
-    const [productsJson, categoriesJson, settingsJson] = await Promise.all([
-      productsResponse.json(), categoriesResponse.json(), settingsResponse?.ok ? settingsResponse.json() : Promise.resolve({})
-    ]);
-    if (!productsJson.success || !categoriesJson.success || !Array.isArray(productsJson.data) || !Array.isArray(categoriesJson.data)) {
-      throw new Error('Homepage catalog response is invalid');
+  const loadCatalog = async () => {
+    const endpoints = [
+    { key: 'products', url: apiUrl('/products?limit=200') },
+    { key: 'categories', url: apiUrl('/categories?active=true') },
+    { key: 'banners', url: apiUrl('/banners') },
+    { key: 'settings', url: apiUrl('/homepage-settings') },
+    { key: 'featured', url: apiUrl('/products/collections/featured?limit=12') },
+    { key: 'diaries', url: apiUrl('/diaries') }
+    ] as const;
+    type Payload = { success?: boolean; data?: any; httpStatus?: number };
+    type RequestFailure = Error & { status?: number };
+    try {
+      const settled = await Promise.allSettled(endpoints.map(async ({ url }) => {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 12000);
+        let response: Response;
+        try {
+          response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+        } finally {
+          window.clearTimeout(timeout);
+        }
+        if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+        try { return { ...(await response.json() as Payload), httpStatus: response.status }; }
+        catch { throw Object.assign(new Error('Invalid JSON response'), { status: response.status }); }
+      }));
+      const payloads: Record<string, Payload | null> = {};
+      settled.forEach((result, index) => {
+    const endpoint = endpoints[index];
+    if (result.status === 'fulfilled' && result.value?.success !== false) payloads[endpoint.key] = result.value;
+    else {
+      const failure = result.status === 'rejected' ? result.reason as RequestFailure : new Error('API response was unsuccessful');
+      console.warn('[Homepage] Request failed', { url: endpoint.url, status: result.status === 'rejected' ? (failure as RequestFailure).status ?? 'network/timeout' : result.value?.httpStatus ?? 'invalid response' });
+      payloads[endpoint.key] = null;
     }
+      });
 
-    const categories: CategoryMeta[] = categoriesJson.data
-      .filter((category: any) => category.isActive !== false)
+      const productData = Array.isArray(payloads.products?.data) ? payloads.products.data : [];
+      const rawCategories = Array.isArray(payloads.categories?.data) ? payloads.categories.data : [];
+      const allCategories: CategoryMeta[] = rawCategories
       .map((category: any) => ({
         slug: category.slug,
         name: category.name || category.title,
@@ -48,22 +77,48 @@ export const refreshHomepageCatalog = async () => {
         displayOrder: Number(category.displayOrder || 0),
         isActive: true,
         itemCount: Number(category.productCount ?? category.itemCount ?? 0)
-      }));
-    const activeCategorySlugs = new Set(categories.map((category) => category.slug));
-    const products: Product[] = productsJson.data
-      .filter((product: any) => product.status !== 'inactive' && activeCategorySlugs.has(product.category))
+      }))
+      .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
+      const hasProductsInAnyCategory = allCategories.some((category) => category.itemCount > 0);
+      const categories = hasProductsInAnyCategory
+    ? allCategories.filter((category) => category.isActive && category.itemCount > 0)
+    : allCategories;
+      const activeCategorySlugs = new Set(allCategories.filter((category) => category.isActive).map((category) => category.slug));
+      const products: Product[] = productData
+      .filter((product: any) => product.status !== 'inactive' && (!payloads.categories || activeCategorySlugs.has(product.category)))
       .map(normalizeProduct)
       .sort((a: any, b: any) => {
         const timeDifference = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
         return timeDifference || a.id.localeCompare(b.id);
       });
-    publish({ products, categories, occasionImages: settingsJson?.data?.occasionImages || {}, loading: false });
-  }).catch((error) => {
-    console.warn('[Homepage] Admin catalog request failed:', error);
-    publish({ products: [], categories: [], occasionImages: {}, loading: false });
-  }).finally(() => {
-    requestInFlight = null;
-  });
+      const featuredProducts = Array.isArray(payloads.featured?.data) ? payloads.featured.data.map(normalizeProduct) : [];
+      const settingsData = payloads.settings?.data;
+      const nextCatalog: HomepageCatalog = {
+    products,
+    categories,
+    occasionImages: settingsData?.occasionImages || {},
+    banners: Array.isArray(payloads.banners?.data) ? payloads.banners.data : [],
+    featuredProducts,
+    diaries: Array.isArray(payloads.diaries?.data) ? payloads.diaries.data : [],
+    loading: false
+  };
+      const primaryFailed = !payloads.products || !payloads.categories;
+      if (primaryFailed && !initialRetryUsed && typeof window !== 'undefined') {
+        initialRetryUsed = true;
+        publish({ ...nextCatalog, loading: true });
+        retryTimer = window.setTimeout(() => {
+          retryTimer = null;
+          void refreshHomepageCatalog();
+        }, 1800);
+        return;
+      }
+      if (!primaryFailed) initialRetryUsed = false;
+      publish(nextCatalog);
+    } finally {
+      requestInFlight = null;
+    }
+  };
+  requestInFlight = loadCatalog();
   return requestInFlight;
 };
 

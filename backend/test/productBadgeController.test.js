@@ -62,3 +62,20 @@ test('create product rejects an unknown badge before database access', async () 
   assert.equal(result.status, 400);
   assert.match(result.error, /Unknown product badge/);
 });
+
+test('create product rejects a SKU that already exists', async (t) => {
+  const restoreCategory = replaceMethod(Category, 'findOne', async () => null);
+  const restoreFind = replaceMethod(Product, 'findOne', async (query) => query?.sku ? { productId: 'existing' } : null);
+  let createCalled = false;
+  const restoreCreate = replaceMethod(Product, 'create', async () => { createCalled = true; return {}; });
+  t.after(() => { restoreCategory(); restoreFind(); restoreCreate(); });
+
+  const result = await callController(productController.createProduct, { body: {
+    name: 'Duplicate SKU Test', category: 'anarkalis', price: 100, originalPrice: 120,
+    slug: 'duplicate-sku-test', productId: 'duplicate-sku-test', sku: 'KYRAA-KS-108'
+  } });
+
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /SKU.*already exists/i);
+  assert.equal(createCalled, false);
+});

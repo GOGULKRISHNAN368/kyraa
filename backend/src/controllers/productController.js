@@ -563,6 +563,12 @@ exports.createProduct = async (req, res, next) => {
     if (!data.sku || !data.sku.trim()) {
       data.sku = data.productId.toUpperCase();
     }
+    data.sku = String(data.sku).trim().toUpperCase();
+    const escapedSku = data.sku.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const existingSku = await Product.findOne({ sku: { $regex: `^${escapedSku}$`, $options: 'i' } });
+    if (existingSku) {
+      return res.status(400).json({ success: false, error: `A product with SKU "${data.sku}" already exists.` });
+    }
 
     // Check productId uniqueness
     const existingId = await Product.findOne({ productId: data.productId });
@@ -622,6 +628,13 @@ exports.updateProduct = async (req, res, next) => {
         success: false,
         error: `Product not found with identifier '${id}'`
       });
+    }
+
+    if (data.sku !== undefined && String(data.sku).trim()) {
+      data.sku = String(data.sku).trim().toUpperCase();
+      const escapedSku = data.sku.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const existingSku = await Product.findOne({ sku: { $regex: `^${escapedSku}$`, $options: 'i' }, _id: { $ne: product._id } });
+      if (existingSku) return res.status(400).json({ success: false, error: `A product with SKU "${data.sku}" already exists.` });
     }
 
     const previousLocalImages = [

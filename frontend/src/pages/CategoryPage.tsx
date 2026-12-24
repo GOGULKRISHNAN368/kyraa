@@ -19,7 +19,7 @@ import { productService } from '../services/productService';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { TouchProductGallery } from '../components/common/TouchProductGallery';
 import { FavoriteButton } from '../components/FavoriteButton';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { Product, ProductCategory, ProductColor, ProductSize } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { TopStrip } from '../components/TopStrip';
@@ -47,7 +47,10 @@ export const CategoryPage: React.FC = () => {
   React.useEffect(() => {
     let isMounted = true;
     setRawProducts([]);
-    productService.getProducts({ category: currentCategory.slug }).then((items) => {
+    const request = currentCategory.slug === 'sale'
+      ? productService.getProducts({ discount: 1, limit: 200 })
+      : productService.getProducts({ category: currentCategory.slug });
+    request.then((items) => {
       if (isMounted) setRawProducts(items);
     });
     return () => {
@@ -605,6 +608,7 @@ export const CategoryPage: React.FC = () => {
                             {/* Primary Image */}
                             <img
                               src={resolveImage(product.images[0], 600)}
+                              onError={fallbackBrokenImage}
                               alt={product.name}
                               loading={isAboveFold ? 'eager' : 'lazy'}
                               fetchPriority={idx === 0 ? 'high' : undefined}
@@ -616,6 +620,7 @@ export const CategoryPage: React.FC = () => {
                             {revealedHover[product.id] && (
                               <img
                                 src={resolveImage(product.clothImage || product.images[1] || product.images[0], 600)}
+                                onError={fallbackBrokenImage}
                                 alt={`${product.name} alternate view`}
                                 decoding="async"
                                 className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
@@ -839,6 +844,7 @@ export const CategoryPage: React.FC = () => {
             <div className="md:w-1/2 aspect-[3/4] bg-neutral-100 relative">
               <img
                 src={resolveImage(quickViewProduct.images[0], 900)}
+                onError={fallbackBrokenImage}
                 alt={quickViewProduct.name}
                 decoding="async"
                 className="w-full h-full object-cover object-top"

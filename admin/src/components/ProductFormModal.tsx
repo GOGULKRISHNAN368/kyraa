@@ -52,8 +52,8 @@ const LIMITS = {
   name: 120,
   slug: 140,
   subtitle: 180,
-  description: 300,
-  story: 1200,
+  description: 2000,
+  story: 2000,
   highlight: 180,
   specLabel: 60,
   specValue: 250,
@@ -111,8 +111,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   // Pricing & Ratings
   const [sellingPrice, setSellingPrice] = useState<number>(11490);
   const [originalPrice, setOriginalPrice] = useState<number>(14200);
-  const [rating, setRating] = useState<number>(5.0);
-  const [reviewsCount, setReviewsCount] = useState<number>(42);
+  const [rating, setRating] = useState<number>(0);
+  const [reviewsCount, setReviewsCount] = useState<number>(0);
 
   // Gallery
   const [images, setImages] = useState<AdminProductImage[]>([]);
@@ -192,7 +192,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
       setSellingPrice(Number(product.price) || Number(product.pricing?.sellingPrice) || 0);
       setOriginalPrice(Number(product.originalPrice) || Number(product.pricing?.originalPrice) || 0);
-      setRating(Number(product.rating) || 5.0);
+      setRating(Number(product.rating) || 0);
       setReviewsCount(Number(product.reviewsCount) || 0);
 
       setImages(product.images || []);
@@ -854,6 +854,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     {description.length}/{LIMITS.description}
                   </span>
                 </div>
+                {description.length >= 1800 && <p className="mb-1 text-[10px] font-medium text-amber-700">Description is near the 2,000 character limit.</p>}
                 <textarea
                   rows={3}
                   maxLength={LIMITS.description}
@@ -1521,8 +1522,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   placeholder="Section Heading"
                   className="w-full px-3 py-1.5 bg-gray-50 border border-gray-300 rounded text-xs font-semibold"
                 />
+                {storyText.length >= 1800 && <p className="text-[10px] font-medium text-amber-700">Product story is near the 2,000 character limit.</p>}
                 <textarea
                   rows={4}
+                  aria-label="Product story description"
                   maxLength={LIMITS.story}
                   value={storyText}
                   onChange={(e) => setStoryText(e.target.value.slice(0, LIMITS.story))}
@@ -1576,6 +1579,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       {washCare.length}/{LIMITS.washCare}
                     </span>
                   </div>
+                {storyText.length >= 1800 && <p className="mb-1 text-[10px] font-medium text-amber-700">Product story is near the 2,000 character limit.</p>}
                   <textarea
                     rows={3}
                     maxLength={LIMITS.washCare}

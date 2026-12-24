@@ -44,6 +44,7 @@ export const ProductsPage: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [missingImageIds, setMissingImageIds] = useState<Set<string>>(() => new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedCollection, setSelectedCollection] = useState<'all' | 'best-sellers' | 'new-arrivals' | 'featured'>('all');
@@ -316,7 +317,8 @@ export const ProductsPage: React.FC = () => {
                 const discountPct =
                   item.discountPercent ||
                   (origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0);
-                const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg');
+                const imageKey = item._id || item.productId;
+                const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg') || missingImageIds.has(imageKey);
 
                 const hasClothImage = Boolean(item.clothImage || item.hoverImage || (item.images && item.images.length > 1));
 
@@ -328,13 +330,14 @@ export const ProductsPage: React.FC = () => {
                         {thumbnail ? (
                           <img
                             src={resolveImage(thumbnail)}
+                            onError={(event) => { setMissingImageIds((current) => new Set(current).add(imageKey)); event.currentTarget.src = resolveImage(''); }}
                             alt={item.name}
                             className="w-full h-full object-cover object-top"
                             loading="lazy"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
-                            No Img
+                            No image
                           </div>
                         )}
                         {missingImage && <span className="absolute left-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-bold text-white">Missing image</span>}
@@ -522,7 +525,8 @@ export const ProductsPage: React.FC = () => {
                   const discountPct =
                     item.discountPercent ||
                     (origPrice > price ? Math.round(((origPrice - price) / origPrice) * 100) : 0);
-                  const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg');
+                  const imageKey = item._id || item.productId;
+                  const missingImage = !thumbnail || resolveImage(thumbnail).endsWith('/no-image.svg') || missingImageIds.has(imageKey);
 
                   return (
                     <tr key={item._id || item.productId} className="hover:bg-amber-50/20 transition-colors">
@@ -532,16 +536,17 @@ export const ProductsPage: React.FC = () => {
                           {thumbnail ? (
                             <img
                               src={resolveImage(thumbnail)}
+                              onError={(event) => { setMissingImageIds((current) => new Set(current).add(imageKey)); event.currentTarget.src = resolveImage(''); }}
                               alt={item.name}
                               className="w-full h-full object-cover object-top"
                               loading="lazy"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-[10px] text-gray-400">
-                              No Img
+                              No image
                             </div>
                           )}
-                          {missingImage && <span className="absolute left-1 top-1 rounded bg-red-600 px-1 py-0.5 text-[7px] font-bold text-white">Missing</span>}
+                          {missingImage && <span className="absolute left-1 top-1 rounded bg-red-600 px-1 py-0.5 text-[7px] font-bold text-white">Missing image</span>}
                           {item.images && item.images.length > 1 && (
                             <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-mono px-1 rounded-xs">
                               +{item.images.length}

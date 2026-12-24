@@ -118,7 +118,7 @@ const ProductSchema = new mongoose.Schema(
       type: String,
       default: '',
       trim: true,
-      maxlength: 1200
+      maxlength: 2000
     },
     // Pricing
     price: {
@@ -149,7 +149,7 @@ const ProductSchema = new mongoose.Schema(
     // Ratings & Reviews
     rating: {
       type: Number,
-      default: 5.0,
+      default: 0,
       min: 0,
       max: 5
     },
@@ -194,7 +194,8 @@ const ProductSchema = new mongoose.Schema(
       },
       description: {
         type: String,
-        default: ''
+        default: '',
+        maxlength: 2000
       },
       highlights: {
         type: [String],

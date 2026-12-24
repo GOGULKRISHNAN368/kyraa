@@ -65,7 +65,8 @@ export function normalizeProduct(doc: any): Product {
       : [];
 
   // Find designated cloth/hover image
-  let clothImg = doc.clothImage || doc.hoverImage || '';
+  const imageUrlSet = new Set(imageUrls);
+  let clothImg = [doc.clothImage, doc.hoverImage].find((candidate) => candidate && imageUrlSet.has(candidate)) || '';
   if (!clothImg && Array.isArray(rawImages)) {
     const designatedCloth = rawImages.find((img: any) => img?.isClothImage);
     if (designatedCloth) {
@@ -100,8 +101,8 @@ export function normalizeProduct(doc: any): Product {
     price: selling,
     originalPrice: original,
     discountPercent: discount,
-    rating: Number(doc.rating || 5.0),
-    reviewsCount: Number(doc.reviewsCount || 42),
+    rating: Number(doc.rating ?? 0),
+    reviewsCount: Number(doc.reviewsCount ?? 0),
     images: imageUrls,
     clothImage: clothImg,
     hoverImage: clothImg,

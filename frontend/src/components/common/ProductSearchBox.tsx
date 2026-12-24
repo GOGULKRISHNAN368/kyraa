@@ -2,7 +2,7 @@ import React, { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Search } from 'lucide-react';
 import { useHomepageCatalog } from '../../services/homepageCatalog';
-import { resolveImage } from '../../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../../utils/resolveImage';
 import type { Product } from '../../types/product';
 
 const searchText = (product: Product) => `${product.name} ${product.brand || ''} ${product.designer} ${product.categoryTitle} ${product.occasion}`.toLowerCase();
@@ -112,7 +112,7 @@ export const ProductSearchBox: React.FC<{ mobile?: boolean }> = ({ mobile = fals
       {!imagePreview && loading && <p className="p-2 text-xs text-gray-500">Loading products…</p>}
       {imageError && <p role="status" className="p-2 text-xs text-gray-500">{imageError}</p>}
       {(imagePreview ? imageMatches : results).map(product => <button type="button" key={product.id} onClick={() => openProduct(product)} className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-gray-50">
-        <img src={resolveImage(product.images[0], 240)} alt={product.name} loading="lazy" className="h-12 w-10 shrink-0 rounded-sm object-cover" />
+        <img src={resolveImage(product.images[0], 240)} onError={fallbackBrokenImage} alt={product.name} loading="lazy" className="h-12 w-10 shrink-0 rounded-sm object-cover" />
         <span className="min-w-0"><span className="block truncate text-xs font-medium text-gray-900">{product.name}</span><span className="block truncate text-[10px] text-gray-500">{product.designer} · ₹{product.price.toLocaleString('en-IN')}</span></span>
       </button>)}
       {!imagePreview && !loading && query.trim() && !results.length && <p className="p-2 text-xs text-gray-500">No matching products found.</p>}

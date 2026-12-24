@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { selectNewArrivals, useHomepageCatalog } from '../services/homepageCatalog';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { FavoriteButton } from './FavoriteButton';
 
@@ -231,6 +231,7 @@ export const NewArrivals: React.FC = () => {
                     {/* Model Image (Visible by default) */}
                     <img
                       src={resolveImage(item.modelImage, 600)}
+                    onError={fallbackBrokenImage}
                       alt={item.category}
                       className="touch-product-desktop-image product-card-primary-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out"
                       loading="lazy"
@@ -241,6 +242,7 @@ export const NewArrivals: React.FC = () => {
                     {revealedCards[item.id] && (
                       <img
                         src={resolveImage(item.dressImage, 600)}
+                        onError={fallbackBrokenImage}
                         alt={`${item.category} gallery image`}
                         className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover opacity-0 scale-95 transition-all duration-500 ease-in-out"
                         decoding="async"

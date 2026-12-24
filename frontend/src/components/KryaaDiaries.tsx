@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
-import { API_BASE_URL } from '../services/apiConfig';
 import './KryaaDiaries.css';
 
 export interface LookbookPost {
@@ -27,16 +26,15 @@ interface LookbookPostMedia extends LookbookPost {
 }
 
 export const KryaaDiaries: React.FC = () => {
-  const { products, categories } = useHomepageCatalog();
+  const { products, categories, diaries } = useHomepageCatalog();
   type DiaryApi = { _id: string; slots: Array<{position:number; image:string; alt:string}>; authorName?: string; authorInitials?: string; verified?: boolean; followers?: number; likes?: number; captionTitle?: string; caption?: string; commentsCount?: number; timeAgo?: string; extraCount?: number };
-  const [diaries, setDiaries] = useState<DiaryApi[]>([]);
-  React.useEffect(() => { let active = true; void fetch(`${API_BASE_URL}/diaries`, { cache: 'no-store' }).then((response) => response.json()).then((json) => { if (active && Array.isArray(json.data)) setDiaries(json.data.filter((diary: DiaryApi) => Array.isArray(diary.slots) && diary.slots.length === 4)); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const diaryPosts = (diaries as DiaryApi[]).filter((diary) => Array.isArray(diary.slots) && diary.slots.length === 4);
   const imageProducts = interleaveProductsByCategory(products, categories, 4);
   const fallbackPosts: LookbookPostMedia[] = imageProducts.length >= 4 ? [{
     id: 'catalog-fallback', name: 'Kyraa Style', initials: 'KS', followers: '', plusCount: 0, likes: 0, category: '', subtitle: '', description: '', commentsCount: 0, timestamp: '', verified: false,
     mainImage: imageProducts[0]?.images[0] || '', mainImageAlt: imageProducts[0]?.name || 'Kyraa Style', thumbnails: imageProducts.slice(1, 4).map(product => product.images[0]), thumbnailAlts: imageProducts.slice(1, 4).map(product => product.name)
   }] : [];
-  const posts: LookbookPostMedia[] = diaries.length ? diaries.map((diary) => {
+  const posts: LookbookPostMedia[] = diaryPosts.length ? diaryPosts.map((diary) => {
     const slots = [...diary.slots].sort((a, b) => a.position - b.position);
     const titleParts = (diary.captionTitle || '').split('|').map(value => value.trim());
     const name = diary.authorName || 'Kyraa Style';
@@ -278,6 +276,7 @@ export const KryaaDiaries: React.FC = () => {
                   <div className="relative w-full h-full overflow-hidden bg-gray-100 group">
                     <img
                       src={resolveImage(currentMain, 600)}
+                      onError={fallbackBrokenImage}
                       alt={post.mainImageAlt}
                       className="diaries-collage-photo w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-102"
                       loading="lazy"
@@ -350,6 +349,7 @@ export const KryaaDiaries: React.FC = () => {
                         >
                       <img
                             src={resolveImage(thumb, 600)}
+                            onError={fallbackBrokenImage}
                             alt={post.thumbnailAlts[tIdx]}
                             className="diaries-collage-photo w-full h-full object-cover object-top"
                             loading="lazy"
@@ -589,6 +589,7 @@ export const KryaaDiaries: React.FC = () => {
                 <div className="relative w-full h-full overflow-hidden bg-gray-100">
                   <img
                     src={resolveImage(currentMain, 600)}
+                    onError={fallbackBrokenImage}
                     alt={post.mainImageAlt}
                     loading="lazy"
                     decoding="async"
@@ -646,6 +647,7 @@ export const KryaaDiaries: React.FC = () => {
                       >
                         <img
                           src={resolveImage(thumb, 600)}
+                          onError={fallbackBrokenImage}
                           alt={post.thumbnailAlts[tIdx]}
                           loading="lazy"
                           decoding="async"

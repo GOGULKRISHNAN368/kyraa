@@ -1,4 +1,4 @@
-import { resolveImage } from '../../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../../utils/resolveImage';
 import React from 'react';
 import { ShoppingBag } from 'lucide-react';
 import type { AvailableCoupon } from '../../services/checkoutService';
@@ -53,7 +53,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
       {items.map((item) => (
         <div key={item.id} className="flex gap-3">
           <div className="w-14 h-[72px] bg-white border border-gray-200 overflow-hidden flex-shrink-0">
-            <img src={resolveImage(item.image)} alt={item.name} className="w-full h-full object-cover object-top" />
+            <img src={resolveImage(item.image)} onError={fallbackBrokenImage} alt={item.name} className="w-full h-full object-cover object-top" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-gray-900 line-clamp-2">{item.name}</p>

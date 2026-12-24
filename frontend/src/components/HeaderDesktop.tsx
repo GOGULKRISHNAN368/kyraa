@@ -16,7 +16,7 @@ export const HeaderDesktop: React.FC = () => {
   const primaryNav = [
     ...categories.map((category) => ({ name: category.name || category.title || category.slug, url: `/collection/women/${category.slug}` })),
     { name: 'Virtual Atelier', url: '/#bespoke-atelier' },
-    { name: 'On Sale', url: '/collection/women/sarees', isSale: true }
+    { name: 'On Sale', url: '/collection/women/sale', isSale: true }
   ];
 
   return (

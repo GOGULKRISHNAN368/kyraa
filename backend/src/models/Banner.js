@@ -25,7 +25,7 @@ const BannerSchema = new mongoose.Schema(
     link: {
       type: String,
       trim: true,
-      default: '/collection/women/lehengas'
+      default: '/collection/women/kurtas-sets'
     },
     designersList: {
       type: String,

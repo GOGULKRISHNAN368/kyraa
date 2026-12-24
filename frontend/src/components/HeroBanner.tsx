@@ -1,31 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useHomepageCatalog } from '../services/homepageCatalog';
 import { API_BASE_URL } from '../services/apiConfig';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import './HeroBanner.css';
 
 function getDesktopRawUrl(banner: any): string {
-  return (banner?.image || banner?.desktopImage?.url || '').trim();
+  const value = banner?.image || banner?.desktopImage?.url || '';
+  return (typeof value === 'string' ? value : value?.url || '').trim();
 }
 
 function getMobileRawUrl(banner: any): string {
-  return (banner?.mobileImage?.url || banner?.mobileImage || banner?.image || banner?.desktopImage?.url || '').trim();
+  const value = banner?.mobileImage?.url || banner?.mobileImage || banner?.image || banner?.desktopImage?.url || '';
+  return (typeof value === 'string' ? value : value?.url || '').trim();
 }
 
 export const HeroBanner: React.FC = () => {
+  const { banners: catalogBanners } = useHomepageCatalog();
   const [banners, setBanners] = useState<any[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const bannersSignatureRef = useRef('');
 
   useEffect(() => {
-    let active = true;
-    const fetchBanners = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/banners`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const result = await response.json();
-        if (!active) return;
-        const next = Array.isArray(result.data) ? result.data.filter((banner: any) => getDesktopRawUrl(banner)) : [];
+        const next = catalogBanners.filter((banner: any) => getDesktopRawUrl(banner));
         // Warm the browser cache before the carousel switches to another image.
         // This prevents the hero from briefly showing an empty image while the
         // next admin banner is being fetched.
@@ -42,18 +39,7 @@ export const HeroBanner: React.FC = () => {
           setBanners(next);
           setCurrentSlide((index) => next.length ? Math.min(index, next.length - 1) : 0);
         }
-      } catch (error) {
-        if (!active) return;
-        console.warn('[HeroBanner] Admin banners could not be loaded:', error);
-      }
-    };
-    void fetchBanners();
-    const timer = window.setInterval(() => { void fetchBanners(); }, 45000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
+  }, [catalogBanners]);
 
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? banners.length - 1 : prev - 1));
@@ -86,7 +72,7 @@ export const HeroBanner: React.FC = () => {
       {/* Container with rounded banner shape */}
       <div className="wrapperContainer">
         <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-xs group bg-neutral-900">
-          <a href={current.link || '/collection/women/lehengas'} className="block relative w-full cursor-pointer">
+          <a href={current.link || '/collection/women/kurtas-sets'} className="block relative w-full cursor-pointer">
             {/* Single responsive <picture> prevents downloading both desktop and mobile banners */}
             <picture className="block w-full">
               {hasSeparateDesktopSource && (
@@ -98,6 +84,7 @@ export const HeroBanner: React.FC = () => {
               <img
                 src={mobileSrc || desktopSrc}
                 alt={current.title || current.name || 'Kyraa Fashions Banner'}
+                onError={fallbackBrokenImage}
                 className="mobile-hero-image block w-full object-cover aspect-[4/5] sm:aspect-[2.95/1] sm:max-h-[500px]"
                 loading="eager"
                 fetchPriority={currentSlide === 0 ? 'high' : undefined}
@@ -143,7 +130,8 @@ const FeaturedCouponTab: React.FC = () => {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     let active = true;
-    const load = async () => { try { const response = await fetch(`${API_BASE_URL}/coupons/featured`, { cache: 'no-store' }); if (response.ok) { const result = await response.json(); if (active) setCoupon(result.data || null); } } catch { if (active) setCoupon(null); } };
+    const url = `${API_BASE_URL}/coupons/featured`;
+    const load = async () => { try { const response = await fetch(url, { cache: 'no-store' }); if (!response.ok) { console.warn('[Homepage] Request failed', { url, status: response.status }); if (active) setCoupon(null); return; } const result = await response.json(); if (active) setCoupon(result.data || null); } catch { console.warn('[Homepage] Request failed', { url, status: 'network' }); if (active) setCoupon(null); } };
     void load(); const timer = window.setInterval(() => void load(), 60000); return () => { active = false; window.clearInterval(timer); };
   }, []);
   if (!coupon) return null;

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Sparkles, X, ShoppingBag, MessageCircle, Star } from 'lucide-react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 import { FavoriteButton } from './FavoriteButton';
 
@@ -142,6 +142,7 @@ export const BestSellers: React.FC = () => {
                     {/* Primary Model Photo */}
                     <img
                       src={resolveImage(product.image, 600)}
+                      onError={fallbackBrokenImage}
                       alt={product.name}
                       loading="lazy"
                       decoding="async"
@@ -152,6 +153,7 @@ export const BestSellers: React.FC = () => {
                     {revealedHover[product.id] && (
                       <img
                         src={resolveImage(product.hoverImage, 600)}
+                        onError={fallbackBrokenImage}
                         alt={`${product.name} gallery image`}
                         decoding="async"
                         className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
@@ -205,11 +207,11 @@ export const BestSellers: React.FC = () => {
                     </h3>
 
                     {/* Rating */}
-                    <div className="flex items-center gap-1 mt-1 text-[11px] text-amber-500">
+                    {product.reviewsCount > 0 && <div className="flex items-center gap-1 mt-1 text-[11px] text-amber-500">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                       <span className="font-semibold text-gray-800 text-[11px]">{product.rating}</span>
                       <span className="text-gray-400 text-[10px]">({product.reviewsCount})</span>
-                    </div>
+                    </div>}
 
                     {/* Price with discount */}
                     {(product.price || product.originalPrice || product.discount) && <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
@@ -249,6 +251,7 @@ export const BestSellers: React.FC = () => {
             <div className="w-full md:w-1/2 aspect-[3/4] relative bg-neutral-100 overflow-hidden">
               <img
                 src={resolveImage(selectedProduct.image, 600)}
+                onError={fallbackBrokenImage}
                 alt={selectedProduct.name}
                 decoding="async"
                 className="w-full h-full object-cover object-top"
@@ -272,7 +275,7 @@ export const BestSellers: React.FC = () => {
                 </h3>
 
                 {/* Rating */}
-                <div className="flex items-center gap-1.5 mt-2 text-xs">
+                {selectedProduct.reviewsCount > 0 && <div className="flex items-center gap-1.5 mt-2 text-xs">
                   <div className="flex text-amber-400">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
@@ -280,7 +283,7 @@ export const BestSellers: React.FC = () => {
                   </div>
                   <span className="font-semibold text-gray-800">{selectedProduct.rating}</span>
                   <span className="text-gray-400">({selectedProduct.reviewsCount} customer reviews)</span>
-                </div>
+                </div>}
 
                 {/* Price */}
                 {(selectedProduct.price || selectedProduct.originalPrice || selectedProduct.discount) && <div className="mt-3 flex items-baseline gap-2.5">

@@ -42,7 +42,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
   const [buttonText, setButtonText] = useState('SHOP NOW >');
-  const [link, setLink] = useState('/collection/women/lehengas');
+  const [link, setLink] = useState('/collection/women/kurtas-sets');
   const [designersList, setDesignersList] = useState('');
   const [displayOrder, setDisplayOrder] = useState<number>(1);
   const [isActive, setIsActive] = useState<boolean>(true);
@@ -70,7 +70,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
       setTitle(bannerToEdit.title || '');
       setSubtitle(bannerToEdit.subtitle || '');
       setButtonText(bannerToEdit.buttonText || 'SHOP NOW >');
-      setLink(bannerToEdit.link || '/collection/women/lehengas');
+      setLink(bannerToEdit.link || '/collection/women/kurtas-sets');
       setDesignersList(bannerToEdit.designersList || '');
       setDisplayOrder(bannerToEdit.displayOrder || 1);
       setIsActive(bannerToEdit.isActive !== false);
@@ -88,7 +88,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
       setTitle('');
       setSubtitle('');
       setButtonText('SHOP NOW >');
-      setLink('/collection/women/lehengas');
+      setLink('/collection/women/kurtas-sets');
       setDesignersList('');
       setDisplayOrder(1);
       setIsActive(true);
@@ -387,7 +387,7 @@ export const BannerFormModal: React.FC<BannerFormModalProps> = ({
                     type="text"
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
-                    placeholder="/collection/women/lehengas"
+                    placeholder="/collection/women/kurtas-sets"
                     className="w-full pl-9 pr-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#6B1D2F]/20 focus:border-[#6B1D2F] transition-all"
                   />
                 </div>

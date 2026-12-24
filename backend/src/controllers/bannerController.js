@@ -32,7 +32,7 @@ exports.getBanners = async (req, res, next) => {
       title: b.title || b.name,
       subtitle: b.subtitle || '',
       buttonText: b.buttonText || 'SHOP NOW >',
-      link: b.link || '/collection/women/lehengas',
+      link: b.link || '/collection/women/kurtas-sets',
       designersList: b.designersList || '',
       image: b.desktopImage?.url || '',
       mobileImage: b.mobileImage?.url || b.desktopImage?.url || '',
@@ -173,7 +173,7 @@ exports.createBanner = async (req, res, next) => {
       title: (title || bannerName).trim(),
       subtitle: (subtitle || '').trim(),
       buttonText: (buttonText || 'SHOP NOW >').trim(),
-      link: (link || '/collection/women/lehengas').trim(),
+      link: (link || '/collection/women/kurtas-sets').trim(),
       designersList: (designersList || '').trim(),
       desktopImage: {
         url: desktopUpload.url,

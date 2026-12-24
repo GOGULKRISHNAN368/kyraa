@@ -21,7 +21,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { productService } from '../services/productService';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { Product, ProductSize, ProductColor } from '../types/product';
 import { useCart } from '../context/CartContext';
 import { SizeGuideModal } from '../components/common/SizeGuideModal';
@@ -297,6 +297,7 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <img
                       src={resolveImage(img, 240)}
+                      onError={fallbackBrokenImage}
                       alt={`${product.name} angle ${idx + 1}`}
                       loading={idx < 5 ? 'eager' : 'lazy'}
                       decoding="async"
@@ -322,6 +323,7 @@ export const ProductDetailPage: React.FC = () => {
                   <img
                     id="main-product-image"
                     src={resolveImage(product.images[selectedImageIndex], 1200)}
+                    onError={fallbackBrokenImage}
                     alt={product.name}
                     loading="eager"
                     fetchPriority="high"
@@ -420,7 +422,7 @@ export const ProductDetailPage: React.FC = () => {
                 </p>
 
                 {/* Rating & Reviews */}
-                <div className="flex items-center gap-2 mt-2.5 text-xs">
+                {product.reviewsCount > 0 && <div className="flex items-center gap-2 mt-2.5 text-xs">
                   <div className="flex text-amber-400">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
@@ -431,7 +433,7 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="text-emerald-700 bg-emerald-50 text-[10px] font-semibold px-2 py-0.5 rounded-full ml-auto">
                     {product.availability}
                   </span>
-                </div>
+                </div>}
               </div>
 
               {/* Pricing Box */}
@@ -775,6 +777,7 @@ export const ProductDetailPage: React.FC = () => {
                     <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
                         src={resolveImage(rel.images[0], 600)}
+                        onError={fallbackBrokenImage}
                         alt={rel.name}
                         loading="lazy"
                         decoding="async"
@@ -850,6 +853,7 @@ export const ProductDetailPage: React.FC = () => {
                     <div className="touch-product-gallery-host aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                       <img
                         src={resolveImage(item.images[0], 600)}
+                        onError={fallbackBrokenImage}
                         alt={item.name}
                         loading="lazy"
                         decoding="async"

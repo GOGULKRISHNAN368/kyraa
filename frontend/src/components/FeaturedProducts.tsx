@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 
 import { FavoriteButton } from './FavoriteButton';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { TouchProductGallery } from './common/TouchProductGallery';
 
 export const FeaturedProducts: React.FC = () => {
-  const { products, categories } = useHomepageCatalog();
-  const items = interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
+  const { products, categories, featuredProducts } = useHomepageCatalog();
+  const items = featuredProducts.length ? featuredProducts.slice(0, 8) : interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
 
   const revealHoverImage = (id: string) => {
@@ -58,6 +58,7 @@ export const FeaturedProducts: React.FC = () => {
                 <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-xl transition-all duration-500">
                   <img
                     src={resolveImage(product.images[0], 600)}
+                    onError={fallbackBrokenImage}
                     alt={product.name}
                     loading="lazy"
                     decoding="async"
@@ -69,6 +70,7 @@ export const FeaturedProducts: React.FC = () => {
                   {product.images[1] && revealedHover[product.id] && (
                     <img
                       src={resolveImage(product.images[1], 600)}
+                      onError={fallbackBrokenImage}
                       alt={`${product.name} gallery image`}
                       decoding="async"
                       className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"

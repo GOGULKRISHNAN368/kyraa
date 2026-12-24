@@ -1,5 +1,5 @@
 import React from 'react';
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
 import './ShopByOccasion.css';
 
@@ -14,8 +14,8 @@ const OCCASIONS: Record<string, OccasionCard> = {
   bridesmaid: { title: 'The Bridesmaid Collective', imageKey: 'bridesmaidCollective', link: '/wedding' },
   shades: { title: 'The Shades of Celebration', imageKey: 'shadesOfCelebration', link: '/the-festive-shop' },
   wedding: { title: 'Wedding', imageKey: 'wedding', link: '/wedding' },
-  reception: { title: 'Reception', imageKey: 'reception', link: '/collection/women/lehengas' },
-  sangeet: { title: 'Sangeet', imageKey: 'sangeet', link: '/collection/women/lehengas' }
+  reception: { title: 'Reception', imageKey: 'reception', link: '/collection/women/kurtas-sets' },
+  sangeet: { title: 'Sangeet', imageKey: 'sangeet', link: '/collection/women/kurtas-sets' }
 };
 
 type OccasionKey = keyof typeof OCCASIONS;
@@ -44,7 +44,7 @@ export const ShopByOccasion: React.FC = () => {
     const card = cards[key];
     return (
       <a key={key} href={card.link} className={`occasion-tile occasion-tile-${key}`}>
-        <img src={resolveImage(card.image, width)} alt={card.alt} loading="lazy" decoding="async" />
+        <img src={resolveImage(card.image, width)} alt={card.alt} onError={fallbackBrokenImage} loading="lazy" decoding="async" />
         <span className="occasion-tile-label">{card.title}</span>
       </a>
     );

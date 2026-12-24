@@ -1,4 +1,4 @@
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -148,7 +148,7 @@ export const BagPage: React.FC = () => {
             {items.map((item) => (
               <article key={item.id} className="flex gap-3 sm:gap-5 border border-gray-200 p-3 sm:p-4 bg-white">
                 <Link to={`/product/${item.product.slug}`} className="w-24 sm:w-32 aspect-[3/4] bg-gray-100 flex-shrink-0 overflow-hidden">
-                  <img src={resolveImage(item.product.images[0])} alt={item.product.name} className="w-full h-full object-cover object-top" />
+                  <img src={resolveImage(item.product.images[0])} onError={fallbackBrokenImage} alt={item.product.name} className="w-full h-full object-cover object-top" />
                 </Link>
                 <div className="flex-1 min-w-0 flex flex-col">
                   <div className="flex justify-between gap-2">

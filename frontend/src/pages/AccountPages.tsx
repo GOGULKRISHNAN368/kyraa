@@ -1,4 +1,4 @@
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { TopStrip } from '../components/TopStrip';
@@ -17,7 +17,7 @@ export const OrdersPage: React.FC = () => {
   return <AccountLayout title="My Orders"><div className="mx-auto max-w-3xl space-y-4 pb-12">
     {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {!error && !orders.length && <div className="border border-gray-200 bg-[#FAF8F5] p-10 text-center"><h2 className="font-serif text-xl">No orders yet</h2><p className="mt-2 text-sm text-gray-500">Your Kyraa orders will appear here.</p><Link to="/collection/women/lehengas" className="mt-5 inline-block rounded-full bg-[#6B1D2F] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white">Explore collection</Link></div>}
-    {orders.map((order) => <article key={order._id} className="border border-gray-200 bg-white p-4 sm:p-5"><div className="flex flex-wrap justify-between gap-2 border-b border-gray-100 pb-3"><div><p className="text-xs text-gray-500">Order placed {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : ''}</p><p className="mt-1 text-xs font-semibold text-gray-800">#{order._id}</p></div><span className="rounded-full bg-[#f7f2eb] px-3 py-1 text-[11px] capitalize text-[#6B1D2F]">{order.status}</span></div><div className="mt-3 flex gap-3"><img src={resolveImage(order.items[0]?.image)} alt="" className="h-20 w-16 bg-gray-100 object-cover" /><div className="flex-1"><p className="text-sm font-medium text-gray-900">{order.items[0]?.name || 'Kyraa order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}</p><p className="mt-1 text-xs text-gray-500">{order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s) · ₹{order.total.toLocaleString('en-IN')}</p><p className="mt-1 text-xs text-gray-500">Delivery to {order.addressSnapshot.city}, {order.addressSnapshot.state}</p><Link to={`/orders/${order._id}`} className="mt-3 inline-block text-xs font-semibold text-[#6B1D2F] underline">Track order</Link></div></div></article>)}
+    {orders.map((order) => <article key={order._id} className="border border-gray-200 bg-white p-4 sm:p-5"><div className="flex flex-wrap justify-between gap-2 border-b border-gray-100 pb-3"><div><p className="text-xs text-gray-500">Order placed {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : ''}</p><p className="mt-1 text-xs font-semibold text-gray-800">#{order._id}</p></div><span className="rounded-full bg-[#f7f2eb] px-3 py-1 text-[11px] capitalize text-[#6B1D2F]">{order.status}</span></div><div className="mt-3 flex gap-3"><img src={resolveImage(order.items[0]?.image)} onError={fallbackBrokenImage} alt="" className="h-20 w-16 bg-gray-100 object-cover" /><div className="flex-1"><p className="text-sm font-medium text-gray-900">{order.items[0]?.name || 'Kyraa order'}{order.items.length > 1 ? ` and ${order.items.length - 1} more` : ''}</p><p className="mt-1 text-xs text-gray-500">{order.items.reduce((sum, item) => sum + item.quantity, 0)} item(s) · ₹{order.total.toLocaleString('en-IN')}</p><p className="mt-1 text-xs text-gray-500">Delivery to {order.addressSnapshot.city}, {order.addressSnapshot.state}</p><Link to={`/orders/${order._id}`} className="mt-3 inline-block text-xs font-semibold text-[#6B1D2F] underline">Track order</Link></div></div></article>)}
   </div></AccountLayout>;
 };
 
@@ -103,7 +103,7 @@ export const OrderDetailPage: React.FC = () => {
           <h2 className="mb-4 font-serif text-xl text-[#332621]">Items in your order</h2>
           <div className="divide-y divide-[#f0e8e3]">
             {order.items.map((item, index) => <div key={`${item.productId}-${index}`} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-              <img src={resolveImage(item.image, 240)} alt={item.name} loading="lazy" className="h-24 w-[72px] shrink-0 rounded-lg bg-[#f6f1ed] object-cover" />
+              <img src={resolveImage(item.image, 240)} onError={fallbackBrokenImage} alt={item.name} loading="lazy" className="h-24 w-[72px] shrink-0 rounded-lg bg-[#f6f1ed] object-cover" />
               <div className="min-w-0 flex-1 self-center">
                 <p className="text-sm font-medium leading-6 text-gray-900">{item.name}</p>
                 <p className="mt-1 text-xs text-gray-500">Size {item.size} <span className="px-1.5 text-[#c6b6ad]">·</span> {item.color}</p>

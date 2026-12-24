@@ -74,7 +74,7 @@ export const HeaderMobile: React.FC = () => {
               <Link to="/#bespoke-atelier" className="text-gray-600">Virtual Atelier</Link>
             </li>
             <li className="relative px-3 py-2 cursor-pointer">
-              <Link to="/collection/women/sarees" className="font-medium text-[#c04c36]">On Sale</Link>
+              <Link to="/collection/women/sale" className="font-medium text-[#c04c36]">On Sale</Link>
             </li>
             <li className="px-3 py-2 text-[10px] text-gray-600 sm:hidden">
               <a href="https://api.whatsapp.com/send?phone=918754170514" target="_blank" rel="noreferrer" className="underline">WhatsApp: +91-8754170514</a>
@@ -150,7 +150,7 @@ export const HeaderMobile: React.FC = () => {
                 <span className="font-medium text-gray-900">Virtual Atelier</span>
                 <ChevronRight className="w-4 h-4 text-gray-400" />
               </Link>
-              <Link to="/collection/women/sarees" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-[#c04c36] hover:bg-gray-50 border-b border-gray-100 transition-colors">
+              <Link to="/collection/women/sale" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-[#c04c36] hover:bg-gray-50 border-b border-gray-100 transition-colors">
                 <span className="font-medium">On Sale</span>
                 <ChevronRight className="w-4 h-4 text-gray-400" />
               </Link>

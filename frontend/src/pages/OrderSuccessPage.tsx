@@ -1,4 +1,4 @@
-import { resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CheckCircle2, PackageCheck } from 'lucide-react';
@@ -75,7 +75,7 @@ const OrderSuccessPage: React.FC = () => {
             <div className="divide-y divide-gray-100">
               {order.items.map((item, index) => (
                 <div key={`${item.productId}-${index}`} className="py-3 first:pt-0 last:pb-0 flex gap-3 items-center">
-                  <img src={resolveImage(item.image)} alt={item.name} className="w-14 h-[70px] object-cover object-top bg-gray-100" />
+                  <img src={resolveImage(item.image)} onError={fallbackBrokenImage} alt={item.name} className="w-14 h-[70px] object-cover object-top bg-gray-100" />
                   <div className="flex-1">
                     <p className="text-xs font-medium text-gray-900">{item.name}</p>
                     <p className="text-[11px] text-gray-500 mt-1">Size {item.size} · {item.color} · Qty {item.quantity}</p>
