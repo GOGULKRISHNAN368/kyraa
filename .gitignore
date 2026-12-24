@@ -42,5 +42,7 @@ yarn-debug.log*
 # Scratch & test screenshots
 scratch/
 screenshots/
+frontend/auth-check-screenshots/
+frontend/.playwright-browsers/
 
 backups/

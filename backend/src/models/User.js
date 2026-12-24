@@ -10,6 +10,8 @@ const UserSchema = new mongoose.Schema(
     avatar: { type: String, default: '' },
     provider: { type: String, enum: ['email', 'google'], default: 'email' },
     emailVerified: { type: Boolean, default: false },
+    termsAcceptedAt: { type: Date, default: null },
+    termsAcceptedAt: { type: Date, default: null },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpiresAt: { type: Date, select: false }
   },

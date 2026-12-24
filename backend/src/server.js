@@ -49,23 +49,22 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // CORS configuration
-const configuredOrigins = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.split(',').map((url) => url.trim().replace(/\/$/, ''))
-  : [];
-
-const defaultAllowed = [
+const configuredOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',').map((url) => url.trim().replace(/\/$/, '')).filter(Boolean);
+const developmentOrigins = process.env.NODE_ENV === 'production' ? [] : [
+  'http://localhost:3000',
   'http://localhost:5173',
   'http://localhost:5175',
-  'http://localhost:3000',
   'http://127.0.0.1:5173',
-  'http://127.0.0.1:5175',
+  'http://127.0.0.1:5175'
+];
+const productionOrigins = [
   'https://kyraastyle.vercel.app',
   'https://kyraastyle.com',
   'https://www.kyraastyle.com',
   'https://admin-five-theta-33.vercel.app'
 ];
-
-const allowedOrigins = [...new Set([...configuredOrigins, ...defaultAllowed])];
+const allowedOrigins = [...new Set([...configuredOrigins, ...developmentOrigins, ...productionOrigins])];
 
 app.use((req, res, next) => {
   const changesState = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
@@ -96,7 +95,8 @@ app.use(
 
 // Static product images must pass through CORS so browser image search can
 // inspect their pixels for local matching.
-app.use('/uploads', express.static(path.resolve(__dirname, '../uploads'), { maxAge: '1h' }));
+const uploadsDirectory = path.resolve(process.env.UPLOADS_DIR || path.resolve(__dirname, '../uploads'));
+app.use('/uploads', express.static(uploadsDirectory, { maxAge: '1h' }));
 
 // Logging
 if (process.env.NODE_ENV === 'development') {

@@ -1,5 +1,6 @@
 import { resolveImage } from '../services/resolveImage';
 import React, { useState, useEffect } from 'react';
+import { STORE_URL } from '../services/adminApi';
 import {
   Plus,
   Search,
@@ -376,7 +377,7 @@ export const CategoriesPage: React.FC = () => {
                       {/* Slug */}
                       <td className="py-3 px-5">
                         <a
-                          href={`http://localhost:5173/collection/women/${cat.slug}`}
+                          href={`${STORE_URL}/collection/women/${cat.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-600 hover:text-[#6B1D2F] hover:underline"
