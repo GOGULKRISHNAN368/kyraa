@@ -609,7 +609,7 @@ export const CategoryPage: React.FC = () => {
                               loading={isAboveFold ? 'eager' : 'lazy'}
                               fetchPriority={idx === 0 ? 'high' : undefined}
                               decoding="async"
-                              className="touch-product-desktop-image w-full h-full object-cover object-top transition-opacity duration-500 ease-out group-hover:opacity-0"
+                              className="touch-product-desktop-image product-card-primary-image w-full h-full object-cover object-top transition-opacity duration-500 ease-out"
                             />
 
                             {/* Secondary Image on Hover (deferred until interaction) */}
@@ -618,7 +618,7 @@ export const CategoryPage: React.FC = () => {
                                 src={resolveImage(product.clothImage || product.images[1] || product.images[0], 600)}
                                 alt={`${product.name} alternate view`}
                                 decoding="async"
-                                className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
+                                className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                               />
                             )}
                             <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={idx === 0} fadeMs={500} firstImageOnly />

@@ -62,7 +62,7 @@ export const FeaturedProducts: React.FC = () => {
                     loading="lazy"
                     decoding="async"
                     className={`touch-product-desktop-image w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                      product.images[1] ? 'group-hover:opacity-0' : 'group-hover:scale-104'
+                      product.images[1] ? 'product-card-primary-image' : 'product-card-primary-zoom'
                     }`}
                   />
 
@@ -71,7 +71,7 @@ export const FeaturedProducts: React.FC = () => {
                       src={resolveImage(product.images[1], 600)}
                       alt={`${product.name} gallery image`}
                       decoding="async"
-                      className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-700 ease-out"
+                      className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                     />
                   )}
 

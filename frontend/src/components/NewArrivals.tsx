@@ -232,7 +232,7 @@ export const NewArrivals: React.FC = () => {
                     <img
                       src={resolveImage(item.modelImage, 600)}
                       alt={item.category}
-                      className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-105"
+                      className="touch-product-desktop-image product-card-primary-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out"
                       loading="lazy"
                       decoding="async"
                     />
@@ -242,7 +242,7 @@ export const NewArrivals: React.FC = () => {
                       <img
                         src={resolveImage(item.dressImage, 600)}
                         alt={`${item.category} gallery image`}
-                        className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover opacity-0 scale-95 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:scale-100"
+                        className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover opacity-0 scale-95 transition-all duration-500 ease-in-out"
                         decoding="async"
                       />
                     )}

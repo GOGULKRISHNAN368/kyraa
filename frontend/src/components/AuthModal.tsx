@@ -1,4 +1,4 @@
-import React, { CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, LoaderCircle, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -30,6 +30,19 @@ const AUTH_PHOTOS = [
 let googleScriptPromise: Promise<void> | null = null;
 let initializedGoogleClientId: string | null = null;
 let googleCredentialHandler: ((credential: string) => void) | null = null;
+
+const logGoogleFailure = (step: string, reason: string, status?: number) => {
+  // Browser diagnostics intentionally omit OAuth credentials and ID tokens.
+  console.warn('[Kyraa Google sign-in]', { step, reason, ...(status ? { status } : {}) });
+};
+
+const safeGoogleError = (cause: unknown) => {
+  const raw = cause instanceof Error ? `${cause.name}: ${cause.message}` : 'Unknown Google Identity Services error';
+  return raw
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted-token]')
+    .replace(/(credential|id[_-]?token|access[_-]?token)(\s*[:=]\s*)[^\s,;]+/gi, '$1$2[redacted]')
+    .slice(0, 180);
+};
 
 const loadGoogleScript = () => {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -99,25 +112,6 @@ export const AuthModal: React.FC = () => {
   const [resendSeconds, setResendSeconds] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [stageScale, setStageScale] = useState(1);
-
-  useEffect(() => {
-    const resize = () => {
-      if (window.innerWidth < 768) {
-        setStageScale(1);
-        return;
-      }
-      setStageScale(Math.min(1, (window.innerWidth - 32) / 1250, (window.innerHeight - 32) / 775));
-    };
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-    window.visualViewport?.addEventListener('resize', resize, { passive: true });
-    return () => {
-      window.removeEventListener('resize', resize);
-      window.visualViewport?.removeEventListener('resize', resize);
-    };
-  }, []);
-
   const finishAuth = useCallback(async () => {
     await syncCart(items);
     const destination = validReturn(returnTo) || (location.pathname.startsWith('/checkout/') ? location.pathname : null);
@@ -176,7 +170,7 @@ export const AuthModal: React.FC = () => {
     const startIfVisible = () => {
       window.clearInterval(timer);
       if (document.visibilityState === 'visible') {
-        timer = window.setInterval(() => setPhotoIndex((index) => (index + 1) % AUTH_PHOTOS.length), 4000);
+        timer = window.setInterval(() => setPhotoIndex((index) => (index + 1) % AUTH_PHOTOS.length), 5000);
       }
     };
     startIfVisible();
@@ -196,22 +190,12 @@ export const AuthModal: React.FC = () => {
   useEffect(() => {
     if (!isOpen || step !== 'email') return;
     const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const clientId = rawClientId?.trim() || '';
-    googleClientId.current = clientId;
+    let clientId = rawClientId?.trim() || '';
+    if (/^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) clientId = '';
+    googleClientId.current = '';
     setGoogleState('loading');
     setGoogleMessage('');
     setGoogleDiagnostic('');
-    if (!clientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) {
-      if (import.meta.env.DEV) {
-        console.groupCollapsed('Kyraa Google sign-in');
-        console.error('step (b) no_client_id');
-        console.groupEnd();
-      }
-      setGoogleState('failed');
-      setGoogleDiagnostic('no_client_id');
-      setGoogleMessage('Google sign-in is not configured in this storefront. Please use email.');
-      return;
-    }
 
     let active = true;
     googleSucceeded.current = false;
@@ -225,11 +209,7 @@ export const AuthModal: React.FC = () => {
         const status = typeof cause === 'object' && cause && 'status' in cause ? Number(cause.status) : 0;
         const networkFailure = status === 503 && /reach Google|timed out|verify sign-in/i.test(message);
         const diagnostic = networkFailure ? 'verify_network_error' : `api_error ${status || 'network'}`;
-        if (import.meta.env.DEV) {
-          console.groupCollapsed('Kyraa Google sign-in');
-          console.error(`step ${networkFailure ? '(g)' : '(f)'} ${diagnostic}`, { status, message });
-          console.groupEnd();
-        }
+        logGoogleFailure(networkFailure ? 'google_verification' : 'auth_api', diagnostic, status || undefined);
         setGoogleDiagnostic(diagnostic);
         setGoogleMessage(networkFailure
           ? 'Google could not be reached to verify sign-in. Please try again or use email.'
@@ -239,23 +219,43 @@ export const AuthModal: React.FC = () => {
       }).finally(() => setBusy(false));
     };
     let setupStage: 'script' | 'status' | 'initialize' = 'script';
-    void loadGoogleScript().then(() => {
-      setupStage = 'status';
-      return fetch(`${API_BASE_URL}/auth/google/status?clientId=${encodeURIComponent(clientId)}`, { headers: { Accept: 'application/json' } });
-    })
+    let statusHttpCode = 0;
+    const clientIdQuery = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
+    const statusCheck = fetch(`${API_BASE_URL}/auth/google/status${clientIdQuery}`, { headers: { Accept: 'application/json' } })
       .then(async (response) => {
+        statusHttpCode = response.status;
         if (!response.ok) throw new Error(`Google status request returned HTTP ${response.status}`);
-        const status = await response.json();
+        return { status: await response.json() };
+      })
+      .catch((cause: unknown) => ({ error: cause }));
+    void Promise.all([
+      loadGoogleScript(),
+      statusCheck
+    ])
+      .then(([, statusResult]) => {
+        setupStage = 'status';
+        if ('error' in statusResult) {
+          logGoogleFailure('status_endpoint', clientId ? 'status_unreachable_using_frontend_client_id' : 'status_unreachable', statusHttpCode || undefined);
+          if (!clientId) throw new Error('google-status-unreachable-without-client-id');
+          googleClientId.current = clientId;
+          return null;
+        }
+        const status = statusResult.status;
         if (!status.configured) {
-          if (import.meta.env.DEV) console.warn('[Google sign-in] Backend GOOGLE_CLIENT_ID is missing. Configure the same OAuth client ID on frontend and backend.');
           throw new Error('google-backend-not-configured');
         }
         if (status.matchesClientId === false) throw new Error('google-client-id-mismatch');
+        if (!clientId) clientId = String(status.clientId || '').trim();
+        if (!clientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) throw new Error('google-client-id-unavailable');
+        googleClientId.current = clientId;
+        return status;
       }).then(() => {
         if (!active) return;
         setupStage = 'initialize';
         const google = window.google?.accounts?.id;
-        if (!google || !googleRef.current) throw new Error('Google Identity Services is unavailable');
+        // The button container is rendered after googleState becomes "ready".
+        // Checking its ref here runs one render too early and always fails.
+        if (!google) throw new Error('Google Identity Services is unavailable');
         if (initializedGoogleClientId !== clientId) {
           google.initialize({
             client_id: clientId,
@@ -283,17 +283,24 @@ export const AuthModal: React.FC = () => {
             : setupStage === 'script'
               ? /timed out/i.test(reason) ? 'script_timeout' : 'script_blocked'
               : setupStage === 'status' ? 'status_unreachable' : 'gis_init_error';
-        if (import.meta.env.DEV) {
-          console.groupCollapsed('Kyraa Google sign-in');
-          console.error(`step (${isMismatch ? 'c' : isServerConfig ? 'd' : setupStage === 'script' ? 'a' : 'd'}) ${diagnostic}`, { message: reason });
-          console.groupEnd();
-        }
+        const failureStep = isMismatch || reason === 'google-client-id-unavailable'
+          ? 'client_configuration'
+          : isServerConfig
+            ? 'backend_configuration'
+            : reason === 'google-status-unreachable-without-client-id'
+              ? 'status_endpoint'
+            : setupStage === 'script'
+              ? 'gis_script'
+              : setupStage === 'status'
+                ? 'status_endpoint'
+                : 'gis_initialization';
+        logGoogleFailure(failureStep, `${diagnostic}; ${safeGoogleError(cause)}`, setupStage === 'status' ? statusHttpCode || undefined : undefined);
         if (active) {
           setGoogleState('failed');
           setGoogleDiagnostic(diagnostic);
           setGoogleMessage(isMismatch
             ? 'Google sign-in is not configured consistently. Please use email or contact support.'
-            : isServerConfig
+            : isServerConfig || reason === 'google-client-id-unavailable'
               ? 'Google sign-in is not configured on the server. Please use email.'
               : setupStage === 'script'
                 ? /timed out/i.test(reason)
@@ -311,11 +318,7 @@ export const AuthModal: React.FC = () => {
     if (!isOpen || step !== 'email') return;
     const reportOriginError = (message: string) => {
       if (!/origin not allowed|origin.*not.*allowed/i.test(message)) return;
-      if (import.meta.env.DEV) {
-        console.groupCollapsed('Kyraa Google sign-in');
-        console.error('step (e) origin_not_allowed');
-        console.groupEnd();
-      }
+      logGoogleFailure('authorized_origin', 'origin_not_allowed');
       setGoogleState('failed');
       setGoogleDiagnostic('origin_not_allowed');
       setGoogleMessage('This site is not allowed for Google sign-in. Check its Authorized JavaScript origins in Google Cloud Console.');
@@ -344,11 +347,7 @@ export const AuthModal: React.FC = () => {
         google.renderButton(container, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width });
       } catch (cause) {
         const message = cause instanceof Error ? cause.message : String(cause);
-        if (import.meta.env.DEV) {
-          console.groupCollapsed('Kyraa Google sign-in');
-          console.error('gis_init_error', { message });
-          console.groupEnd();
-        }
+        logGoogleFailure('gis_render_button', safeGoogleError(cause));
         setGoogleState('failed');
         setGoogleDiagnostic('gis_init_error');
         setGoogleMessage(`Google sign-in could not start. ${message}`);
@@ -479,34 +478,15 @@ export const AuthModal: React.FC = () => {
         aria-modal="true"
         aria-labelledby="kyraa-auth-title"
         className={`kyraa-auth-card is-${tab}${reducedMotion ? ' motion-reduced' : ''}`}
-        style={{ '--auth-stage-scale': stageScale } as CSSProperties}
       >
         <button type="button" onClick={closeAuthModal} aria-label="Close sign in" className="kyraa-auth-close"><X size={19} /></button>
         <div className="kyraa-auth-photo" aria-label="Kyraa Style model collection">
           {AUTH_PHOTOS.map((photo, index) => <img key={photo.src} className={`kyraa-auth-photo-image ${photoIndex === index ? 'is-active' : ''}`} src={photo.src} alt={photo.alt} aria-hidden={photoIndex !== index} />)}
           <div className="kyraa-auth-photo-wordmark"><span>KYRAA</span><small>STYLE</small><i /></div>
-          {!reducedMotion && <div className="kyraa-auth-photo-dots" role="group" aria-label="Model photos">
-            {AUTH_PHOTOS.map((photo, index) => <button key={photo.src} type="button" className={photoIndex === index ? 'is-active' : ''} aria-label={`Show photo ${index + 1} of ${AUTH_PHOTOS.length}`} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)} />)}
-          </div>}
-          <svg className="kyraa-auth-mobile-divider" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 L100 88" /></svg>
         </div>
-        <svg className="kyraa-auth-ring-art" viewBox="0 0 1250 775" aria-hidden="true">
-          <defs>
-            <linearGradient id="kyraa-auth-divider-gradient" x1="0" y1="13" x2="0" y2="762" gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#5e1628"/><stop offset="100%" stopColor="#c5953f"/></linearGradient>
-            <linearGradient id="kyraa-auth-arc-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fff" stopOpacity=".95"/><stop offset="100%" stopColor="#fff" stopOpacity="0"/></linearGradient>
-          </defs>
-          <path className="kyraa-auth-divider-line" d="M505 13 L456 762" />
-          <circle className="kyraa-auth-ring ring-outer" cx="870" cy="388" r="325" />
-          <circle className="kyraa-auth-ring ring-middle" cx="870" cy="388" r="307" />
-          <circle className="kyraa-auth-ring ring-inner" cx="870" cy="388" r="288" />
-          <circle className="kyraa-auth-ring-arc" cx="870" cy="388" r="325" />
-        </svg>
-        <div className="kyraa-auth-mobile-rings" aria-hidden="true"><i /><i /><i /></div>
-        <div className="kyraa-auth-pane" aria-hidden="true" />
         <div className={`kyraa-auth-content ${step === 'code' ? 'is-code' : 'is-email'}`}>
           <h1 id="kyraa-auth-title" className="kyraa-auth-title">Kyraa Style</h1>
           {step === 'email' ? <>
-            <p className="kyraa-auth-eyebrow">{tab === 'login' ? 'Welcome back' : 'Begin your Kyraa story'}</p>
             <form onSubmit={(event) => void requestCode(event)} className={`kyraa-auth-form is-${tab}`}>
               <label className="kyraa-auth-field">
                 <span>Email address</span>
@@ -517,7 +497,7 @@ export const AuthModal: React.FC = () => {
                 {busy ? <><LoaderCircle size={17} className="animate-spin" />Please wait</> : tab === 'login' ? 'Login' : 'Create account'}
               </button>
             </form>
-            <div className="kyraa-auth-divider"><span />or<span /></div>
+            <div className="kyraa-auth-divider"><span />{tab === 'login' ? 'Or login with' : 'Or sign up with'}<span /></div>
             <div className="kyraa-auth-google-block">
               <div className="kyraa-auth-google-shell" aria-busy={googleState === 'loading'}>
                 <button type="button" className="kyraa-auth-google-label" onClick={retryGoogle} tabIndex={googleState === 'ready' ? -1 : 0} aria-hidden={googleState === 'ready'}>
@@ -528,7 +508,7 @@ export const AuthModal: React.FC = () => {
               <p id="kyraa-auth-email-feedback" role="status" aria-live="polite" className={`kyraa-auth-google-message${googleMessage || emailFeedback ? ' has-message' : ''}`}>{googleMessage || emailFeedback?.text || ''}</p>
               {import.meta.env.DEV && googleDiagnostic && <small className="kyraa-auth-google-diagnostic">({googleDiagnostic})</small>}
             </div>
-            <p className="kyraa-auth-switch">{tab === 'login' ? <>New to Kyraa? <button type="button" onClick={() => switchTab('register')}>Sign up</button></> : <>Already have an account? <button type="button" onClick={() => switchTab('login')}>Login</button></>}</p>
+            <p className="kyraa-auth-switch">{tab === 'login' ? <>Don&apos;t have an account? <button type="button" onClick={() => switchTab('register')}>Sign up</button></> : <>Already have an account? <button type="button" onClick={() => switchTab('login')}>Login</button></>}</p>
           </> : <>
             <p className="kyraa-auth-code-caption">Enter the 6-digit code sent to <strong>{email}</strong>.</p>
             <form onSubmit={(event) => void submitCode(event)} className="kyraa-auth-form is-code">

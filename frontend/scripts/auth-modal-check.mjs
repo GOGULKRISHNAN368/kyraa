@@ -5,10 +5,11 @@ import { chromium } from 'playwright';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(here, '..');
-const outputDir = path.join(frontendRoot, 'auth-check-screenshots');
+const outputDir = process.env.AUTH_CHECK_OUTPUT_DIR || path.join(frontendRoot, 'auth-check-screenshots');
 const origin = process.env.AUTH_CHECK_URL || 'http://localhost:3000';
 const viewports = [
   { width: 1920, height: 1080 },
+  { width: 1366, height: 650 },
   { width: 1440, height: 900 },
   { width: 1024, height: 768 },
   { width: 390, height: 844 },
@@ -16,7 +17,10 @@ const viewports = [
 ];
 
 await mkdir(outputDir, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.AUTH_CHROME_PATH ? { executablePath: process.env.AUTH_CHROME_PATH } : {})
+});
 const failures = [];
 
 const assert = (condition, message) => {
@@ -41,61 +45,58 @@ async function assertNoHorizontalScroll(page, label) {
   assert(title, `${label}: Kyraa Style heading is not visible`);
 }
 
-async function assertDesktopGeometry(page, label) {
+async function assertDesktopGeometry(page, label, exactDesktopSize) {
   const geometry = await page.evaluate(() => {
-    const pane = document.querySelector('.kyraa-auth-pane')?.getBoundingClientRect();
-    const outer = document.querySelector('.kyraa-auth-ring.ring-three')?.getBoundingClientRect();
-    const inner = document.querySelector('.kyraa-auth-ring.ring-one')?.getBoundingClientRect();
-    const photo = document.querySelector('.kyraa-auth-photo');
-    const divider = document.querySelector('.kyraa-auth-divider-mark path');
-    if (!pane || !outer || !inner || !photo || !divider) return { missing: true };
-    const center = { x: inner.left + inner.width / 2, y: inner.top + inner.height / 2 };
-    const allowedRadius = inner.width / 2 - 10;
-    const selectors = [
-      '#kyraa-auth-title', '.kyraa-auth-eyebrow', '.kyraa-auth-field input', '.kyraa-auth-terms',
-      '.kyraa-auth-submit', '.kyraa-auth-divider', '.kyraa-auth-google-shell', '.kyraa-auth-google-message',
-      '.kyraa-auth-google-diagnostic', '.kyraa-auth-switch', '.kyraa-auth-code-caption',
-      '.kyraa-auth-code-fieldset legend', '.kyraa-auth-code-boxes input', '.kyraa-auth-code-actions button'
-    ];
-    const elements = [...document.querySelectorAll(selectors.join(','))].filter((element) => {
-      const box = element.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden';
-    });
-    const cornerDistances = elements.flatMap((element) => {
-      const box = element.getBoundingClientRect();
-      return [
-        [box.left, box.top], [box.right, box.top], [box.left, box.bottom], [box.right, box.bottom]
-      ].map(([x, y]) => Math.hypot(x - center.x, y - center.y));
-    });
+    const card = document.querySelector('.kyraa-auth-card')?.getBoundingClientRect();
+    const photo = document.querySelector('.kyraa-auth-photo')?.getBoundingClientRect();
+    const content = document.querySelector('.kyraa-auth-content')?.getBoundingClientRect();
+    if (!card || !photo || !content) return { missing: true };
     return {
-      pane: { left: pane.left, right: pane.right, top: pane.top, bottom: pane.bottom },
-      outer: { left: outer.left, right: outer.right, top: outer.top, bottom: outer.bottom },
-      outerMargins: {
-        left: outer.left - pane.left,
-        right: pane.right - outer.right,
-        top: outer.top - pane.top,
-        bottom: pane.bottom - outer.bottom
-      },
-      maxCornerDistance: Math.max(...cornerDistances),
-      allowedRadius,
-      photoClip: getComputedStyle(photo).clipPath,
-      imageClip: getComputedStyle(photo.querySelector('img')).clipPath,
-      dividerPath: divider.getAttribute('d')
+      card: { width: card.width, height: card.height },
+      photo: { left: photo.left, right: photo.right, top: photo.top, bottom: photo.bottom, width: photo.width },
+      content: { left: content.left, right: content.right, top: content.top, bottom: content.bottom, width: content.width },
+      photoClip: getComputedStyle(document.querySelector('.kyraa-auth-photo')).clipPath,
+      rings: document.querySelectorAll('.kyraa-auth-ring,.kyraa-auth-ring-art,.kyraa-auth-mobile-rings').length,
+      photoDots: document.querySelectorAll('.kyraa-auth-photo-dots').length,
+      cardScrolls: document.querySelector('.kyraa-auth-card').scrollHeight > document.querySelector('.kyraa-auth-card').clientHeight + 1
     };
   });
 
   assert(!geometry.missing, `${label}: geometry nodes are missing`);
   if (geometry.missing) return;
-  for (const [edge, margin] of Object.entries(geometry.outerMargins)) {
-    assert(margin >= 12, `${label}: outer ring margin at ${edge} is ${margin.toFixed(1)}px, expected at least 12px`);
+  if (exactDesktopSize) {
+    assert(Math.abs(geometry.card.width - 860) < 2, `${label}: desktop popup width is ${geometry.card.width}px, expected 860px`);
+    assert(Math.abs(geometry.card.height - 540) < 2, `${label}: desktop popup height is ${geometry.card.height}px, expected 540px`);
+    assert(Math.abs(geometry.photo.width - 340) < 2, `${label}: photo panel is ${geometry.photo.width}px wide, expected 340px`);
+    assert(Math.abs(geometry.content.width - 360) < 2, `${label}: form column is ${geometry.content.width}px wide, expected 360px`);
+    assert(!geometry.cardScrolls, `${label}: popup content has a scrollbar`);
+  } else {
+    assert(geometry.photo.right < geometry.content.left, `${label}: tablet photo and form columns overlap`);
   }
-  assert(geometry.maxCornerDistance <= geometry.allowedRadius + 1, `${label}: form corner distance ${geometry.maxCornerDistance.toFixed(1)}px exceeds ${geometry.allowedRadius.toFixed(1)}px`);
-  assert(geometry.imageClip.includes('polygon'), `${label}: photo image is not clipped to its diagonal`);
-  assert(geometry.dividerPath === 'M100 0 L90 100', `${label}: diagonal stripe does not match photo clip`);
+  assert(geometry.photoClip === 'none', `${label}: photo panel has a slanted clip`);
+  assert(geometry.rings === 0, `${label}: decorative rings are still rendered`);
+  assert(geometry.photoDots === 0, `${label}: photo slider dots are still rendered`);
+}
+
+async function assertMobileStack(page, label) {
+  const geometry = await page.evaluate(() => {
+    const photo = document.querySelector('.kyraa-auth-photo').getBoundingClientRect();
+    const photoStyle = getComputedStyle(document.querySelector('.kyraa-auth-photo'));
+    const content = document.querySelector('.kyraa-auth-content').getBoundingClientRect();
+    const card = document.querySelector('.kyraa-auth-card').getBoundingClientRect();
+    return { photoBottom: photo.bottom, photoHeight: photo.height, photoDisplay: photoStyle.display, contentTop: content.top, cardRight: card.right, cardWidth: card.width, viewport: document.documentElement.clientWidth, photoDots: document.querySelectorAll('.kyraa-auth-photo-dots').length };
+  });
+  assert(geometry.photoDisplay === 'none', `${label}: mobile photo panel should be hidden`);
+  assert(geometry.cardRight <= geometry.viewport + 1, `${label}: popup exceeds viewport width`);
+  assert(geometry.cardWidth <= Math.min(360, geometry.viewport * 0.92) + 1, `${label}: popup exceeds mobile width limit`);
+  assert(geometry.photoDots === 0, `${label}: photo slider dots are still rendered`);
 }
 
 for (const viewport of viewports) {
   const page = await browser.newPage({ viewport, reducedMotion: 'no-preference' });
+  page.on('console', (message) => {
+    if (message.text().includes('[Kyraa Google sign-in]')) console.log(message.text());
+  });
   await page.addInitScript(() => {
     window.google = {
       accounts: {
@@ -112,6 +113,8 @@ for (const viewport of viewports) {
       }
     };
   });
+  // Keep every API call in this UI test mocked so it cannot use a real database.
+  await page.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'Mocked auth check' }) }));
   await page.route('**/auth/email/start*', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -120,20 +123,33 @@ for (const viewport of viewports) {
   await page.route('**/auth/google/status*', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({ configured: true, matchesClientId: true, code: 'configured' })
+    body: JSON.stringify({ configured: true, clientId: 'auth-check-client-id', matchesClientId: true, code: 'configured' })
   }));
 
   await openModal(page);
   const suffix = `${viewport.width}x${viewport.height}`;
+  await page.locator('.kyraa-auth-google-gis iframe').waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
   await page.screenshot({ path: path.join(outputDir, `${suffix}-login.png`) });
   await assertNoHorizontalScroll(page, `${suffix} Login`);
-  if (viewport.width >= 900) await assertDesktopGeometry(page, `${suffix} Login`);
+  assert(await page.locator('input[type="password"]').count() === 0, `${suffix}: password field must not render`);
+  assert(await page.locator('.kyraa-auth-photo-image').count() === 3, `${suffix}: expected three local model photos`);
+  assert(await page.locator('.kyraa-auth-google-gis iframe').count() === 1, `${suffix}: Google Identity Services button did not render with mocked config`);
+  if (viewport.width >= 901) await assertDesktopGeometry(page, `${suffix} Login`, viewport.width >= 1100);
+  else await assertMobileStack(page, `${suffix} Login`);
+
+  if (viewport.width === 1440) {
+    const initialPhoto = await page.locator('.kyraa-auth-photo-image.is-active').getAttribute('src');
+    await page.waitForTimeout(5200);
+    const nextPhoto = await page.locator('.kyraa-auth-photo-image.is-active').getAttribute('src');
+    assert(initialPhoto !== nextPhoto, `${suffix}: photo slideshow did not advance after five seconds`);
+  }
 
   await page.locator('.kyraa-auth-switch button').click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outputDir, `${suffix}-signup.png`) });
   await assertNoHorizontalScroll(page, `${suffix} Sign up`);
-  if (viewport.width >= 900) await assertDesktopGeometry(page, `${suffix} Sign up`);
+  if (viewport.width >= 901) await assertDesktopGeometry(page, `${suffix} Sign up`, viewport.width >= 1100);
+  else await assertMobileStack(page, `${suffix} Sign up`);
   await page.locator('input[aria-label="Email address"]').fill('auth-check@example.test');
   const terms = page.locator('.kyraa-auth-terms input[type="checkbox"]');
   if (await terms.count()) await terms.check();
@@ -142,9 +158,32 @@ for (const viewport of viewports) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outputDir, `${suffix}-code.png`) });
   await assertNoHorizontalScroll(page, `${suffix} Code`);
-  if (viewport.width >= 900) await assertDesktopGeometry(page, `${suffix} Code`);
+  if (viewport.width >= 901) await assertDesktopGeometry(page, `${suffix} Code`, viewport.width >= 1100);
+  else await assertMobileStack(page, `${suffix} Code`);
   await page.close();
 }
+
+const statusFallbackPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await statusFallbackPage.addInitScript(() => {
+  window.google = {
+    accounts: {
+      id: {
+        initialize() {},
+        renderButton(element) {
+          const frame = document.createElement('iframe');
+          frame.title = 'Continue with Google';
+          element.replaceChildren(frame);
+        }
+      }
+    }
+  };
+});
+await statusFallbackPage.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: '{"success":false}' }));
+await statusFallbackPage.route('**/auth/google/status*', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"configured":false}' }));
+await openModal(statusFallbackPage);
+await statusFallbackPage.locator('.kyraa-auth-google-gis iframe').waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
+assert(await statusFallbackPage.locator('.kyraa-auth-google-gis iframe').count() === 1, 'Google button should still initialize when status endpoint fails and VITE client ID is configured');
+await statusFallbackPage.close();
 
 await browser.close();
 if (failures.length) {
