@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AuthUser, authApi } from '../services/checkoutService';
 
 interface AuthContextValue {
@@ -21,19 +21,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const sessionRevision = useRef(0);
 
   const refreshUser = useCallback(async () => {
+    const requestRevision = sessionRevision.current;
     try {
       const currentUser = await authApi.me();
-      setUser(currentUser);
-      setError(null);
-    } catch (requestError) {
-      if (requestError instanceof Error && 'status' in requestError && requestError.status === 401) {
-        setUser(null);
+      if (requestRevision === sessionRevision.current) {
+        setUser(currentUser);
         setError(null);
-      } else {
-        console.error('[Auth] Could not restore the customer session:', requestError);
-        setError('We could not verify your session. Please refresh and try again.');
+      }
+    } catch (requestError) {
+      if (requestRevision === sessionRevision.current) {
+        if (requestError instanceof Error && 'status' in requestError && requestError.status === 401) {
+          setUser(null);
+          setError(null);
+        } else {
+          console.error('[Auth] Could not restore the customer session:', requestError);
+          setError('We could not verify your session. Please refresh and try again.');
+        }
       }
     } finally {
       setIsLoading(false);
@@ -46,14 +52,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = useCallback(async (email: string, password: string) => {
     const currentUser = await authApi.login(email, password);
+    sessionRevision.current += 1;
     setUser(currentUser);
+    setIsLoading(false);
     setError(null);
     return currentUser;
   }, []);
 
   const verifyEmailCode = useCallback(async (email: string, code: string) => {
     const result = await authApi.verifyEmailCode(email, code);
+    sessionRevision.current += 1;
     setUser(result.user);
+    setIsLoading(false);
     setError(null);
     return result;
   }, []);
@@ -65,26 +75,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string;
   }) => {
     const currentUser = await authApi.register(input);
+    sessionRevision.current += 1;
     setUser(currentUser);
+    setIsLoading(false);
     setError(null);
     return currentUser;
   }, []);
 
   const logout = useCallback(async () => {
     await authApi.logout();
+    sessionRevision.current += 1;
     setUser(null);
   }, []);
 
   const googleLogin = useCallback(async (credential: string) => {
     const result = await authApi.google(credential);
+    sessionRevision.current += 1;
     setUser(result.user);
+    setIsLoading(false);
     setError(null);
     return result;
   }, []);
 
   const resetPassword = useCallback(async (token: string, password: string) => {
     const currentUser = await authApi.resetPassword(token, password);
+    sessionRevision.current += 1;
     setUser(currentUser);
+    setIsLoading(false);
     setError(null);
     return currentUser;
   }, []);

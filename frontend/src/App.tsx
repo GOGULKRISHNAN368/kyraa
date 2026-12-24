@@ -27,6 +27,7 @@ const OrderDetailPage = lazy(() => import('./pages/AccountPages').then((module) 
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const SavedAddressesPage = lazy(() => import('./pages/AccountPages').then((module) => ({ default: module.SavedAddressesPage })));
 const StoreInfoPage = lazy(() => import('./pages/StoreInfoPage').then((module) => ({ default: module.StoreInfoPage })));
+const CustomerCarePage = lazy(() => import('./pages/CustomerCarePage').then((module) => ({ default: module.CustomerCarePage })));
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -45,6 +46,7 @@ export const AppRoutes: React.FC = () => {
           {/* 2. Category Listing Routes */}
           <Route path="/collection/women/sale" element={<CategoryPage />} />
           <Route path="/collection/women/:category" element={<CategoryPage />} />
+          <Route path="/occasion/:occasion" element={<CategoryPage occasionPage />} />
 
           {/* Also support shorthand or alternate category paths */}
           <Route path="/women/:category" element={<CategoryPage />} />
@@ -64,12 +66,12 @@ export const AppRoutes: React.FC = () => {
           <Route path="/events" element={<StoreInfoPage />} />
           <Route path="/press" element={<StoreInfoPage />} />
           <Route path="/magazine" element={<StoreInfoPage />} />
-          <Route path="/contact-us" element={<StoreInfoPage />} />
-          <Route path="/shipping-delivery" element={<StoreInfoPage />} />
-          <Route path="/returns-exchanges" element={<StoreInfoPage />} />
-          <Route path="/faqs" element={<StoreInfoPage />} />
-          <Route path="/privacy-policy" element={<StoreInfoPage />} />
-          <Route path="/terms-conditions" element={<StoreInfoPage />} />
+          <Route path="/contact-us" element={<CustomerCarePage />} />
+          <Route path="/shipping-delivery" element={<CustomerCarePage />} />
+          <Route path="/returns-exchanges" element={<CustomerCarePage />} />
+          <Route path="/faqs" element={<CustomerCarePage />} />
+          <Route path="/privacy-policy" element={<CustomerCarePage />} />
+          <Route path="/terms-conditions" element={<CustomerCarePage />} />
           <Route path="/designers" element={<StoreInfoPage />} />
           <Route path="/designers/:slug" element={<StoreInfoPage />} />
           <Route path="/addresses" element={<ProtectedCheckoutRoute><SavedAddressesPage /></ProtectedCheckoutRoute>} />

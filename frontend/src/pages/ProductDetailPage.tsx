@@ -162,7 +162,7 @@ export const ProductDetailPage: React.FC = () => {
     if (!selectedSize || !selectedColor) {
       setSizeError(!selectedSize);
       setColorError(!selectedColor);
-      const el = document.getElementById('size-selector-section');
+      const el = document.getElementById(!selectedColor ? 'colour-selector-section' : 'size-selector-section');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -182,7 +182,7 @@ export const ProductDetailPage: React.FC = () => {
     if (!selectedSize || !selectedColor) {
       setSizeError(!selectedSize);
       setColorError(!selectedColor);
-      const el = document.getElementById('size-selector-section');
+      const el = document.getElementById(!selectedColor ? 'colour-selector-section' : 'size-selector-section');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -270,11 +270,6 @@ export const ProductDetailPage: React.FC = () => {
               <span className="text-gray-950 font-medium truncate max-w-xs">{product.name}</span>
             </nav>
           </div>
-          {colorError && (
-            <p className="text-xs text-red-600 font-medium mt-2">
-              Please select a colour before adding to bag.
-            </p>
-          )}
         </div>
 
         {/* ================= 3. MAIN PRODUCT DETAIL LAYOUT ================= */}
@@ -390,7 +385,7 @@ export const ProductDetailPage: React.FC = () => {
             <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
               
               {/* Designer & Title */}
-              <div>
+              <div id="colour-selector-section" className="scroll-mt-28">
                 <div className="flex items-center justify-between">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate text-xs font-semibold uppercase tracking-widest text-[#8c6b3e] flex items-center gap-1">
@@ -486,6 +481,7 @@ export const ProductDetailPage: React.FC = () => {
                     </button>
                   ))}
                 </div>
+                {colorError && <p role="alert" className="mt-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-800 shadow-sm"><Info className="h-4 w-4 shrink-0" />Please select a colour before adding to bag.</p>}
               </div>
 
               {/* Size Selection with Active State & Validation */}

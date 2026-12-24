@@ -31,6 +31,7 @@ import {
 } from '../types';
 import { adminProductService } from '../services/api';
 import PRODUCT_BADGES from '../../../shared/productBadges.json';
+import SHOP_OCCASIONS from '../../../shared/shopOccasions.json';
 
 const normalizeBadge = (value?: string) => {
   const clean = String(value || '').trim();
@@ -102,6 +103,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [subtitle, setSubtitle] = useState('');
   const [category, setCategory] = useState(categories[0]?.slug || 'anarkalis');
+  const [shopByOccasions, setShopByOccasions] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [sku, setSku] = useState('');
   const [availability, setAvailability] = useState('Ready to Ship');
@@ -185,6 +187,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSlugManuallyEdited(true);
       setSubtitle(product.subtitle || '');
       setCategory(product.category || categories[0]?.slug || 'anarkalis');
+      // The admin assigns each dress to one occasion. Keep only one value
+      // when loading older products that may have multiple assignments.
+      setShopByOccasions((product.shopByOccasions || []).slice(0, 1));
       setDescription(product.description || '');
       setSku(product.sku || product.productId || '');
       setAvailability(product.availability || 'Ready to Ship');
@@ -238,6 +243,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSlugManuallyEdited(false);
       setSubtitle('');
       setCategory(categories[0]?.slug || 'anarkalis');
+      setShopByOccasions([]);
       setDescription('');
       setSku('');
       setAvailability('Ready to Ship');
@@ -549,6 +555,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         category,
         categoryId: catObj?._id || null,
         categoryTitle: catObj?.title || catObj?.name || '',
+        shopByOccasions,
         description: description.trim(),
         sku: (sku.trim() || `KYRAA-${category.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`).toUpperCase(),
         availability,
@@ -785,6 +792,14 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       </option>
                     ))}
                   </select>
+                </div>
+                <div className="mt-4">
+                  <label htmlFor="product-shop-occasion" className="mb-1.5 block text-xs font-semibold text-gray-800">Shop By Occasion</label>
+                  <select id="product-shop-occasion" value={shopByOccasions[0] || ''} onChange={(event) => setShopByOccasions(event.target.value ? [event.target.value] : [])} className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-xs text-gray-900 focus:bg-white focus:outline-hidden focus:border-[#6B1D2F] transition-colors">
+                    <option value="">Not assigned to an occasion</option>
+                    {SHOP_OCCASIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                  <p className="mt-1 text-[10px] text-gray-500">Choose one occasion. This dress appears only on that occasion page.</p>
                 </div>
               </div>
 

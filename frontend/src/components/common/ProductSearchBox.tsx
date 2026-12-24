@@ -45,7 +45,7 @@ function imageSignature(source: Blob | string): Promise<number[]> {
 
 const similarity = (left: number[], right: number[]) => 1 - left.reduce((total, value, index) => total + Math.abs(value - right[index]), 0) / left.length;
 
-export const ProductSearchBox: React.FC<{ mobile?: boolean }> = ({ mobile = false }) => {
+export const ProductSearchBox: React.FC<{ mobile?: boolean; onOverlayChange?: (open: boolean) => void }> = ({ mobile = false, onOverlayChange }) => {
   const { products, loading } = useHomepageCatalog();
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -57,6 +57,9 @@ export const ProductSearchBox: React.FC<{ mobile?: boolean }> = ({ mobile = fals
   const [imageError, setImageError] = useState('');
 
   useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
+  const overlayOpen = open && Boolean(query.trim() || imagePreview);
+  useEffect(() => { onOverlayChange?.(overlayOpen); }, [onOverlayChange, overlayOpen]);
+  useEffect(() => () => onOverlayChange?.(false), [onOverlayChange]);
 
   const results = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -99,7 +102,7 @@ export const ProductSearchBox: React.FC<{ mobile?: boolean }> = ({ mobile = fals
     } finally { setImageBusy(false); if (fileInput.current) fileInput.current.value = ''; }
   };
 
-  return <form onSubmit={submit} className={`relative flex min-w-0 items-center border border-gray-200 bg-white transition-colors hover:border-gray-400 focus-within:border-black ${mobile ? 'rounded-xs px-3 py-1.5' : 'rounded-sm px-3 py-1.5'}`}>
+  return <form onSubmit={submit} className={`relative flex min-w-0 items-center border border-gray-200 bg-white transition-colors hover:border-gray-400 focus-within:border-black ${overlayOpen ? 'z-[140]' : ''} ${mobile ? 'rounded-xs px-3 py-1.5' : 'rounded-sm px-3 py-1.5'}`}>
     <Search className="mr-2.5 h-4 w-4 shrink-0 text-gray-400" />
     <input type="search" value={query} onFocus={() => { setImagePreview(''); setImageMatches([]); setImageError(''); setOpen(true); }} onChange={event => { setQuery(event.target.value); setImagePreview(''); setImageMatches([]); setImageError(''); setOpen(true); }} onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }} placeholder="Search for products, brands and more" className={`w-full min-w-0 bg-transparent focus:outline-none ${mobile ? 'text-xs placeholder:text-gray-400' : 'text-xs font-light placeholder:text-gray-400 xl:text-[13px]'}`} />
     <button type="button" onClick={() => fileInput.current?.click()} aria-label="Search by image" title="Search by image" className={`flex shrink-0 items-center border-l border-gray-300 text-gray-600 hover:text-[#6B1D2F] ${mobile ? 'ml-1 pl-2' : 'gap-x-1.5 pl-2.5'}`}>

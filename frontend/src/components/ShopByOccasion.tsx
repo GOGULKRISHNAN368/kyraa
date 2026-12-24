@@ -1,21 +1,24 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import { interleaveProductsByCategory, useHomepageCatalog } from '../services/homepageCatalog';
+import { OCCASION_PAGES } from '../data/occasionPages';
 import './ShopByOccasion.css';
 
 interface OccasionCard {
   title: string;
   imageKey: string;
   link: string;
+  shopOccasion: string;
 }
 
 const OCCASIONS: Record<string, OccasionCard> = {
-  suits: { title: 'Celebration Suits', imageKey: 'celebrationSuits', link: '/collection/women/kurta-sets' },
-  bridesmaid: { title: 'The Bridesmaid Collective', imageKey: 'bridesmaidCollective', link: '/wedding' },
-  shades: { title: 'The Shades of Celebration', imageKey: 'shadesOfCelebration', link: '/the-festive-shop' },
-  wedding: { title: 'Wedding', imageKey: 'wedding', link: '/wedding' },
-  reception: { title: 'Reception', imageKey: 'reception', link: '/collection/women/kurtas-sets' },
-  sangeet: { title: 'Sangeet', imageKey: 'sangeet', link: '/collection/women/kurtas-sets' }
+  suits: { title: OCCASION_PAGES['celebration-suits'].title, imageKey: 'celebrationSuits', link: '/occasion/celebration-suits', shopOccasion: OCCASION_PAGES['celebration-suits'].shopOccasion },
+  bridesmaid: { title: OCCASION_PAGES['bridesmaid-collective'].title, imageKey: 'bridesmaidCollective', link: '/occasion/bridesmaid-collective', shopOccasion: OCCASION_PAGES['bridesmaid-collective'].shopOccasion },
+  shades: { title: OCCASION_PAGES['shades-of-celebration'].title, imageKey: 'shadesOfCelebration', link: '/occasion/shades-of-celebration', shopOccasion: OCCASION_PAGES['shades-of-celebration'].shopOccasion },
+  wedding: { title: OCCASION_PAGES.wedding.title, imageKey: 'wedding', link: '/occasion/wedding', shopOccasion: OCCASION_PAGES.wedding.shopOccasion },
+  reception: { title: OCCASION_PAGES.reception.title, imageKey: 'reception', link: '/occasion/reception', shopOccasion: OCCASION_PAGES.reception.shopOccasion },
+  sangeet: { title: OCCASION_PAGES.sangeet.title, imageKey: 'sangeet', link: '/occasion/sangeet', shopOccasion: OCCASION_PAGES.sangeet.shopOccasion }
 };
 
 type OccasionKey = keyof typeof OCCASIONS;
@@ -32,8 +35,9 @@ export const ShopByOccasion: React.FC = () => {
   const usedProductIds = new Set<string>();
   const cards = Object.fromEntries(Object.entries(OCCASIONS).map(([key, occasion], index) => {
     const configuredImage = occasionImages[occasion.imageKey];
-    const configuredProduct = configuredImage && products.find((item) => !usedProductIds.has(item.id) && item.images.includes(configuredImage));
-    const product = configuredProduct || mixedProducts.find((item) => !usedProductIds.has(item.id));
+    const configuredProduct = configuredImage && products.find((item) => !usedProductIds.has(item.id) && item.shopByOccasions?.includes(occasion.shopOccasion) && item.images.includes(configuredImage));
+    const assignedProduct = products.find((item) => !usedProductIds.has(item.id) && item.shopByOccasions?.includes(occasion.shopOccasion));
+    const product = configuredProduct || assignedProduct || mixedProducts.find((item) => !usedProductIds.has(item.id));
     if (product) usedProductIds.add(product.id);
     const image = configuredProduct ? configuredImage : product?.images[0] || '';
     return [key, { ...occasion, image, alt: product?.name || occasion.title }];
@@ -43,10 +47,10 @@ export const ShopByOccasion: React.FC = () => {
   const renderTile = (key: OccasionKey, width: number) => {
     const card = cards[key];
     return (
-      <a key={key} href={card.link} className={`occasion-tile occasion-tile-${key}`}>
+      <Link key={key} to={card.link} className={`occasion-tile occasion-tile-${key}`}>
         <img src={resolveImage(card.image, width)} alt={card.alt} onError={fallbackBrokenImage} loading="lazy" decoding="async" />
         <span className="occasion-tile-label">{card.title}</span>
-      </a>
+      </Link>
     );
   };
 

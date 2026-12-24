@@ -129,6 +129,7 @@ export interface AdminProduct {
   shippingPolicy: string[];
   availability: 'Ready to Ship' | 'Made to Order' | 'Out of Stock' | string;
   occasion?: string;
+  shopByOccasions?: string[];
   stock?: number;
   badge?: string;
   tag?: string;

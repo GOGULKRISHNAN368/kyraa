@@ -37,6 +37,7 @@ export interface Product {
   fit: string;
   availability: 'In Stock' | 'Ready to Ship' | 'Made to Order';
   occasion: 'Wedding' | 'Reception' | 'Sangeet' | 'Festive' | 'Evening' | 'Cocktail' | 'Casual';
+  shopByOccasions?: string[];
   tag?: 'BESTSELLER' | 'NEW ARRIVAL' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION' | string;
   stock?: number;
   sizeStock?: { size: string; stock: number; defaultStock?: boolean }[];

@@ -21,8 +21,8 @@ import { BannerFormModal } from '../components/BannerFormModal';
 import { DeleteBannerModal } from '../components/DeleteBannerModal';
 
 const OCCASION_FIELDS = [
-  ['celebrationSuits', 'Celebration Suits'], ['bridesmaidCollective', 'The Bridesmaid Collective'],
-  ['shadesOfCelebration', 'The Shades of Celebration'], ['wedding', 'Wedding'], ['reception', 'Reception'], ['sangeet', 'Sangeet']
+  ['celebrationSuits', 'Celebration Suits', 'celebration-suits'], ['bridesmaidCollective', 'The Bridesmaid Collective', 'bridesmaid-collective'],
+  ['shadesOfCelebration', 'The Shades of Celebration', 'shades-of-celebration'], ['wedding', 'Wedding', 'wedding'], ['reception', 'Reception', 'reception'], ['sangeet', 'Sangeet', 'sangeet']
 ] as const;
 
 export const BannersPage: React.FC = () => {
@@ -32,7 +32,7 @@ export const BannersPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [occasionImages, setOccasionImages] = useState<Record<string, string>>({});
-  const [occasionOptions, setOccasionOptions] = useState<Array<{ url: string; label: string }>>([]);
+  const [occasionOptions, setOccasionOptions] = useState<Record<string, Array<{ url: string; label: string }>>>({});
   const [savingOccasions, setSavingOccasions] = useState(false);
 
   // Modals
@@ -63,11 +63,19 @@ export const BannersPage: React.FC = () => {
       if (!settingsResponse.ok || !productsResponse.ok) return;
       const [settingsJson, productsJson] = await Promise.all([settingsResponse.json(), productsResponse.json()]);
       setOccasionImages(settingsJson.data?.occasionImages || {});
-      const options = (productsJson.data || []).flatMap((product: any) => (product.images || []).map((image: any, index: number) => {
-        const url = typeof image === 'string' ? image : image?.url;
-        return url ? { url, label: `${product.name || 'Product'}${index ? ` — image ${index + 1}` : ''}` } : null;
-      }).filter(Boolean));
-      setOccasionOptions(options);
+      const optionsByOccasion: Record<string, Array<{ url: string; label: string }>> = {};
+      OCCASION_FIELDS.forEach(([, , occasionId]) => { optionsByOccasion[occasionId] = []; });
+      (productsJson.data || []).forEach((product: any) => {
+        const assigned = Array.isArray(product.shopByOccasions) ? product.shopByOccasions : [];
+        assigned.forEach((occasionId: string) => {
+          if (!optionsByOccasion[occasionId]) return;
+          (product.images || []).forEach((image: any, index: number) => {
+            const url = typeof image === 'string' ? image : image?.url;
+            if (url) optionsByOccasion[occasionId].push({ url, label: `${product.name || 'Product'}${index ? ` - image ${index + 1}` : ''}` });
+          });
+        });
+      });
+      setOccasionOptions(optionsByOccasion);
     }).catch((error) => console.error('Failed to load occasion images:', error));
   }, []);
 
@@ -180,16 +188,18 @@ export const BannersPage: React.FC = () => {
       <section className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="text-base font-semibold text-gray-900">Shop By Occasion Images</h2>
-          <p className="text-xs text-gray-500 mt-1">Choose a product image for an occasion card, or leave it automatic to use a mixed active product.</p>
+          <p className="text-xs text-gray-500 mt-1">Choose an image from a dress assigned to that occasion, or use its assigned product image automatically.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {OCCASION_FIELDS.map(([key, label]) => (
+          {OCCASION_FIELDS.map(([key, label, occasionId]) => (
             <label key={key} className="block text-xs font-medium text-gray-700">
               {label}
               <select value={occasionImages[key] || ''} onChange={(event) => setOccasionImages((current) => ({ ...current, [key]: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-                <option value="">Automatic product image</option>
-                {occasionOptions.map((option, index) => <option key={`${option.url}-${index}`} value={option.url}>{option.label}</option>)}
+                <option value="">Use assigned product image</option>
+                {occasionImages[key] && !(occasionOptions[occasionId] || []).some((option) => option.url === occasionImages[key]) && <option value={occasionImages[key]}>Previously saved image (not assigned)</option>}
+                {(occasionOptions[occasionId] || []).map((option, index) => <option key={`${option.url}-${index}`} value={option.url}>{option.label}</option>)}
               </select>
+              {!(occasionOptions[occasionId] || []).length && <span className="mt-1 block text-[11px] text-amber-700">Assign a dress to this occasion in Products first.</span>}
             </label>
           ))}
         </div>

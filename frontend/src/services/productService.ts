@@ -11,6 +11,7 @@ export interface ProductFilterParams {
   colour?: string;
   fabric?: string;
   occasion?: string;
+  shopOccasion?: string;
   availability?: string;
   discount?: number;
   sort?: string;
@@ -110,6 +111,7 @@ export function normalizeProduct(doc: any): Product {
     colours,
     fabric: doc.fabric || specs.find((s: any) => s.label.toLowerCase().includes('fabric'))?.value || 'Handloom Silk',
     occasion: doc.occasion || 'Festive',
+    shopByOccasions: Array.isArray(doc.shopByOccasions) ? doc.shopByOccasions : [],
     stock: doc.stock ?? 20,
     sizeStock: Array.isArray(doc.sizeStock) && doc.sizeStock.length
       ? doc.sizeStock.map((entry: any) => ({ size: String(entry.size), stock: Number(entry.stock || 0), defaultStock: Boolean(entry.defaultStock) }))

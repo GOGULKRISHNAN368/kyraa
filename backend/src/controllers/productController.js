@@ -50,6 +50,7 @@ exports.getProducts = async (req, res, next) => {
       colour,
       fabric,
       occasion,
+      shopOccasion,
       availability,
       discount,
       search,
@@ -124,6 +125,10 @@ exports.getProducts = async (req, res, next) => {
     if (occasion) {
       const occArray = Array.isArray(occasion) ? occasion : occasion.split(',').map((o) => o.trim());
       query.occasion = { $in: occArray };
+    }
+    if (shopOccasion) {
+      const occasionArray = Array.isArray(shopOccasion) ? shopOccasion : shopOccasion.split(',').map((value) => value.trim());
+      query.shopByOccasions = { $in: occasionArray };
     }
 
     // Availability

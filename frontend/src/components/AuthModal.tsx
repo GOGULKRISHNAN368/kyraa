@@ -4,7 +4,6 @@ import { ArrowLeft, LoaderCircle, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { useCart } from '../context/CartContext';
 import { apiUrl } from '../services/apiConfig';
 import { authApi } from '../services/checkoutService';
 
@@ -88,7 +87,6 @@ const GoogleGlyph = () => <svg className="kyraa-google-glyph" viewBox="0 0 48 48
 export const AuthModal: React.FC = () => {
   const { isOpen, returnTo, closeAuthModal } = useAuthModal();
   const { verifyEmailCode, googleLogin } = useAuth();
-  const { items, syncCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -113,11 +111,10 @@ export const AuthModal: React.FC = () => {
   const [photoIndex, setPhotoIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const finishAuth = useCallback(async () => {
-    await syncCart(items);
     const destination = validReturn(returnTo) || (location.pathname.startsWith('/checkout/') ? location.pathname : null);
     closeAuthModal();
     if (destination) navigate(destination);
-  }, [closeAuthModal, items, location.pathname, navigate, returnTo, syncCart]);
+  }, [closeAuthModal, location.pathname, navigate, returnTo]);
 
   useEffect(() => {
     if (!isOpen) return;

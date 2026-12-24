@@ -1,13 +1,7 @@
-const configuredApiUrl = (
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? '/api' : 'https://kyraa-backend.onrender.com')
-).trim().replace(/\/+$/, '');
-
-// Vercel users sometimes enter only the Render origin. This app's API routes
-// are mounted under /api, so normalize both origin-only and already-prefixed URLs.
-const apiOriginOrPath = configuredApiUrl.replace(/(?:\/api)+$/i, '');
-export const API_BASE_URL = `${apiOriginOrPath}/api` || '/api';
+// Use the same-origin proxy in every environment. Vite proxies /api locally;
+// Vercel proxies /api to Render. This keeps the session cookie first-party so
+// OTP, favorites, bag, profile, and checkout all observe the same login.
+export const API_BASE_URL = '/api';
 
 export const apiUrl = (path: string): URL =>
   API_BASE_URL.startsWith('/')

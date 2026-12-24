@@ -255,6 +255,7 @@ const ProductSchema = new mongoose.Schema(
       default: 'Festive',
       index: true
     },
+    shopByOccasions: { type: [{ type: String, trim: true, maxlength: 80 }], default: [], index: true },
     stock: {
       type: Number,
       default: 20,

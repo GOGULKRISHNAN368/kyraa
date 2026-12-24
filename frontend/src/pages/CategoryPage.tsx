@@ -25,37 +25,44 @@ import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
 import { useTouchLayout } from '../hooks/useTouchAutoSlide';
 import { productPagePath } from '../utils/productRoute';
+import { OCCASION_PAGES } from '../data/occasionPages';
 
 type SortOption = 'recommended' | 'newest' | 'price-low' | 'price-high' | 'bestselling';
 
-export const CategoryPage: React.FC = () => {
+export const CategoryPage: React.FC<{ occasionPage?: boolean }> = ({ occasionPage = false }) => {
   const touchLayout = useTouchLayout();
-  const { category = 'lehengas' } = useParams<{ category: string }>();
+  const { category = 'lehengas', occasion } = useParams<{ category: string; occasion?: string }>();
   const navigate = useNavigate();
   const { categories } = useHomepageCatalog();
+  const occasionDetails = occasionPage && occasion ? OCCASION_PAGES[occasion as keyof typeof OCCASION_PAGES] : undefined;
 
   // Category Metadata
   const currentCategory = useMemo(() => {
+    if (occasionDetails) return { slug: occasion || '', title: occasionDetails.title, description: '' };
     const meta = categories.find((item) => item.slug === category);
     return { slug: category, title: meta?.name || meta?.title || category.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()), description: meta?.description || '' };
-  }, [category, categories]);
+  }, [category, categories, occasion, occasionDetails]);
 
   const [rawProducts, setRawProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
 
   // Sync with MongoDB backend API
   React.useEffect(() => {
     let isMounted = true;
     setRawProducts([]);
-    const request = currentCategory.slug === 'sale'
+    setProductsLoading(true);
+    const request = occasionDetails
+      ? productService.getProducts({ shopOccasion: occasionDetails.shopOccasion, limit: 200 })
+      : currentCategory.slug === 'sale'
       ? productService.getProducts({ discount: 1, limit: 200 })
       : productService.getProducts({ category: currentCategory.slug });
     request.then((items) => {
       if (isMounted) setRawProducts(items);
-    });
+    }).finally(() => { if (isMounted) setProductsLoading(false); });
     return () => {
       isMounted = false;
     };
-  }, [currentCategory.slug]);
+  }, [currentCategory.slug, occasionDetails]);
 
   // Filters State
   const [selectedSizes, setSelectedSizes] = useState<ProductSize[]>([]);
@@ -569,7 +576,11 @@ export const CategoryPage: React.FC = () => {
 
             {/* ----------------- EDITORIAL PRODUCT GRID ----------------- */}
             <div className="flex-1">
-              {filteredProducts.length === 0 ? (
+              {productsLoading ? (
+                <div className={`grid grid-cols-2 ${gridCols === 3 ? 'md:grid-cols-3' : desktopFilterVisible ? 'md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4' : 'md:grid-cols-3 xl:grid-cols-4'} gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10`} role="status" aria-label="Loading garments">
+                  {Array.from({ length: 8 }, (_, index) => <div key={index} className="animate-pulse"><div className="aspect-[1/1.45] rounded-xs bg-gray-100" /><div className="mt-3 h-3 w-3/4 rounded bg-gray-100" /><div className="mt-2 h-3 w-1/2 rounded bg-gray-100" /></div>)}
+                </div>
+              ) : filteredProducts.length === 0 ? (
                 <div className="text-center py-20 bg-gray-50 rounded-sm">
                   <p className="text-sm text-gray-500 font-light">{rawProducts.length === 0 ? 'New styles are coming soon.' : 'No garments match your selected filters.'}</p>
                   <button

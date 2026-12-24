@@ -9,6 +9,7 @@ import { X, ChevronRight, User, ShoppingBag, Heart, Home, MapPin, Phone, HelpCir
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const { categories, products } = useHomepageCatalog();
   const location = useLocation();
   const { totalCount, openCart } = useCart();
@@ -55,7 +56,7 @@ export const HeaderMobile: React.FC = () => {
         </div>
 
         {/* Horizontal Category Switcher Strip */}
-        <div className="mobile-category-navigation overflow-x-auto scrollbar-none border-t border-gray-100 px-2 bg-white">
+        <div className={`mobile-category-navigation overflow-x-auto scrollbar-none border-t border-gray-100 px-2 bg-white ${searchOverlayOpen ? 'hidden' : ''}`}>
           <ul className="mx-auto flex w-max min-w-full items-center text-xs font-normal text-[#333333] whitespace-nowrap" style={{ justifyContent: 'safe center' }}>
             {categories.map((cat) => {
               const isActive = location.pathname.includes(cat.slug);
@@ -84,7 +85,7 @@ export const HeaderMobile: React.FC = () => {
 
         {/* Mobile Search Bar */}
         <div className="px-3 pb-2 pt-1 border-b border-gray-100">
-          <ProductSearchBox mobile />
+          <ProductSearchBox mobile onOverlayChange={setSearchOverlayOpen} />
         </div>
       </header>
 

@@ -9,6 +9,7 @@ import { ProductSearchBox } from './common/ProductSearchBox';
 
 export const HeaderDesktop: React.FC = () => {
   const [accountOpen, setAccountOpen] = useState(false);
+  const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const { totalCount, openCart } = useCart();
   const { user, logout } = useAuth();
   const { openAuthModal } = useAuthModal();
@@ -25,7 +26,7 @@ export const HeaderDesktop: React.FC = () => {
       <div className="wrapperContainer relative flex items-center justify-between h-[64px]">
         {/* Center: Search input */}
         <div className="absolute left-1/2 w-[min(560px,calc(100%-560px))] -translate-x-1/2">
-          <ProductSearchBox />
+          <ProductSearchBox onOverlayChange={setSearchOverlayOpen} />
         </div>
 
         {/* Right: Actions */}
@@ -102,7 +103,7 @@ export const HeaderDesktop: React.FC = () => {
       </div>
 
       {/* Primary Category Navigation Bar */}
-      <nav className="border-t border-gray-100 relative">
+      <nav className={`border-t border-gray-100 relative ${searchOverlayOpen ? 'hidden' : ''}`}>
         <div className="primary-category-navigation wrapperContainer overflow-x-auto scrollbar-none px-4">
           <ul className="mx-auto flex w-max min-w-full flex-nowrap items-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal py-2" style={{ justifyContent: 'safe center' }}>
             {primaryNav.map((nav, idx) => (

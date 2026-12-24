@@ -52,7 +52,12 @@ const verifyGoogleCredential = async (credential) => {
 };
 
 const cookieOptions = () => {
-  const sameSite = (process.env.COOKIE_SAME_SITE || 'lax').toLowerCase();
+  // The storefront and API are on different origins in production (Vercel + Render).
+  // Lax cookies are omitted from those credentialed fetches, so keep the session
+  // available to /auth/me, bag, favorites, and checkout requests.
+  const sameSite = process.env.NODE_ENV === 'production'
+    ? 'none'
+    : (process.env.COOKIE_SAME_SITE || 'lax').toLowerCase();
   if (!['lax', 'strict', 'none'].includes(sameSite)) {
     const error = new Error('COOKIE_SAME_SITE must be lax, strict, or none.');
     error.statusCode = 503;
