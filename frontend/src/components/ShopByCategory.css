@@ -14,10 +14,10 @@
 @media (max-width: 639px) {
   .shop-category-container { width: 100%; padding-inline: 16px; }
   .shop-category-cards {
-    display: flex; justify-content: center; gap: 14px; padding: 0; overflow: visible;
+    display: grid; grid-template-columns: repeat(var(--shop-category-count, 4), minmax(0, 1fr)); gap: 8px; padding: 0; overflow: visible;
   }
   .shop-category-card, .shop-category-skeleton {
-    flex: 0 0 calc((100% - 14px) / 2); width: calc((100% - 14px) / 2); max-width: 170px;
+    width: 100%; min-width: 0; max-width: 88px; justify-self: center;
   }
   .shop-category-image { aspect-ratio: 1 / 1.38; }
   .shop-category-image img { object-position: center top; }

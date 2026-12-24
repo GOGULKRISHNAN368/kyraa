@@ -22,7 +22,7 @@ export const ShopByCategory: React.FC = () => {
             {Array.from({ length: 4 }, (_, index) => <div key={index} className="shop-category-skeleton" />)}
           </div>
         ) : categories.length ? (
-          <div className="shop-category-cards">
+          <div className="shop-category-cards" style={{ '--shop-category-count': categories.length } as React.CSSProperties}>
             {categories.map((category, index) => {
               const title = category.name || category.title || category.slug;
               return (
