@@ -202,7 +202,7 @@ export const NewArrivals: React.FC = () => {
           {/* Horizontally Scrollable 3D Track with Gentle Easing */}
           <div
             ref={scrollRef}
-            className="mobile-single-card-track flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
+            className="mobile-single-card-track mobile-new-arrivals-track flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {displayItems.map((item, idx) => {

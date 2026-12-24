@@ -133,7 +133,7 @@ export const BestSellers: React.FC = () => {
           {/* Scrollable Track */}
           <div
             ref={scrollContainerRef}
-            className="mobile-single-card-track flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
+            className="mobile-single-card-track mobile-best-sellers-track flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
           >
             {displayProducts.map((product, idx) => {
 
