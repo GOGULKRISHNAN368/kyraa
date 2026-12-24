@@ -178,6 +178,7 @@ export const NewArrivals: React.FC = () => {
             onClick={() => handleScroll('left')}
             aria-label="Previous dresses"
             disabled={!canScrollLeft}
+            style={touchLayout ? { display: 'none' } : undefined}
             className={`mobile-carousel-arrow w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -left-2 sm:-left-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollLeft ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
@@ -190,6 +191,7 @@ export const NewArrivals: React.FC = () => {
             onClick={() => handleScroll('right')}
             aria-label="Next dresses"
             disabled={!canScrollRight}
+            style={touchLayout ? { display: 'none' } : undefined}
             className={`mobile-carousel-arrow w-10 h-10 rounded-full bg-white shadow-xl text-gray-800 hover:text-black hover:bg-gray-50 flex items-center justify-center absolute -right-2 sm:-right-4 top-[35%] -translate-y-1/2 z-30 transition-all duration-300 cursor-pointer border border-gray-200 active:scale-90 ${
               canScrollRight ? 'opacity-100 hover:scale-110' : 'opacity-30 cursor-not-allowed'
             }`}
@@ -200,7 +202,7 @@ export const NewArrivals: React.FC = () => {
           {/* Horizontally Scrollable 3D Track with Gentle Easing */}
           <div
             ref={scrollRef}
-            className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
+            className="mobile-single-card-track flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {displayItems.map((item, idx) => {
@@ -211,7 +213,7 @@ export const NewArrivals: React.FC = () => {
                 <div
                   key={item.id}
                   ref={(el) => { cardRefs.current[idx] = el; }}
-                  className="group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col cursor-pointer select-none transition-transform duration-700 cubic-bezier(0.16,1,0.3,1) will-change-transform"
+                  className="mobile-touch-product-slide group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col cursor-pointer select-none transition-transform duration-700 cubic-bezier(0.16,1,0.3,1) will-change-transform"
                   style={
                     isHovered
                       ? {

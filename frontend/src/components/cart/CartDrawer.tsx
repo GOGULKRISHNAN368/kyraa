@@ -4,6 +4,18 @@ import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucid
 import { useCart } from '../../context/CartContext';
 import { Link } from 'react-router-dom';
 
+const recoverCartThumbnail = (event: React.SyntheticEvent<HTMLImageElement>, images: string[]) => {
+  const image = event.currentTarget;
+  const candidates = images.filter(Boolean);
+  const nextIndex = Number(image.dataset.fallbackIndex || 0) + 1;
+  if (nextIndex < candidates.length) {
+    image.dataset.fallbackIndex = String(nextIndex);
+    image.src = resolveImage(candidates[nextIndex]);
+    return;
+  }
+  fallbackBrokenImage(event);
+};
+
 export const CartDrawer: React.FC = () => {
   const { items, isCartOpen, closeCart, removeFromCart, updateQuantity, subtotal, totalCount, cartError, clearCartError, isUpdating } = useCart();
 
@@ -97,7 +109,7 @@ export const CartDrawer: React.FC = () => {
                 >
                   <img
                     src={resolveImage(item.product.images[0])}
-                    onError={fallbackBrokenImage}
+                    onError={(event) => recoverCartThumbnail(event, item.product.images)}
                     alt={item.product.name}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />

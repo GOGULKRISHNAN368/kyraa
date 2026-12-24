@@ -113,6 +113,7 @@ export const BestSellers: React.FC = () => {
             onClick={() => scroll('left')}
             aria-label="Previous best sellers"
             title="Previous"
+            style={touchLayout ? { display: 'none' } : undefined}
             className="mobile-carousel-arrow absolute -left-3 sm:-left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -123,6 +124,7 @@ export const BestSellers: React.FC = () => {
             onClick={() => scroll('right')}
             aria-label="Next best sellers"
             title="Next"
+            style={touchLayout ? { display: 'none' } : undefined}
             className="mobile-carousel-arrow absolute -right-3 sm:-right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-gray-800 shadow-[0_4px_14px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer active:scale-95 hover:scale-105"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -131,7 +133,7 @@ export const BestSellers: React.FC = () => {
           {/* Scrollable Track */}
           <div
             ref={scrollContainerRef}
-            className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
+            className="mobile-single-card-track flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto scrollbar-none scroll-smooth pb-4 px-1"
           >
             {displayProducts.map((product, idx) => {
 
@@ -140,7 +142,7 @@ export const BestSellers: React.FC = () => {
                   key={product.id}
                   onClick={() => setSelectedProduct(product)}
                   onMouseEnter={() => revealHoverImage(product.id)}
-                  className="group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
+                  className="mobile-touch-product-slide group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
                 >
                   {/* Image Container with Fabric Detail Hover Swap */}
                   <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-lg transition-all duration-500">
