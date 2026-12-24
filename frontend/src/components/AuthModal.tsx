@@ -196,22 +196,12 @@ export const AuthModal: React.FC = () => {
   useEffect(() => {
     if (!isOpen || step !== 'email') return;
     const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const clientId = rawClientId?.trim() || '';
-    googleClientId.current = clientId;
+    let clientId = rawClientId?.trim() || '';
+    if (/^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) clientId = '';
+    googleClientId.current = '';
     setGoogleState('loading');
     setGoogleMessage('');
     setGoogleDiagnostic('');
-    if (!clientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) {
-      if (import.meta.env.DEV) {
-        console.groupCollapsed('Kyraa Google sign-in');
-        console.error('step (b) no_client_id');
-        console.groupEnd();
-      }
-      setGoogleState('failed');
-      setGoogleDiagnostic('no_client_id');
-      setGoogleMessage('Google sign-in is not configured in this storefront. Please use email.');
-      return;
-    }
 
     let active = true;
     googleSucceeded.current = false;
@@ -239,11 +229,13 @@ export const AuthModal: React.FC = () => {
       }).finally(() => setBusy(false));
     };
     let setupStage: 'script' | 'status' | 'initialize' = 'script';
-    void loadGoogleScript().then(() => {
-      setupStage = 'status';
-      return fetch(`${API_BASE_URL}/auth/google/status?clientId=${encodeURIComponent(clientId)}`, { headers: { Accept: 'application/json' } });
-    })
-      .then(async (response) => {
+    const clientIdQuery = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
+    void Promise.all([
+      loadGoogleScript(),
+      fetch(`${API_BASE_URL}/auth/google/status${clientIdQuery}`, { headers: { Accept: 'application/json' } })
+    ])
+      .then(async ([, response]) => {
+        setupStage = 'status';
         if (!response.ok) throw new Error(`Google status request returned HTTP ${response.status}`);
         const status = await response.json();
         if (!status.configured) {
@@ -251,6 +243,10 @@ export const AuthModal: React.FC = () => {
           throw new Error('google-backend-not-configured');
         }
         if (status.matchesClientId === false) throw new Error('google-client-id-mismatch');
+        if (!clientId) clientId = String(status.clientId || '').trim();
+        if (!clientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) throw new Error('google-client-id-unavailable');
+        googleClientId.current = clientId;
+        return status;
       }).then(() => {
         if (!active) return;
         setupStage = 'initialize';
@@ -293,7 +289,7 @@ export const AuthModal: React.FC = () => {
           setGoogleDiagnostic(diagnostic);
           setGoogleMessage(isMismatch
             ? 'Google sign-in is not configured consistently. Please use email or contact support.'
-            : isServerConfig
+            : isServerConfig || reason === 'google-client-id-unavailable'
               ? 'Google sign-in is not configured on the server. Please use email.'
               : setupStage === 'script'
                 ? /timed out/i.test(reason)

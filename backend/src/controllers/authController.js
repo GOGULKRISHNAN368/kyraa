@@ -304,6 +304,10 @@ exports.googleStatus = (req, res) => {
   const matchesClientId = frontendClientId ? frontendClientId === GOOGLE_CLIENT_ID : undefined;
   return res.status(200).json({
     configured,
+    // OAuth client IDs are public browser configuration, not credentials.
+    // Returning the backend's value lets the storefront use the same ID when
+    // a Vite build-time variable was omitted from the Vercel project.
+    ...(configured ? { clientId: GOOGLE_CLIENT_ID } : {}),
     code: !configured ? 'not_configured' : matchesClientId === false ? 'client_id_mismatch' : 'configured',
     ...(frontendClientId ? { matchesClientId } : {})
   });

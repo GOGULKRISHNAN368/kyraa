@@ -13,7 +13,7 @@ import {
   ExternalLink,
   CheckCircle2
 } from 'lucide-react';
-import { adminCategoryService } from '../services/api';
+import { adminCategoryService, adminProductService } from '../services/api';
 import { AdminCategory } from '../types';
 import { adminFetch, API_BASE_URL, STORE_URL } from '../services/adminApi';
 
@@ -23,10 +23,41 @@ export const DashboardPage: React.FC = () => {
   const [stats, setStats] = useState({ categories: 0, activeCategories: 0, products: 0, activeProducts: 0, users: 0, orders: 0, paidOrderTotal: 0 });
 
   useEffect(() => {
-    Promise.all([
-      adminCategoryService.getCategories(),
-      adminFetch(`${API_BASE_URL}/admin/stats`).then(async (response) => { const json = await response.json(); if (!response.ok) throw new Error(json.error || 'Could not load dashboard stats'); return json.data; })
-    ]).then(([nextCategories, nextStats]) => { setCategories(nextCategories); setStats(nextStats); }).catch(console.error).finally(() => setIsLoading(false));
+    let active = true;
+    const loadDashboard = async () => {
+      const [categoriesResult, statsResult, productsResult] = await Promise.allSettled([
+        adminCategoryService.getCategories(),
+        adminFetch(`${API_BASE_URL}/admin/stats`).then(async (response) => {
+          const json = await response.json();
+          if (!response.ok) throw new Error(json.error || `Could not load dashboard stats (${response.status})`);
+          return json.data;
+        }),
+        adminProductService.getProducts({ limit: 1 })
+      ]);
+      if (!active) return;
+
+      const nextCategories = categoriesResult.status === 'fulfilled' ? categoriesResult.value : [];
+      if (categoriesResult.status === 'rejected') console.error('[Admin dashboard] Categories could not be loaded:', categoriesResult.reason);
+      setCategories(nextCategories);
+
+      if (statsResult.status === 'fulfilled') {
+        setStats(statsResult.value);
+      } else {
+        console.error('[Admin dashboard] Summary stats could not be loaded:', statsResult.reason);
+        const productStats = productsResult.status === 'fulfilled' ? productsResult.value.stats : undefined;
+        setStats((current) => ({
+          ...current,
+          categories: nextCategories.length,
+          activeCategories: nextCategories.filter((category) => category.isActive).length,
+          products: Number(productStats?.totalProducts) || 0,
+          activeProducts: Number(productStats?.active) || 0
+        }));
+      }
+      if (productsResult.status === 'rejected') console.error('[Admin dashboard] Product counts could not be loaded:', productsResult.reason);
+      setIsLoading(false);
+    };
+    void loadDashboard();
+    return () => { active = false; };
   }, []);
 
   const activeCategoriesCount = stats.activeCategories || categories.filter((c) => c.isActive).length;
