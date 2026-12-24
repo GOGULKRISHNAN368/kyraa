@@ -5,7 +5,7 @@ import { ProductSearchBox } from './common/ProductSearchBox';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { X, ChevronRight, User, ShoppingBag, Heart, MapPin, Phone, HelpCircle, Menu } from 'lucide-react';
+import { X, ChevronRight, User, ShoppingBag, Heart, Home, MapPin, Phone, HelpCircle, Menu } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -32,6 +32,9 @@ export const HeaderMobile: React.FC = () => {
 
           {/* Right: Wishlist + Bag */}
           <div className="flex items-center gap-x-3.5">
+            <Link to="/" className="block text-gray-700 hover:text-black" title="Home" aria-label="Home">
+              <Home className="w-5 h-5 stroke-[1.6]" />
+            </Link>
             <Link to="/favorites" className="block relative text-gray-700 hover:text-black" title="Wishlist">
               <Heart className="w-5 h-5 stroke-[1.6]" />
             </Link>

@@ -24,12 +24,8 @@ export const NewArrivals: React.FC = () => {
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [displayItems, setDisplayItems] = useState(items);
-  useEffect(() => setDisplayItems(items), [products]);
-  const advanceItem = useCallback(() => {
-    setDisplayItems((current) => current.length > 1 ? [...current.slice(1), current[0]] : current);
-  }, []);
-  const touchLayout = useTouchAutoSlide(scrollRef, displayItems.length, advanceItem, displayItems.length > 1);
+  const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true);
+  const displayItems = touchLayout ? [...items, ...items, ...items] : items;
   const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
@@ -53,7 +49,7 @@ export const NewArrivals: React.FC = () => {
       if (!card) return;
 
       // Don't override tilt if actively hovered by cursor on desktop
-      if (hoveredCardId === items[idx]?.id) {
+      if (hoveredCardId === displayItems[idx]?.id) {
         return;
       }
 
@@ -74,7 +70,7 @@ export const NewArrivals: React.FC = () => {
     const { scrollLeft, scrollWidth, clientWidth } = container;
     setCanScrollLeft(scrollLeft > 15);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
-  }, [hoveredCardId, items]);
+  }, [displayItems, hoveredCardId]);
 
   useEffect(() => {
     requestAnimationFrame(update3DTransforms);
@@ -211,7 +207,7 @@ export const NewArrivals: React.FC = () => {
 
               return (
                 <div
-                  key={item.id}
+                  key={`${item.id}-${idx}`}
                   ref={(el) => { cardRefs.current[idx] = el; }}
                   className="mobile-touch-product-slide group flex-none w-[220px] sm:w-[245px] md:w-[260px] lg:w-[252px] xl:w-[262px] flex flex-col cursor-pointer select-none transition-transform duration-700 cubic-bezier(0.16,1,0.3,1) will-change-transform"
                   style={

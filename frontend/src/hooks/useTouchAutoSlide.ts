@@ -17,25 +17,36 @@ export function useTouchLayout() {
 export function useTouchAutoSlide<T extends HTMLElement>(
   trackRef: RefObject<T | null>,
   itemCount: number,
-  onAdvance: () => void,
-  enabled = true
+  onAdvance: (() => void) | undefined,
+  enabled = true,
+  seamlessLoop = false
 ) {
   const touchLayout = useTouchLayout();
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!enabled || !touchLayout || itemCount < 2 || !track) return;
+    if (!enabled || !touchLayout || itemCount < 2 || !track || (seamlessLoop && track.children.length < itemCount * 3)) return;
 
     let timer = 0;
     let settleTimer = 0;
     let frame = 0;
     let disposed = false;
     let pauseUntil = 0;
+    const loopStart = seamlessLoop
+      ? ((track.children[itemCount] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft)
+      : 0;
     const firstStep = () => {
       const first = track.children[0] as HTMLElement | undefined;
       const second = track.children[1] as HTMLElement | undefined;
       return first && second ? second.offsetLeft - first.offsetLeft : 0;
     };
+    const normalizeLoopOffset = () => {
+      if (!seamlessLoop || loopStart <= 0) return;
+      const relative = track.scrollLeft - loopStart;
+      const normalized = ((relative % loopStart) + loopStart) % loopStart;
+      track.scrollLeft = loopStart + normalized;
+    };
+    if (seamlessLoop) track.scrollLeft = loopStart;
     const schedule = (delay = 3000) => {
       window.clearTimeout(timer);
       if (disposed) return;
@@ -56,8 +67,11 @@ export function useTouchAutoSlide<T extends HTMLElement>(
             frame = window.requestAnimationFrame(animate);
             return;
           }
-          onAdvance();
-          window.setTimeout(() => { if (!disposed) track.scrollLeft = 0; }, 40);
+          if (seamlessLoop) normalizeLoopOffset();
+          else {
+            onAdvance?.();
+            window.setTimeout(() => { if (!disposed) track.scrollLeft = 0; }, 40);
+          }
           schedule();
         };
         frame = window.requestAnimationFrame(animate);
@@ -72,9 +86,12 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => {
         const step = firstStep();
-        const advancedBySwipe = step > 0 ? Math.round(track.scrollLeft / step) : 0;
-        for (let index = 0; index < Math.max(0, Math.min(advancedBySwipe, itemCount)); index += 1) onAdvance();
-        if (advancedBySwipe > 0) track.scrollLeft = 0;
+        if (seamlessLoop) normalizeLoopOffset();
+        else {
+          const advancedBySwipe = step > 0 ? Math.round(track.scrollLeft / step) : 0;
+          for (let index = 0; index < Math.max(0, Math.min(advancedBySwipe, itemCount)); index += 1) onAdvance?.();
+          if (advancedBySwipe > 0) track.scrollLeft = 0;
+        }
         schedule(Math.max(100, pauseUntil - performance.now()));
       }, 120);
     };
@@ -92,7 +109,7 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       track.removeEventListener('pointerup', resume);
       track.removeEventListener('pointercancel', resume);
     };
-  }, [enabled, itemCount, onAdvance, touchLayout, trackRef]);
+  }, [enabled, itemCount, onAdvance, seamlessLoop, touchLayout, trackRef]);
 
   return touchLayout;
 }

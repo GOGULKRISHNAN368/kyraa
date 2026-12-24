@@ -48,32 +48,6 @@ const fromServerBag = (bag: BagSummary): CartItem[] =>
     };
   });
 
-const readGuestBag = (): CartItem[] => {
-  try {
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
-    if (!saved) return [];
-    const parsed: unknown = JSON.parse(saved);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is CartItem =>
-      Boolean(
-        item &&
-        typeof item.id === 'string' &&
-        item.product &&
-        typeof item.product.id === 'string' &&
-        typeof item.product.name === 'string' &&
-        typeof item.selectedSize === 'string' &&
-        item.selectedColor &&
-        typeof item.selectedColor.name === 'string' &&
-        Number.isInteger(item.quantity) &&
-        item.quantity > 0
-      )
-    );
-  } catch (error) {
-    console.error('[Bag] Could not restore the guest bag:', error);
-    return [];
-  }
-};
-
 const getLocalItemId = (product: Product, size: ProductSize, color: ProductColor) =>
   `${product.id}-${size}-${color.name}`;
 
@@ -86,23 +60,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const syncPromiseRef = useRef<Promise<void> | null>(null);
+  const guestItemsRef = useRef<CartItem[]>([]);
 
   useEffect(() => {
-    setItems(readGuestBag());
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (error) {
+      console.warn('[Bag] Could not clear the previous guest bag from this browser:', error);
+    }
+    setItems([]);
     setStorageLoaded(true);
   }, []);
+
+  useEffect(() => {
+    if (storageLoaded && !user) guestItemsRef.current = items;
+  }, [items, storageLoaded, user]);
 
   const syncCart = useCallback((guestItems?: CartItem[]) => {
     if (syncPromiseRef.current) return syncPromiseRef.current;
     const operation = (async () => {
       setIsSyncing(true);
       try {
-        const savedGuestItems = guestItems || readGuestBag();
+        const savedGuestItems = guestItems || [];
         const bag = savedGuestItems.length
           ? await checkoutApi.mergeBag(savedGuestItems)
           : await checkoutApi.getBag();
         setItems(fromServerBag(bag));
         localStorage.removeItem(CART_STORAGE_KEY);
+        guestItemsRef.current = [];
         setCartError(null);
       } finally {
         setIsSyncing(false);
@@ -118,24 +103,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (!storageLoaded || isAuthLoading) return;
     if (user) {
-      void syncCart().catch((error: unknown) => {
+      void syncCart(guestItemsRef.current).catch((error: unknown) => {
         console.error('[Bag] Could not sync the customer bag:', error);
         setCartError(error instanceof Error ? error.message : 'Your bag could not be synced.');
       });
-    } else {
-      setItems(readGuestBag());
     }
   }, [storageLoaded, isAuthLoading, user, syncCart]);
-
-  useEffect(() => {
-    if (!storageLoaded || user) return;
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    } catch (error) {
-      console.error('[Bag] Could not save the guest bag:', error);
-      setCartError('Your bag could not be saved on this device.');
-    }
-  }, [items, storageLoaded, user]);
 
   const applyBagMutation = useCallback(async (mutation: () => Promise<BagSummary>) => {
     setIsUpdating(true);

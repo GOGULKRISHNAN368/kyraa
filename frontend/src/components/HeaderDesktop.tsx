@@ -4,7 +4,7 @@ import { useHomepageCatalog } from '../services/homepageCatalog';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { MapPin, User, Heart, ShoppingBag, MessageCircle } from 'lucide-react';
+import { MapPin, User, Heart, Home, ShoppingBag, MessageCircle } from 'lucide-react';
 import { ProductSearchBox } from './common/ProductSearchBox';
 
 export const HeaderDesktop: React.FC = () => {
@@ -53,6 +53,16 @@ export const HeaderDesktop: React.FC = () => {
               <button type="button" onClick={() => { setAccountOpen(false); void logout(); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-[#6B1D2F] hover:bg-gray-50">Logout</button>
             </div>}
           </div>
+
+          {/* Home */}
+          <Link
+            to="/"
+            className="text-gray-700 hover:text-black transition-colors"
+            title="Home"
+            aria-label="Home"
+          >
+            <Home className="w-[19px] h-[19px] stroke-[1.6]" />
+          </Link>
 
           {/* Wishlist */}
           <Link

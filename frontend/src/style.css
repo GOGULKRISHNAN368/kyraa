@@ -212,7 +212,7 @@
 @media (max-width:820px), (hover:none), (pointer:coarse){
  .mobile-carousel-arrow{display:none!important}
  .touch-product-gallery-host{border-radius:4px!important}
- .mobile-single-card-track{scroll-snap-type:x mandatory}
+ .mobile-single-card-track{scroll-snap-type:none;scroll-behavior:auto!important}
  .mobile-new-arrivals-track>.mobile-touch-product-slide{box-sizing:border-box;flex:0 0 220px;width:220px;scroll-snap-align:start}
  .mobile-best-sellers-track>.mobile-touch-product-slide{box-sizing:border-box;flex:0 0 170px;width:170px;scroll-snap-align:start}
  .mobile-single-card-track .touch-product-gallery img{object-fit:contain;object-position:center}
