@@ -219,8 +219,6 @@ export const NewArrivals: React.FC = () => {
                     setActiveCard((prev) => (prev === item.id ? null : item.id));
                   }}
                   onMouseEnter={() => revealCardDress(item.id)}
-                  onTouchStart={() => revealCardDress(item.id)}
-                  onFocus={() => revealCardDress(item.id)}
                   onMouseMove={(e) => handleMouseMove(e, item.id)}
                   onMouseLeave={() => {
                     handleMouseLeave();
@@ -234,7 +232,7 @@ export const NewArrivals: React.FC = () => {
                     <img
                       src={resolveImage(item.modelImage, 600)}
                       alt={item.category}
-                      className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${isActive ? 'opacity-0 scale-95' : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'}`}
+                      className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
                     />
@@ -244,15 +242,11 @@ export const NewArrivals: React.FC = () => {
                       <img
                         src={resolveImage(item.dressImage, 600)}
                         alt={`${item.category} gallery image`}
-                        className={`touch-product-desktop-image absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-in-out ${
-                          isActive
-                            ? 'opacity-100 scale-100'
-                            : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
-                        }`}
+                        className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover opacity-0 scale-95 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:scale-100"
                         decoding="async"
                       />
                     )}
-                    <TouchProductGallery images={item.images} alt={item.category} eager={idx === 0} fadeMs={500} />
+                    <TouchProductGallery images={item.images} alt={item.category} eager={idx === 0} fadeMs={500} firstImageOnly />
                     {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}

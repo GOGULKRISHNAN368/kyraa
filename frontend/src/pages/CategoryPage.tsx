@@ -597,8 +597,6 @@ export const CategoryPage: React.FC = () => {
                       <div
                         key={product.id}
                         onMouseEnter={() => revealHoverImage(product.id)}
-                        onTouchStart={() => revealHoverImage(product.id)}
-                        onFocus={() => revealHoverImage(product.id)}
                         className="group flex flex-col cursor-pointer select-none"
                       >
                         {/* Image Container with Tall Portrait Aspect Ratio & Clean Hover Swap */}
@@ -623,7 +621,7 @@ export const CategoryPage: React.FC = () => {
                                 className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-103 transition-all duration-700 ease-out"
                               />
                             )}
-                            <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={idx === 0} fadeMs={500} />
+                            <TouchProductGallery images={[product.images[0], product.clothImage || product.images[1], ...product.images.filter((image) => image !== product.images[0] && image !== product.clothImage)].filter(Boolean)} alt={product.name} eager={idx === 0} fadeMs={500} firstImageOnly />
                           </Link>
 
                           {/* Tag / Badge */}

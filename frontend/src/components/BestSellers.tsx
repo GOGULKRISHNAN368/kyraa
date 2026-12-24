@@ -134,8 +134,6 @@ export const BestSellers: React.FC = () => {
                   key={product.id}
                   onClick={() => setSelectedProduct(product)}
                   onMouseEnter={() => revealHoverImage(product.id)}
-                  onTouchStart={() => revealHoverImage(product.id)}
-                  onFocus={() => revealHoverImage(product.id)}
                   className="group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
                 >
                   {/* Image Container with Fabric Detail Hover Swap */}
@@ -159,7 +157,7 @@ export const BestSellers: React.FC = () => {
                         className="touch-product-desktop-image absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
                       />
                     )}
-                    <TouchProductGallery images={product.images} alt={product.name} eager={filteredProducts.indexOf(product) === 0} />
+                    <TouchProductGallery images={product.images} alt={product.name} eager={filteredProducts.indexOf(product) === 0} firstImageOnly />
 
                     {/* Tag / Badge */}
                     {product.tag && <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">

@@ -6,16 +6,17 @@ interface TouchProductGalleryProps {
   alt: string;
   eager?: boolean;
   fadeMs?: number;
+  firstImageOnly?: boolean;
 }
 
-export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, fadeMs = 700 }) => {
+export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, fadeMs = 700, firstImageOnly = false }) => {
   const galleryRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
   const suppressClickRef = useRef(false);
   const startXRef = useRef<number | null>(null);
   const startYRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const displayImages = images.filter(Boolean).slice(0, 4);
+  const displayImages = images.filter(Boolean).slice(0, firstImageOnly ? 1 : 4);
 
   useEffect(() => {
     const gallery = galleryRef.current;

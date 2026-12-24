@@ -50,8 +50,6 @@ export const FeaturedProducts: React.FC = () => {
                 key={product.id}
                 to={`/product/${product.slug}`}
                 onMouseEnter={() => revealHoverImage(product.id)}
-                onTouchStart={() => revealHoverImage(product.id)}
-                onFocus={() => revealHoverImage(product.id)}
                 className={`group flex-col cursor-pointer select-none transition-transform hover:-translate-y-1 ${
                   idx >= 4 ? 'hidden md:flex' : 'flex'
                 }`}
@@ -77,7 +75,7 @@ export const FeaturedProducts: React.FC = () => {
                     />
                   )}
 
-                  <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} />
+                  <TouchProductGallery images={product.images} alt={product.name} eager={idx === 0} firstImageOnly />
                   {product.tag && <span className="mobile-image-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{product.tag}</span>}
                   {/* Wishlist Heart Icon */}
                   <FavoriteButton productId={product.id} className="absolute right-2 top-2 z-10 h-8 w-8" />
