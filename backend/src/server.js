@@ -15,6 +15,7 @@ const morgan = require('morgan');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
+const { expirePendingReservations } = require('./services/sizeStock');
 
 // Route files
 const productRoutes = require('./routes/productRoutes');
@@ -30,6 +31,8 @@ const favoriteRoutes = require('./routes/favoriteRoutes');
 
 // Connect to MongoDB Atlas
 connectDB({ retryForever: true });
+setTimeout(() => { expirePendingReservations().catch((error) => console.error('[Stock reservation expiry]', error.message)); }, 1000);
+setInterval(() => { expirePendingReservations().catch((error) => console.error('[Stock reservation expiry]', error.message)); }, 5 * 60 * 1000).unref?.();
 
 const app = express();
 

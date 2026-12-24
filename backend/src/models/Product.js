@@ -41,6 +41,10 @@ const ProductColorSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+const ProductSizeStockSchema = new mongoose.Schema({
+  size: { type: String, required: true, trim: true },
+  stock: { type: Number, required: true, min: 0, validate: Number.isInteger }
+}, { _id: false });
 
 const ProductSpecificationSchema = new mongoose.Schema(
   {
@@ -178,6 +182,7 @@ const ProductSchema = new mongoose.Schema(
       type: [String],
       default: ['XS', 'S', 'M', 'L', 'XL', 'XXL']
     },
+    sizeStock: { type: [ProductSizeStockSchema], default: undefined },
     colours: [ProductColorSchema],
     // Specifications
     fabric: {
@@ -298,6 +303,7 @@ const ProductSchema = new mongoose.Schema(
 
 // Pre-save hook to synchronize matching fields, discount, and thumbnail
 ProductSchema.pre('save', function () {
+  if (Array.isArray(this.sizeStock) && this.sizeStock.length) this.stock = this.sizeStock.reduce((sum, entry) => sum + Number(entry.stock || 0), 0);
   // Sync brand and designer
   if (this.brand && !this.designer) {
     this.designer = this.brand;

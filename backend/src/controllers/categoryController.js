@@ -4,6 +4,7 @@ const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../services/cloudinaryService');
 const { storeLocalImage, removeLocalImage } = require('../services/localImageStorage');
+const { createCategoryRecord } = require('../services/categoryAdmin');
 
 // Helper to generate slug from name
 const generateSlug = (text) => {
@@ -60,6 +61,7 @@ exports.getCategories = async (req, res, next) => {
 // @route   GET /api/categories/admin
 exports.getAdminCategories = async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'no-store, max-age=0');
     const categories = await Category.find()
       .sort({ displayOrder: 1, name: 1 })
       .lean();
@@ -171,20 +173,12 @@ exports.createCategory = async (req, res, next) => {
       });
     }
 
-    // Must supply an image
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        error: 'Please upload a category image (JPG, PNG, WEBP)'
-      });
+    if (req.file) {
+      tempFilePath = req.file.path || null;
+      const useCloudinary = false;
+      if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
+      else uploadedLocal = await storeLocalImage(req.file, 'categories');
     }
-
-    tempFilePath = req.file.path || null;
-
-    // Upload to Cloudinary folder kyraastyle/categories/
-    const useCloudinary = false;
-    if (useCloudinary) uploadedCloudinary = await uploadToCloudinary(tempFilePath, 'kyraastyle/categories');
-    else uploadedLocal = await storeLocalImage(req.file, 'categories');
 
     // Remove local temporary file
     if (tempFilePath && fs.existsSync(tempFilePath)) {
@@ -193,22 +187,20 @@ exports.createCategory = async (req, res, next) => {
     }
 
     // Construct Category Document
-    const newCategory = new Category({
+    const savedCategory = await createCategoryRecord(Category, {
       name: categoryName,
       title: categoryName,
       slug,
       description: (description || '').trim(),
       image: {
-        url: uploadedCloudinary?.url || uploadedLocal.url,
+        url: uploadedCloudinary?.url || uploadedLocal?.url || '',
         publicId: uploadedCloudinary?.publicId || '',
         alt: `${categoryName} category image`
       },
-      heroImage: uploadedCloudinary?.url || uploadedLocal.url,
-      displayOrder: displayOrder !== undefined ? Number(displayOrder) : 0,
+      heroImage: uploadedCloudinary?.url || uploadedLocal?.url || '',
+      displayOrder: displayOrder !== undefined && displayOrder !== '' ? Number(displayOrder) : undefined,
       isActive: isActive === 'true' || isActive === true || isActive === undefined
     });
-
-    const savedCategory = await newCategory.save();
 
     res.status(201).json({
       success: true,
@@ -273,10 +265,17 @@ exports.updateCategory = async (req, res, next) => {
     let { slug } = req.body;
     const previousSlug = category.slug;
 
+    const previousName = category.name || category.title;
     if (name || title) {
       const categoryName = (name || title).trim();
       category.name = categoryName;
       category.title = categoryName;
+      if (!slug && categoryName !== previousName) {
+        const generatedSlug = generateSlug(categoryName);
+        const existing = await Category.findOne({ slug: generatedSlug, _id: { $ne: category._id } });
+        if (existing) return res.status(400).json({ success: false, error: `Slug '${generatedSlug}' is already in use by another category.` });
+        category.slug = generatedSlug;
+      }
     }
 
     if (description !== undefined) {

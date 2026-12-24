@@ -111,6 +111,9 @@ export function normalizeProduct(doc: any): Product {
     fabric: doc.fabric || specs.find((s: any) => s.label.toLowerCase().includes('fabric'))?.value || 'Handloom Silk',
     occasion: doc.occasion || 'Festive',
     stock: doc.stock ?? 20,
+    sizeStock: Array.isArray(doc.sizeStock) && doc.sizeStock.length
+      ? doc.sizeStock.map((entry: any) => ({ size: String(entry.size), stock: Number(entry.stock || 0), defaultStock: Boolean(entry.defaultStock) }))
+      : (Array.isArray(doc.sizes) && doc.sizes.length ? doc.sizes : ['XS', 'S', 'M', 'L', 'XL', 'XXL']).map((size: string) => ({ size, stock: Number(doc.stock || 0), defaultStock: true })),
     availability: doc.availability || 'Ready to Ship',
     tag: normalizeProductBadge(doc.badge !== undefined && doc.badge !== null ? doc.badge : doc.tag),
     details: highlights,

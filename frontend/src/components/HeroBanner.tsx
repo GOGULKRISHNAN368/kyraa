@@ -23,16 +23,6 @@ export const HeroBanner: React.FC = () => {
 
   useEffect(() => {
         const next = catalogBanners.filter((banner: any) => getDesktopRawUrl(banner));
-        // Warm the browser cache before the carousel switches to another image.
-        // This prevents the hero from briefly showing an empty image while the
-        // next admin banner is being fetched.
-        next.forEach((banner: any) => {
-          const desktop = resolveImage(getDesktopRawUrl(banner));
-          const mobile = resolveImage(getMobileRawUrl(banner));
-          if (desktop) { const image = new Image(); image.src = desktop; }
-          if (mobile && mobile !== desktop) { const image = new Image(); image.src = mobile; }
-        });
-
         const nextSignature = next.map((banner: any) => `${getDesktopRawUrl(banner)}|${getMobileRawUrl(banner)}|${banner.link || ''}|${banner.title || banner.name || ''}`).join('\n');
         if (bannersSignatureRef.current !== nextSignature) {
           bannersSignatureRef.current = nextSignature;

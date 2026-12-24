@@ -31,7 +31,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
-  const [displayOrder, setDisplayOrder] = useState<number>(1);
+  const [displayOrder, setDisplayOrder] = useState<number>(0);
   const [isActive, setIsActive] = useState<boolean>(true);
 
   // Image states
@@ -65,12 +65,13 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
       setIsActive(categoryToEdit.isActive !== false);
       setPreviewUrl(categoryToEdit.image?.url || categoryToEdit.heroImage || '');
       setSelectedFile(null);
-      setIsSlugManuallyEdited(true);
+      // Keep the existing slug until the name changes; then generate a new one.
+      setIsSlugManuallyEdited(false);
     } else {
       setName('');
       setSlug('');
       setDescription('');
-      setDisplayOrder(1);
+      setDisplayOrder(0);
       setIsActive(true);
       setPreviewUrl('');
       setSelectedFile(null);
@@ -131,11 +132,6 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
       return;
     }
 
-    if (!isEditing && !selectedFile) {
-      setError('Please select a category image to upload.');
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
@@ -143,7 +139,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
       formData.append('name', name.trim());
       formData.append('slug', slug.trim());
       formData.append('description', description.trim());
-      formData.append('displayOrder', String(displayOrder));
+      if (isEditing) formData.append('displayOrder', String(displayOrder));
       formData.append('isActive', String(isActive));
 
       if (selectedFile) {
@@ -271,7 +267,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                         : 'bg-gray-100 border-gray-300 text-gray-500'
                     }`}
                   >
-                    <span>{isActive ? 'Active (Live on Website)' : 'Inactive (Hidden)'}</span>
+                    <span>{isActive ? 'Live on website' : 'Hidden'}</span>
                     <span
                       className={`w-3.5 h-3.5 rounded-full ${
                         isActive ? 'bg-emerald-500' : 'bg-gray-400'
@@ -299,7 +295,7 @@ export const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
               {/* File Upload Selector */}
               <div>
                 <label className="block text-xs font-semibold text-gray-800 mb-1.5">
-                  Upload Category Image {!isEditing && <span className="text-rose-500">*</span>}
+                  Upload Category Image <span className="text-gray-400">(optional)</span>
                 </label>
                 <div className="relative border-2 border-dashed border-gray-300 hover:border-[#6B1D2F] rounded-xl p-4 transition-colors bg-gray-50/50 text-center cursor-pointer group">
                   <input

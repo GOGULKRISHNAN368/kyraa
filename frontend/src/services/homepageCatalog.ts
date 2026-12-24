@@ -79,10 +79,9 @@ export const refreshHomepageCatalog = () => {
         itemCount: Number(category.productCount ?? category.itemCount ?? 0)
       }))
       .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
-      const hasProductsInAnyCategory = allCategories.some((category) => category.itemCount > 0);
-      const categories = hasProductsInAnyCategory
-    ? allCategories.filter((category) => category.isActive && category.itemCount > 0)
-    : allCategories;
+      // The public API already returns active categories. Keep empty categories
+      // visible so newly created admin categories appear immediately.
+      const categories = allCategories;
       const activeCategorySlugs = new Set(allCategories.filter((category) => category.isActive).map((category) => category.slug));
       const products: Product[] = productData
       .filter((product: any) => product.status !== 'inactive' && (!payloads.categories || activeCategorySlugs.has(product.category)))
@@ -109,7 +108,7 @@ export const refreshHomepageCatalog = () => {
         retryTimer = window.setTimeout(() => {
           retryTimer = null;
           void refreshHomepageCatalog();
-        }, 1800);
+        }, 8000);
         return;
       }
       if (!primaryFailed) initialRetryUsed = false;
@@ -126,20 +125,23 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   if (!requestInFlight && catalog.loading) void refreshHomepageCatalog();
   if (refreshTimer === null && typeof window !== 'undefined') {
-    refreshTimer = window.setInterval(() => { void refreshHomepageCatalog(); }, 45000);
+    refreshTimer = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshHomepageCatalog(); }, 60000);
     window.addEventListener('focus', refreshOnFocus);
+    document.addEventListener('visibilitychange', refreshOnVisibilityChange);
   }
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0 && refreshTimer !== null) {
       window.clearInterval(refreshTimer);
       window.removeEventListener('focus', refreshOnFocus);
+      document.removeEventListener('visibilitychange', refreshOnVisibilityChange);
       refreshTimer = null;
     }
   };
 };
 
 const refreshOnFocus = () => { void refreshHomepageCatalog(); };
+const refreshOnVisibilityChange = () => { if (document.visibilityState === 'visible') void refreshHomepageCatalog(); };
 
 export const useHomepageCatalog = () => {
   const location = useLocation();

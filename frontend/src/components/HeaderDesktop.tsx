@@ -15,7 +15,7 @@ export const HeaderDesktop: React.FC = () => {
   const { categories } = useHomepageCatalog();
   const primaryNav = [
     ...categories.map((category) => ({ name: category.name || category.title || category.slug, url: `/collection/women/${category.slug}` })),
-    { name: 'Virtual Atelier', url: '/#bespoke-atelier' },
+    // Virtual Atelier remains omitted because the feature was explicitly removed from the storefront.
     { name: 'On Sale', url: '/collection/women/sale', isSale: true }
   ];
 
@@ -103,8 +103,8 @@ export const HeaderDesktop: React.FC = () => {
 
       {/* Primary Category Navigation Bar */}
       <nav className="border-t border-gray-100 relative">
-        <div className="wrapperContainer flex items-center justify-center px-2">
-          <ul className="flex flex-wrap items-center justify-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal">
+        <div className="primary-category-navigation wrapperContainer overflow-x-auto scrollbar-none px-4">
+          <ul className="mx-auto flex w-max min-w-full flex-nowrap items-center gap-x-5 xl:gap-x-6 text-xs xl:text-[13px] font-normal py-2" style={{ justifyContent: 'safe center' }}>
             {primaryNav.map((nav, idx) => (
               <li
                 key={idx}

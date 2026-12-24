@@ -5,7 +5,6 @@ import { HeaderMobile } from '../components/HeaderMobile';
 import { HeroBanner } from '../components/HeroBanner';
 import { ShopByCategory } from '../components/ShopByCategory';
 import { NewArrivals } from '../components/NewArrivals';
-import { FashionStudio } from '../components/studio/FashionStudio';
 import { FeaturedProducts } from '../components/FeaturedProducts';
 import { ShopByOccasion } from '../components/ShopByOccasion';
 import { KryaaDiaries } from '../components/KryaaDiaries';
@@ -40,12 +39,7 @@ export const HomePage: React.FC = () => {
           <NewArrivals />
         </div>
 
-        {/* 8. KYRAA Bespoke Atelier: 3D Virtual Dress Designing Studio */}
-        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 760px' }}>
-          <FashionStudio />
-        </div>
-
-        {/* 9. Featured Designs & Bestsellers */}
+        {/* 8. Featured Designs & Bestsellers */}
         <div className="cv-auto" style={{ containIntrinsicSize: 'auto 820px' }}>
           <FeaturedProducts />
         </div>

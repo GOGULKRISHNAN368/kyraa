@@ -578,7 +578,7 @@ export const CategoryPage: React.FC = () => {
             <div className="flex-1">
               {filteredProducts.length === 0 ? (
                 <div className="text-center py-20 bg-gray-50 rounded-sm">
-                  <p className="text-sm text-gray-500 font-light">No garments match your selected filters.</p>
+                  <p className="text-sm text-gray-500 font-light">{rawProducts.length === 0 ? 'New styles are coming soon.' : 'No garments match your selected filters.'}</p>
                   <button
                     onClick={clearAllFilters}
                     className="mt-4 px-5 py-2 bg-black text-white text-xs font-semibold uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors"
@@ -612,7 +612,7 @@ export const CategoryPage: React.FC = () => {
                               src={resolveImage(product.images[0], 600)}
                               onError={fallbackBrokenImage}
                               alt={product.name}
-                              loading={touchLayout ? 'eager' : isAboveFold ? 'eager' : 'lazy'}
+                              loading={isAboveFold ? 'eager' : 'lazy'}
                               fetchPriority={idx < (touchLayout ? 2 : 1) ? 'high' : 'low'}
                               decoding="async"
                               className="touch-product-desktop-image product-card-primary-image w-full h-full object-cover object-top transition-opacity duration-500 ease-out"
@@ -917,6 +917,7 @@ export const CategoryPage: React.FC = () => {
                     {quickViewProduct.sizes.map((sz) => (
                       <button
                         key={sz}
+                        disabled={Number(quickViewProduct.sizeStock?.find((entry) => entry.size === sz)?.stock ?? quickViewProduct.stock ?? 0) <= 0}
                         onClick={() => {
                           setQuickViewSize(sz);
                           setQuickViewError(false);
@@ -931,6 +932,8 @@ export const CategoryPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                  {quickViewProduct.sizes.length > 0 && quickViewProduct.sizes.every((size) => Number(quickViewProduct.sizeStock?.find((entry) => entry.size === size)?.stock ?? quickViewProduct.stock ?? 0) <= 0) && <p className="text-xs font-medium text-red-700 mt-2">Out of stock</p>}
+                  {quickViewSize && <p className="text-xs text-gray-600 mt-2">{Number(quickViewProduct.sizeStock?.find((entry) => entry.size === quickViewSize)?.stock ?? quickViewProduct.stock ?? 0) > 0 ? `${Number(quickViewProduct.sizeStock?.find((entry) => entry.size === quickViewSize)?.stock ?? quickViewProduct.stock ?? 0)} left` : 'Out of stock'}</p>}
                 </div>
               </div>
 

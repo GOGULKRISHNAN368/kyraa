@@ -239,7 +239,7 @@ export const NewArrivals: React.FC = () => {
                     onError={fallbackBrokenImage}
                       alt={item.category}
                       className="touch-product-desktop-image product-card-primary-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out"
-                      loading={touchLayout ? 'eager' : 'lazy'}
+                      loading={idx < 2 ? 'eager' : 'lazy'}
                       fetchPriority={idx < 2 ? 'high' : 'low'}
                       decoding="async"
                     />

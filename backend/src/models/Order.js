@@ -39,6 +39,7 @@ const OrderSchema = new mongoose.Schema(
     cancelledBy: { type: String, enum: ['customer', 'admin', ''], default: '' },
     cancelReason: { type: String, trim: true, maxlength: 500, default: '' },
     stockRestoredAt: { type: Date, default: null },
+    stockDeducted: { type: Boolean, default: false, index: true },
     couponUsageCounted: { type: Boolean, default: false },
     total: { type: Number, required: true, min: 0 },
     status: {

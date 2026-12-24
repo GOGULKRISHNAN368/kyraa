@@ -39,6 +39,7 @@ export interface Product {
   occasion: 'Wedding' | 'Reception' | 'Sangeet' | 'Festive' | 'Evening' | 'Cocktail' | 'Casual';
   tag?: 'BESTSELLER' | 'NEW ARRIVAL' | 'READY TO SHIP' | 'TRENDING' | 'LIMITED EDITION' | string;
   stock?: number;
+  sizeStock?: { size: string; stock: number; defaultStock?: boolean }[];
   clothImage?: string;
   hoverImage?: string;
   brand?: string;

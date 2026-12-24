@@ -127,6 +127,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     { name: 'Emerald Green', hex: '#075A3D' }
   ]);
   const [sizes, setSizes] = useState<string[]>(['XS', 'S', 'M', 'L', 'XL', 'XXL']);
+  const [sizeStock, setSizeStock] = useState<Record<string, number>>({});
   const [customSizeInput, setCustomSizeInput] = useState('');
 
   // Specifications
@@ -203,6 +204,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           : [{ name: 'Emerald Green', hex: '#075A3D' }]
       );
       setSizes(product.sizes || DEFAULT_SIZES);
+      setSizeStock(Object.fromEntries((product.sizeStock || product.sizes?.map((size) => ({ size, stock: product.stock || 0 })) || []).map((entry) => [entry.size, Number(entry.stock) || 0])));
       setSpecifications(
         product.specifications && product.specifications.length > 0
           ? product.specifications
@@ -251,6 +253,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setClothImage('');
       setColours([{ name: 'Emerald Green', hex: '#075A3D' }]);
       setSizes(DEFAULT_SIZES);
+      setSizeStock(Object.fromEntries(DEFAULT_SIZES.map((size) => [size, 0])));
       setSpecifications(DEFAULT_SPECS);
 
       setStoryHeading('Product Story & Design Inspiration');
@@ -433,15 +436,18 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
   // Size management
   const toggleSize = (sizeVal: string) => {
-    setSizes((prev) =>
-      prev.includes(sizeVal) ? prev.filter((s) => s !== sizeVal) : [...prev, sizeVal]
-    );
+    if (sizes.includes(sizeVal)) setSizes((prev) => prev.filter((s) => s !== sizeVal));
+    else {
+      setSizes((prev) => [...prev, sizeVal]);
+      setSizeStock((prev) => ({ ...prev, [sizeVal]: prev[sizeVal] ?? 0 }));
+    }
   };
 
   const addCustomSize = () => {
     const val = customSizeInput.trim().toUpperCase();
     if (val && !sizes.includes(val)) {
       setSizes((prev) => [...prev, val]);
+      setSizeStock((prev) => ({ ...prev, [val]: prev[val] ?? 0 }));
       setCustomSizeInput('');
     }
   };
@@ -570,6 +576,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
         colours,
         sizes,
+        sizeStock: sizes.map((size) => ({ size, stock: Number(sizeStock[size] || 0) })),
+        stock: sizes.reduce((sum, size) => sum + Number(sizeStock[size] || 0), 0),
 
         specifications,
         fabric: specifications.find((s) => s.label.toLowerCase().includes('fabric'))?.value || 'Handloom Silk',
@@ -1429,6 +1437,17 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     </button>
                   ))}
                 </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
+                  {sizes.map((size) => (
+                    <label key={size} className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs">
+                      <span className="font-medium text-gray-700">{size} stock</span>
+                      <input type="number" min="0" step="1" required value={sizeStock[size] ?? 0} onChange={(event) => setSizeStock((current) => ({ ...current, [size]: Math.max(0, Number.parseInt(event.target.value, 10) || 0) }))} className="w-16 rounded border border-gray-300 px-2 py-1 text-right" />
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-600">Total stock: {sizes.reduce((sum, size) => sum + Number(sizeStock[size] || 0), 0)}</p>
+                {product && product.sizeStock?.some((entry) => entry.defaultStock) && <p className="text-[11px] text-amber-700">Legacy total stock is displayed for each size. Enter the real per-size amounts before saving.</p>}
 
                 {/* Add Custom Size */}
                 <div className="flex gap-2 max-w-xs pt-2">

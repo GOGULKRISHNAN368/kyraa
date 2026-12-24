@@ -13,7 +13,8 @@
     "test": "node --test",
     "migrate": "node src/scripts/migrateData.js",
     "sync:cloud": "node src/scripts/cloudSync.js",
-    "migrate:diaries": "node src/scripts/migrateDiaryCollage.js"
+    "migrate:diaries": "node src/scripts/migrateDiaryCollage.js",
+    "init:size-stock": "node src/scripts/init-size-stock.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

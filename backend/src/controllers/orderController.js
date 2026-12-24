@@ -6,6 +6,7 @@ const Product = require('../models/Product');
 const { getProduct, getPriceSummary, getOrderSnapshot } = require('../services/commerce');
 const { validateCoupon } = require('../services/couponService');
 const { sendOrderStatusUpdate } = require('../services/orderEmail');
+const { deriveSizeStock, reserveOrderStock, restoreOrderStock, deductOrderStockAgain, expirePendingReservations } = require('../services/sizeStock');
 
 const normalizeIndianMobile = (value) => {
   let digits = String(value || '').replace(/\D/g, '');
@@ -15,6 +16,7 @@ const normalizeIndianMobile = (value) => {
 const validIndianMobile = (value) => /^[6-9]\d{9}$/.test(value);
 
 exports.createOrder = async (req, res, next) => {
+  let rollbackStock = null;
   try {
     const address = await Address.findOne({ _id: req.body.addressId, user: req.user._id }).lean();
     if (!address) return res.status(400).json({ success: false, error: 'Choose a saved delivery address before continuing.' });
@@ -39,8 +41,9 @@ exports.createOrder = async (req, res, next) => {
       if (!color) {
         return res.status(409).json({ success: false, error: `The selected colour for ${product.name} is no longer available.` });
       }
-      if (Number(product.stock || 0) < bagItem.quantity) {
-        return res.status(409).json({ success: false, error: `Only ${Number(product.stock || 0)} ${product.name} item(s) are available.` });
+      const sizeStock = deriveSizeStock(product).find((entry) => entry.size === bagItem.size);
+      if (!sizeStock || Number(sizeStock.stock) < bagItem.quantity) {
+        return res.status(409).json({ success: false, error: `Only ${Number(sizeStock?.stock || 0)} left in size ${bagItem.size} for ${product.name}.` });
       }
       const unitPrice = Number(product.price);
       items.push({
@@ -61,6 +64,7 @@ exports.createOrder = async (req, res, next) => {
     const priceSummary = { ...basePrice, discount: couponResult.discount, couponCode: couponResult.couponCode, total: Math.max(0, basePrice.subtotal + basePrice.shipping - couponResult.discount) };
     const estimatedDelivery = new Date();
     estimatedDelivery.setDate(estimatedDelivery.getDate() + 7);
+    rollbackStock = await reserveOrderStock(items);
     const order = await Order.create({
       user: req.user._id,
       address: address._id,
@@ -72,11 +76,15 @@ exports.createOrder = async (req, res, next) => {
       milestones: { placed: new Date() },
       discountAmount: couponResult.discount,
       status: 'pending',
-      paymentStatus: 'pending'
+      paymentStatus: 'pending',
+      paymentMethod: ['cashfree', 'razorpay', 'cod'].includes(req.body.paymentMethod) ? req.body.paymentMethod : 'razorpay',
+      stockDeducted: true
     });
+    rollbackStock = null;
 
     res.status(201).json({ success: true, data: order });
   } catch (error) {
+    if (rollbackStock) await rollbackStock().catch(() => {});
     if (error.code === 'INVALID_COUPON') return res.status(400).json({ success: false, error: error.message });
     next(error);
   }
@@ -84,6 +92,7 @@ exports.createOrder = async (req, res, next) => {
 
 exports.getOrder = async (req, res, next) => {
   try {
+    await expirePendingReservations();
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id }).lean();
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
     res.status(200).json({ success: true, data: order });
@@ -94,6 +103,7 @@ exports.getOrder = async (req, res, next) => {
 
 exports.listOrders = async (req, res, next) => {
   try {
+    await expirePendingReservations();
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(50).lean();
     res.status(200).json({ success: true, data: orders });
   } catch (error) { next(error); }
@@ -109,11 +119,7 @@ exports.cancelOrder = async (req, res, next) => {
       { new: true }
     );
     if (!order) return res.status(409).json({ success: false, error: 'This order can no longer be cancelled.' });
-    if (['confirmed', 'packed'].includes(before.status)) {
-      for (const item of order.items) await Product.updateOne({ productId: item.productId }, { $inc: { stock: item.quantity } });
-      order.stockRestoredAt = new Date();
-      await order.save();
-    }
+    if (order.stockDeducted) { await restoreOrderStock(order._id); order.stockRestoredAt = new Date(); order.stockDeducted = false; await order.save(); }
     await sendOrderStatusUpdate(req.user, order);
     return res.json({ success: true, data: order });
   } catch (error) { return next(error); }

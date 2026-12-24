@@ -12,6 +12,7 @@ const { validateCoupon } = require('../services/couponService');
 const { sendOrderConfirmation } = require('../services/orderEmail');
 const { verifyRazorpaySignature } = require('../services/razorpaySignature');
 const { getUserForOrder } = require('./orderController');
+const { deductOrderStockAgain, restoreOrderStock } = require('../services/sizeStock');
 
 const codEnabled = () => (process.env.ENABLE_COD || 'true').toLowerCase() !== 'false';
 const cashfreeEnabled = () => Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY);
@@ -196,6 +197,9 @@ const validateCurrentOrder = async (order) => {
 };
 
 const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) => {
+  const existingOrder = await Order.findById(orderId).lean();
+  if (!existingOrder) throw Object.assign(new Error('Order not found.'), { statusCode: 404 });
+  if (!existingOrder.stockDeducted) await deductOrderStockAgain(orderId);
   const session = await mongoose.startSession();
   let finalOrder;
   try {
@@ -210,16 +214,7 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
         throw Object.assign(new Error('This order is no longer awaiting payment.'), { statusCode: 409 });
       }
 
-      for (const item of order.items) {
-        const stockUpdate = await Product.updateOne(
-          { productId: item.productId, status: 'active', stock: { $gte: item.quantity }, price: item.unitPrice },
-          { $inc: { stock: -item.quantity } },
-          { session }
-        );
-        if (stockUpdate.matchedCount !== 1) {
-          throw Object.assign(new Error(`Stock or price changed for ${item.name}. Please retry checkout.`), { statusCode: 409 });
-        }
-      }
+      if (!order.stockDeducted) throw Object.assign(new Error('Stock reservation expired. Return to your bag and try again.'), { statusCode: 409 });
 
       const payment = await Payment.findOne({ _id: paymentId, order: order._id }).session(session);
       if (!payment) throw Object.assign(new Error('Payment record not found.'), { statusCode: 404 });
@@ -292,6 +287,8 @@ const sendConfirmation = async (order) => {
 
 exports.createPayment = async (req, res, next) => {
   try {
+    const expiry = require('../services/sizeStock').expirePendingReservations;
+    await expiry();
     const method = req.body.method;
     if (!['cod', 'razorpay', 'cashfree'].includes(method)) {
       return res.status(400).json({ success: false, error: 'Choose a supported payment method.' });
@@ -643,6 +640,7 @@ exports.createPayment = async (req, res, next) => {
 
 exports.verifyPayment = async (req, res, next) => {
   try {
+    await require('../services/sizeStock').expirePendingReservations();
     if (typeof req.body.cashfreeOrderId === 'string' && req.body.cashfreeOrderId) {
       const { orderId, cashfreeOrderId } = req.body;
       if (typeof orderId !== 'string' || !orderId) {
@@ -706,6 +704,7 @@ exports.verifyPayment = async (req, res, next) => {
         { _id: orderId, status: 'pending', paymentStatus: { $ne: 'paid' } },
         { $set: { paymentStatus: 'failed' } }
       );
+      await restoreOrderStock(orderId);
       return res.status(200).json({
         success: true,
         data: { orderId, status: 'failed' }
@@ -757,6 +756,7 @@ exports.verifyPayment = async (req, res, next) => {
 
 exports.failPayment = async (req, res, next) => {
   try {
+    await require('../services/sizeStock').expirePendingReservations();
     if (typeof req.body.cashfreeOrderId === 'string' && req.body.cashfreeOrderId) {
       const { orderId, cashfreeOrderId } = req.body;
       if (typeof orderId !== 'string') {
@@ -772,6 +772,11 @@ exports.failPayment = async (req, res, next) => {
       const order = await Order.findOne({ _id: orderId, user: req.user._id });
       if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
       const state = await fetchCashfreeOrderState(getCashfreeClient(), cashfreeOrderId, order);
+      if (state.status === 'failed' && order.status === 'pending' && order.paymentStatus !== 'paid') {
+        await Payment.updateOne({ _id: payment._id, status: { $in: ['created', 'pending'] } }, { $set: { status: 'failed' } });
+        await Order.updateOne({ _id: order._id, status: 'pending' }, { $set: { paymentStatus: 'failed' } });
+        await restoreOrderStock(order._id);
+      }
       return res.status(200).json({
         success: true,
         data: { orderId, status: state.status === 'paid' ? 'paid' : state.status === 'failed' ? 'failed' : 'pending' }
@@ -792,6 +797,7 @@ exports.failPayment = async (req, res, next) => {
       { _id: orderId, user: req.user._id, status: 'pending' },
       { $set: { paymentStatus: 'failed' } }
     );
+    await restoreOrderStock(orderId);
     res.status(200).json({ success: true });
   } catch (error) {
     next(error);
@@ -800,6 +806,7 @@ exports.failPayment = async (req, res, next) => {
 
 exports.cashfreeWebhook = async (req, res, next) => {
   try {
+    await require('../services/sizeStock').expirePendingReservations();
     if (!cashfreeEnabled()) {
       return res.status(503).json({ success: false, error: 'Cashfree is not configured.' });
     }
@@ -887,6 +894,7 @@ exports.cashfreeWebhook = async (req, res, next) => {
       { $set: { status: 'failed' } }
     );
     await Order.updateOne({ _id: order._id, status: 'pending' }, { $set: { paymentStatus: 'failed' } });
+    await restoreOrderStock(order._id);
     return res.status(200).json({ success: true });
   } catch (error) {
     next(error);

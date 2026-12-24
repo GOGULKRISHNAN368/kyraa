@@ -3,6 +3,13 @@ const Category = require('../models/Category');
 const { deleteFromCloudinary } = require('../services/cloudinaryService');
 const { normalizeProductBadge } = require('../utils/productBadge');
 const { removeLocalImage } = require('../services/localImageStorage');
+const { deriveSizeStock, validateSizeStock } = require('../services/sizeStock');
+const withSizeStock = (product) => {
+  if (!product) return product;
+  const sizeStock = deriveSizeStock(product);
+  return { ...product, sizeStock, stock: sizeStock.some((entry) => !entry.defaultStock) ? sizeStock.reduce((sum, entry) => sum + entry.stock, 0) : Number(product.stock || 0) };
+};
+const withSizeStocks = (products) => (products || []).map(withSizeStock);
 
 /**
  * Normalizes category slug variations (e.g., kurta-sets -> kurtas-sets)
@@ -174,7 +181,7 @@ exports.getProducts = async (req, res, next) => {
       total,
       totalPages: Math.ceil(total / limitNum),
       currentPage: pageNum,
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -262,7 +269,7 @@ exports.getAdminProducts = async (req, res, next) => {
         newArrivals: newArrivalCount,
         featured: featuredCount
       },
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -300,7 +307,7 @@ exports.getProductById = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: product
+      data: withSizeStock(product)
     });
   } catch (error) {
     next(error);
@@ -332,7 +339,7 @@ exports.getProductBySlug = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: product
+      data: withSizeStock(product)
     });
   } catch (error) {
     next(error);
@@ -359,7 +366,7 @@ exports.getCategoryProducts = async (req, res, next) => {
       success: true,
       count: products.length,
       category: normalized,
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -392,7 +399,7 @@ exports.getBestSellers = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: products.length,
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -420,7 +427,7 @@ exports.getNewArrivals = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: products.length,
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -444,7 +451,7 @@ exports.getFeatured = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: products.length,
-      data: products
+      data: withSizeStocks(products)
     });
   } catch (error) {
     next(error);
@@ -482,7 +489,7 @@ exports.getRelatedProducts = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: related.length,
-      data: related
+      data: withSizeStocks(related)
     });
   } catch (error) {
     next(error);
@@ -532,6 +539,9 @@ exports.createProduct = async (req, res, next) => {
 
     data.price = sellingPrice;
     data.originalPrice = originalPrice;
+    if (data.sizeStock !== undefined) data.sizeStock = validateSizeStock(data.sizes || [], data.sizeStock);
+    else data.sizeStock = (data.sizes || []).map((size) => ({ size, stock: Number(data.stock || 0) }));
+    data.stock = data.sizeStock.reduce((sum, entry) => sum + entry.stock, 0);
 
     // Normalize category slug
     data.category = normalizeCategorySlug(data.category);
@@ -598,7 +608,7 @@ exports.createProduct = async (req, res, next) => {
     res.status(201).json({
       success: true,
       message: `Product '${product.name}' created successfully.`,
-      data: product
+      data: withSizeStock(product.toObject ? product.toObject() : product)
     });
   } catch (error) {
     next(error);
@@ -628,6 +638,13 @@ exports.updateProduct = async (req, res, next) => {
         success: false,
         error: `Product not found with identifier '${id}'`
       });
+    }
+
+    if (data.sizes !== undefined || data.sizeStock !== undefined) {
+      const sizes = data.sizes !== undefined ? data.sizes : product.sizes;
+      const entries = data.sizeStock !== undefined ? data.sizeStock : deriveSizeStock(product);
+      data.sizeStock = validateSizeStock(sizes, entries);
+      data.stock = data.sizeStock.reduce((sum, entry) => sum + entry.stock, 0);
     }
 
     if (data.sku !== undefined && String(data.sku).trim()) {
@@ -707,7 +724,7 @@ exports.updateProduct = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: `Product '${product.name}' updated successfully.`,
-      data: product
+      data: withSizeStock(product.toObject ? product.toObject() : product)
     });
   } catch (error) {
     next(error);
@@ -748,7 +765,7 @@ exports.patchProductStatus = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: `Product '${product.name}' is now ${product.status}.`,
-      data: product
+      data: withSizeStock(product.toObject ? product.toObject() : product)
     });
   } catch (error) {
     next(error);

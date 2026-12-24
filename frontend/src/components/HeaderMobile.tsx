@@ -55,8 +55,8 @@ export const HeaderMobile: React.FC = () => {
         </div>
 
         {/* Horizontal Category Switcher Strip */}
-        <div className="overflow-x-auto scrollbar-none border-t border-gray-100 flex px-2 bg-white">
-          <ul className="flex items-center text-xs font-normal text-[#333333] whitespace-nowrap">
+        <div className="mobile-category-navigation overflow-x-auto scrollbar-none border-t border-gray-100 px-2 bg-white">
+          <ul className="mx-auto flex w-max min-w-full items-center text-xs font-normal text-[#333333] whitespace-nowrap" style={{ justifyContent: 'safe center' }}>
             {categories.map((cat) => {
               const isActive = location.pathname.includes(cat.slug);
               return (
@@ -73,9 +73,6 @@ export const HeaderMobile: React.FC = () => {
                 </li>
               );
             })}
-            <li className="relative px-3 py-2 cursor-pointer">
-              <Link to="/#bespoke-atelier" className="text-gray-600">Virtual Atelier</Link>
-            </li>
             <li className="relative px-3 py-2 cursor-pointer">
               <Link to="/collection/women/sale" className="font-medium text-[#c04c36]">On Sale</Link>
             </li>
@@ -149,10 +146,6 @@ export const HeaderMobile: React.FC = () => {
                   </div>
                 </Link>
               ))}
-              <Link to="/#bespoke-atelier" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-gray-800 hover:bg-gray-50 border-b border-gray-100 transition-colors">
-                <span className="font-medium text-gray-900">Virtual Atelier</span>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </Link>
               <Link to="/collection/women/sale" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-[#c04c36] hover:bg-gray-50 border-b border-gray-100 transition-colors">
                 <span className="font-medium">On Sale</span>
                 <ChevronRight className="w-4 h-4 text-gray-400" />

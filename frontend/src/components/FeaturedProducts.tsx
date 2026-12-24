@@ -26,7 +26,7 @@ export const FeaturedProducts: React.FC = () => {
         
         {/* ================= 1. CENTERED SECTION HEADING ================= */}
         <div className="text-center mb-7 sm:mb-9 lg:mb-12">
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#1a1a1a] font-normal tracking-wide">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#1a1a1a] font-normal tracking-wide">
             Featured Designs
           </h2>
           
@@ -62,7 +62,7 @@ export const FeaturedProducts: React.FC = () => {
                     src={resolveImage(product.images[0], 600)}
                     onError={fallbackBrokenImage}
                     alt={product.name}
-                    loading={touchLayout ? 'eager' : 'lazy'}
+                    loading={idx < 2 ? 'eager' : 'lazy'}
                     fetchPriority={idx < 2 ? 'high' : 'low'}
                     decoding="async"
                     className={`touch-product-desktop-image w-full h-full object-cover object-top transition-all duration-700 ease-out ${

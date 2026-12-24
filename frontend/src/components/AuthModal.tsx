@@ -503,7 +503,7 @@ export const AuthModal: React.FC = () => {
                 <input type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" value={email} onChange={(event) => { setEmail(event.target.value); setEmailFeedback(null); }} placeholder="Email address" aria-label="Email address" aria-describedby={emailFeedback ? 'kyraa-auth-email-feedback' : undefined} />
               </label>
               {tab === 'register' && <label className="kyraa-auth-terms"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>I agree to the <a href="/terms-conditions">Terms</a> &amp; <a href="/privacy-policy">Privacy Policy</a></span></label>}
-              <button type="submit" disabled={busy || (tab === 'register' && !termsAccepted)} className="kyraa-auth-submit">
+              <button type="submit" disabled={busy} className="kyraa-auth-submit">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" />Please wait</> : tab === 'login' ? 'Login' : 'Create account'}
               </button>
             </form>

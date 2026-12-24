@@ -28,7 +28,7 @@ export const ShopByCategory: React.FC = () => {
               return (
                 <Link key={category.slug} to={`/collection/women/${category.slug}`} className="shop-category-card group">
                   <div className="shop-category-image rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
-                    <img src={resolveImage(category.heroImage)} alt={title} onError={fallbackBrokenImage} loading="eager" fetchPriority={index < 2 ? 'high' : 'low'} decoding="async" className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500" />
+                    <img src={resolveImage(category.heroImage)} alt={title} onError={fallbackBrokenImage} loading={index < 2 ? 'eager' : 'lazy'} fetchPriority={index < 2 ? 'high' : 'low'} decoding="async" className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500" />
                   </div>
                   <span className="mt-3 text-[12px] xl:text-[13px] text-center font-semibold text-gray-800 group-hover:text-[#6B1D2F] transition-colors leading-tight tracking-tight">
                     {title}

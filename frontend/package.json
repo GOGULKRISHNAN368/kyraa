@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "check:auth": "node scripts/auth-modal-check.mjs"
+    "check:auth": "node scripts/auth-modal-check.mjs",
+    "check:categories": "node scripts/categories-layout-check.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

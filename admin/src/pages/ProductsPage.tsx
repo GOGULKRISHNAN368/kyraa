@@ -571,6 +571,10 @@ export const ProductsPage: React.FC = () => {
                           <span>•</span>
                           <span className="text-gray-400">{item.availability || 'Ready to Ship'}</span>
                         </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <span className="text-gray-500">Stock: {Number(item.stock || 0)}</span>
+                          {Number(item.stock || 0) === 0 ? <span className="rounded bg-red-50 px-1.5 py-0.5 font-semibold text-red-700">Out of stock</span> : item.sizeStock?.some((entry) => Number(entry.stock) <= 3) && <span className="rounded bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-700">Low stock</span>}
+                        </div>
                       </td>
 
                       {/* Category */}

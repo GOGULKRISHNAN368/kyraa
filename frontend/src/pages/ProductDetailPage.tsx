@@ -84,6 +84,8 @@ export const ProductDetailPage: React.FC = () => {
   const [sizeError, setSizeError] = useState(false);
   const [selectedColor, setSelectedColor] = useState<ProductColor | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const selectedSizeStock = Number(product.sizeStock?.find((entry) => entry.size === selectedSize)?.stock ?? product.stock ?? 0);
+  useEffect(() => { setQuantity((current) => Math.min(current, Math.max(1, selectedSizeStock))); }, [selectedSize, selectedSizeStock]);
   const [isAddingToBag, setIsAddingToBag] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [colorError, setColorError] = useState(false);
@@ -508,11 +510,12 @@ export const ProductDetailPage: React.FC = () => {
                     return (
                       <button
                         key={size}
+                        disabled={Number(product.sizeStock?.find((entry) => entry.size === size)?.stock ?? product.stock ?? 0) <= 0}
                         onClick={() => {
                           setSelectedSize(size);
                           setSizeError(false);
                         }}
-                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center border ${
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center border disabled:opacity-40 disabled:line-through disabled:cursor-not-allowed ${
                           isSelected
                             ? 'bg-[#1a1a1a] text-white border-[#1a1a1a] shadow-md scale-105 ring-2 ring-black/20'
                             : 'bg-white text-gray-800 border-gray-300 hover:border-gray-500 hover:bg-gray-50'
@@ -523,6 +526,8 @@ export const ProductDetailPage: React.FC = () => {
                     );
                   })}
                 </div>
+                {product.sizes.length > 0 && product.sizes.every((size) => Number(product.sizeStock?.find((entry) => entry.size === size)?.stock ?? product.stock ?? 0) <= 0) && <p className="mt-2 text-xs font-medium text-red-700">Out of stock</p>}
+                {selectedSize && <p className="mt-2 text-xs text-gray-600">{selectedSizeStock > 0 ? `${selectedSizeStock} left` : 'Out of stock'}</p>}
 
                 {/* Validation Error Prompt */}
                 {sizeError && (
@@ -544,7 +549,8 @@ export const ProductDetailPage: React.FC = () => {
                   </button>
                   <span className="w-9 text-center text-xs font-semibold text-gray-900">{quantity}</span>
                   <button
-                    onClick={() => setQuantity((q) => q + 1)}
+                    onClick={() => setQuantity((q) => Math.min(selectedSizeStock || 1, q + 1))}
+                    disabled={Boolean(selectedSize && quantity >= selectedSizeStock)}
                     className="w-8 h-8 flex items-center justify-center text-gray-700 hover:bg-gray-100 text-sm font-medium cursor-pointer"
                   >
                     +
@@ -557,7 +563,7 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={handleAddToBag}
-                    disabled={isAddingToBag || isBuyingNow}
+                    disabled={isAddingToBag || isBuyingNow || Boolean(selectedSize && selectedSizeStock <= 0) || Number(product.stock || 0) <= 0}
                     className="w-full py-3.5 bg-[#6B1D2F] hover:bg-[#521422] text-white text-xs font-semibold uppercase tracking-widest rounded-xs flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                   >
                     <ShoppingBag className="w-4 h-4" />
@@ -566,7 +572,7 @@ export const ProductDetailPage: React.FC = () => {
 
                   <button
                     onClick={handleBuyNow}
-                    disabled={isAddingToBag || isBuyingNow}
+                    disabled={isAddingToBag || isBuyingNow || Boolean(selectedSize && selectedSizeStock <= 0) || Number(product.stock || 0) <= 0}
                     className="w-full py-3.5 bg-[#1a1a1a] hover:bg-[#333] text-white text-xs font-semibold uppercase tracking-widest rounded-xs flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98"
                   >
                     <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />

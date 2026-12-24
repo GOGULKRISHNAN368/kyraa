@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
+const { restoreOrderStock, deductOrderStockAgain, expirePendingReservations } = require('../services/sizeStock');
 const { ORDER_STATUSES, normalizeStatus, statusFilterFor, canTransitionOrderStatus } = require('../services/orderStatus');
 const { sendOrderStatusUpdate } = require('../services/orderEmail');
 
@@ -9,6 +10,7 @@ const milestoneByStatus = { pending: 'placed', paid: 'paymentVerified', confirme
 
 exports.listAdminOrders = async (req, res, next) => {
   try {
+    await expirePendingReservations();
     res.set('Cache-Control', 'no-store, max-age=0');
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
@@ -37,6 +39,7 @@ exports.listAdminOrders = async (req, res, next) => {
 
 exports.getAdminOrder = async (req, res, next) => {
   try {
+    await expirePendingReservations();
     const order = await Order.findById(req.params.id).populate('user', 'fullName email mobile').lean();
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
     return res.json({ success: true, data: order });
@@ -60,16 +63,20 @@ exports.updateAdminOrderStatus = async (req, res, next) => {
       if (status === 'cancelled') {
         update.cancelledAt = new Date(); update.cancelledBy = 'admin';
         update.cancelReason = patch.cancelReason !== undefined ? String(patch.cancelReason).trim().slice(0, 500) : 'Cancelled by admin';
-        if (['confirmed','paid','processing','packed','shipped','out_for_delivery','out for delivery'].includes(order.status) && !order.stockRestoredAt) {
-          for (const item of order.items) await Product.updateOne({ productId: item.productId }, { $inc: { stock: item.quantity } });
+        if (order.stockDeducted && !order.stockRestoredAt) {
+          await restoreOrderStock(order._id);
           update.stockRestoredAt = new Date();
+          update.stockDeducted = false;
         }
       }
       if (status === 'pending' && order.status === 'cancelled') {
+        try { await deductOrderStockAgain(order._id, { allowCancelled: true }); }
+        catch (error) { return res.status(409).json({ success: false, error: error.message }); }
         update.cancelledAt = null;
         update.cancelledBy = '';
         update.cancelReason = '';
         update.stockRestoredAt = null;
+        update.stockDeducted = true;
       }
     }
     if (patch.expectedDelivery !== undefined) update.expectedDelivery = patch.expectedDelivery ? new Date(patch.expectedDelivery) : null;

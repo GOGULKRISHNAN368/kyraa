@@ -22,8 +22,10 @@ const validateVariant = async (input) => {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
     throw Object.assign(new Error('Quantity must be between 1 and 20.'), { statusCode: 400 });
   }
-  if (Number(product.stock || 0) < quantity) {
-    throw Object.assign(new Error(`Only ${Number(product.stock || 0)} item(s) are currently available.`), { statusCode: 409 });
+  const sizeEntry = Array.isArray(product.sizeStock) ? product.sizeStock.find((entry) => entry.size === size) : null;
+  const available = sizeEntry ? Number(sizeEntry.stock || 0) : Number(product.stock || 0);
+  if (available < quantity) {
+    throw Object.assign(new Error(`Only ${available} left in size ${size}.`), { statusCode: 409 });
   }
 
   return { product, size, color: color.name, quantity };
@@ -85,8 +87,9 @@ exports.quoteBag = async (req, res, next) => {
       const { product, size, color, quantity } = await validateVariant(input);
       const key = `${product.productId}|${size}|${color}`;
       const totalQuantity = (quantities.get(key) || 0) + quantity;
-      if (totalQuantity > Number(product.stock || 0)) {
-        return res.status(409).json({ success: false, error: `Only ${Number(product.stock || 0)} ${product.name} item(s) are available.` });
+      const available = Array.isArray(product.sizeStock) ? Number(product.sizeStock.find((entry) => entry.size === size)?.stock || 0) : Number(product.stock || 0);
+      if (totalQuantity > available) {
+        return res.status(409).json({ success: false, error: `Only ${available} left in size ${size} for ${product.name}.` });
       }
       quantities.set(key, totalQuantity);
       subtotal += Number(product.price) * quantity;
@@ -140,8 +143,9 @@ exports.updateBagItem = async (req, res, next) => {
 
     const product = await getProduct(item.productId);
     if (!product) return res.status(404).json({ success: false, error: 'This product is no longer available.' });
-    if (quantity > Number(product.stock || 0)) {
-      return res.status(409).json({ success: false, error: `Only ${Number(product.stock || 0)} item(s) are currently available.` });
+    const available = Array.isArray(product.sizeStock) ? Number(product.sizeStock.find((entry) => entry.size === item.size)?.stock || 0) : Number(product.stock || 0);
+    if (quantity > available) {
+      return res.status(409).json({ success: false, error: `Only ${available} left in size ${item.size}.` });
     }
     item.quantity = quantity;
     await item.save();

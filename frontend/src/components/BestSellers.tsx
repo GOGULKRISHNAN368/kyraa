@@ -22,6 +22,9 @@ export interface BestSellerProduct {
   hoverImage: string;
   images: string[];
   description: string;
+  sizes: string[];
+  stock?: number;
+  sizeStock?: { size: string; stock: number; defaultStock?: boolean }[];
 }
 
 type CategoryFilter = string;
@@ -39,7 +42,7 @@ export const BestSellers: React.FC = () => {
     price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
     originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
     discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
-    rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.hoverImage || product.images[1] || '', images: [...new Set([product.images[0], product.hoverImage || product.images[1] || '', ...product.images].filter(Boolean))], description: product.description
+    rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.hoverImage || product.images[1] || '', images: [...new Set([product.images[0], product.hoverImage || product.images[1] || '', ...product.images].filter(Boolean))], description: product.description, sizes: product.sizes, stock: product.stock, sizeStock: product.sizeStock
   })), [activeCategory, categories, products]);
   const [displayProducts, setDisplayProducts] = useState(filteredProducts);
   useEffect(() => setDisplayProducts(filteredProducts), [filteredProducts]);
@@ -152,7 +155,7 @@ export const BestSellers: React.FC = () => {
                       src={resolveImage(product.image, 600)}
                       onError={fallbackBrokenImage}
                       alt={product.name}
-                      loading={touchLayout ? 'eager' : 'lazy'}
+                      loading={idx < 2 ? 'eager' : 'lazy'}
                       fetchPriority={idx < 2 ? 'high' : 'low'}
                       decoding="async"
                       className="touch-product-desktop-image product-card-primary-image w-full h-full object-cover object-top transition-opacity duration-700 ease-out"
@@ -311,10 +314,11 @@ export const BestSellers: React.FC = () => {
                     Select Size
                   </label>
                   <div className="flex gap-2">
-                    {['XS', 'S', 'M', 'L', 'XL', 'Custom'].map((size) => (
+                    {(selectedProduct.sizes || ['XS', 'S', 'M', 'L', 'XL']).map((size) => (
                       <button
                         key={size}
                         onClick={() => setSelectedSize(size)}
+                        disabled={Number(selectedProduct.sizeStock?.find((entry) => entry.size === size)?.stock ?? selectedProduct.stock ?? 0) <= 0}
                         className={`px-3 py-1 text-xs rounded-xs font-medium border transition-colors cursor-pointer ${
                           selectedSize === size
                             ? 'border-black bg-black text-white'
@@ -325,6 +329,8 @@ export const BestSellers: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                  {selectedProduct.sizes.length > 0 && selectedProduct.sizes.every((size) => Number(selectedProduct.sizeStock?.find((entry) => entry.size === size)?.stock ?? selectedProduct.stock ?? 0) <= 0) && <p className="mt-2 text-xs font-medium text-red-700">Out of stock</p>}
+                  {selectedSize && <p className="mt-2 text-xs text-gray-600">{Number(selectedProduct.sizeStock?.find((entry) => entry.size === selectedSize)?.stock ?? selectedProduct.stock ?? 0) > 0 ? `${Number(selectedProduct.sizeStock?.find((entry) => entry.size === selectedSize)?.stock ?? selectedProduct.stock ?? 0)} left` : 'Out of stock'}</p>}
                 </div>
               </div>
 
@@ -332,6 +338,7 @@ export const BestSellers: React.FC = () => {
               <div className="mt-6 space-y-2 pt-4 border-t border-gray-100">
                 <button
                   onClick={() => alert(`Added "${selectedProduct.name}" (Size: ${selectedSize}) to your bag!`)}
+                  disabled={Number(selectedProduct.stock || 0) <= 0 || Boolean(selectedSize && Number(selectedProduct.sizeStock?.find((entry) => entry.size === selectedSize)?.stock ?? selectedProduct.stock ?? 0) <= 0)}
                   className="w-full py-2.5 bg-[#1a1a1a] hover:bg-[#333] text-white rounded-xs text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />

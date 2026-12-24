@@ -56,7 +56,7 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
   return (
     <div
       ref={galleryRef}
-      className="touch-product-gallery"
+      className={`touch-product-gallery${firstImageOnly ? ' is-single-image' : ''}`}
       aria-label={`${alt} product images`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}

@@ -117,6 +117,7 @@ export interface AdminProduct {
   clothImage?: string;
   hoverImage?: string;
   sizes: string[];
+  sizeStock?: { size: string; stock: number; defaultStock?: boolean }[];
   colours: AdminProductColor[];
   fabric?: string;
   specifications: AdminProductSpecification[];
