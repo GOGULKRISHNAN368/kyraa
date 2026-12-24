@@ -140,6 +140,10 @@ const json = (body: unknown): RequestInit => ({
 
 export const authApi = {
   me: () => request<{ user: AuthUser }>('/auth/me').then((result) => result.user),
+  requestEmailCode: (email: string, mode: 'login' | 'signup', termsAccepted = false) =>
+    request<{ message: string }>('/auth/email/start', json({ email, mode, termsAccepted })),
+  verifyEmailCode: (email: string, code: string) =>
+    request<{ user: AuthUser; isNewUser: boolean }>('/auth/email/verify', json({ email, code })),
   login: (email: string, password: string) =>
     request<{ user: AuthUser }>('/auth/login', json({ email, password })).then((result) => result.user),
   register: (input: { fullName: string; email: string; mobile?: string; password: string }) =>

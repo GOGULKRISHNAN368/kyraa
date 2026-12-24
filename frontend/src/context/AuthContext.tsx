@@ -6,6 +6,7 @@ interface AuthContextValue {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<AuthUser>;
+  verifyEmailCode: (email: string, code: string) => Promise<{ user: AuthUser; isNewUser: boolean }>;
   register: (input: { fullName: string; email: string; mobile?: string; password: string }) => Promise<AuthUser>;
   googleLogin: (credential: string) => Promise<{ user: AuthUser; isNewUser: boolean }>;
   resetPassword: (token: string, password: string) => Promise<AuthUser>;
@@ -50,6 +51,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return currentUser;
   }, []);
 
+  const verifyEmailCode = useCallback(async (email: string, code: string) => {
+    const result = await authApi.verifyEmailCode(email, code);
+    setUser(result.user);
+    setError(null);
+    return result;
+  }, []);
+
   const register = useCallback(async (input: {
     fullName: string;
     email: string;
@@ -88,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, error, login, register, googleLogin, resetPassword, logout, updateProfile, refreshUser }}>
+    <AuthContext.Provider value={{ user, isLoading, error, login, verifyEmailCode, register, googleLogin, resetPassword, logout, updateProfile, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

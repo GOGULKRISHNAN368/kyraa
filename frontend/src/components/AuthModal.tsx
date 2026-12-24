@@ -1,11 +1,12 @@
-import React, { FormEvent, useEffect, useRef, useState } from 'react';
+import React, { CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Eye, EyeOff, LoaderCircle, X } from 'lucide-react';
+import { ArrowLeft, LoaderCircle, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
 import { useCart } from '../context/CartContext';
 import { API_BASE_URL } from '../services/apiConfig';
+import { authApi } from '../services/checkoutService';
 
 declare global {
   interface Window {
@@ -14,8 +15,6 @@ declare global {
         id?: {
           initialize: (config: Record<string, unknown>) => void;
           renderButton: (element: HTMLElement, options: Record<string, unknown>) => void;
-          cancel: () => void;
-          prompt: () => void;
         };
       };
     };
@@ -23,16 +22,15 @@ declare global {
 }
 
 const GOOGLE_SCRIPT = 'https://accounts.google.com/gsi/client';
-const HOLD_MS = 1500;
-const SLIDE_MS = 600;
-const AUTH_SLIDES = [
-  { src: '/login-modal-model.webp', alt: 'Model wearing a cream embroidered Kyraa outfit' },
-  { src: '/eqo5nq2ywdmyfou3jmln.webp', alt: 'Model wearing a festive Kyraa designer outfit' },
-  { src: '/b5b565a8-ee81-4096-b7b4-b92b898711a5.webp', alt: 'Model wearing a traditional Kyraa fashion look' }
+const AUTH_PHOTOS = [
+  { src: '/b5b565a8-ee81-4096-b7b4-b92b898711a5.webp', alt: 'Model wearing a yellow Kyraa co-ord outfit' },
+  { src: '/login-modal-model.webp', alt: 'Model wearing a cream embroidered Kyraa dress' },
+  { src: '/eqo5nq2ywdmyfou3jmln.webp', alt: 'Model wearing a light floral Kyraa outfit' }
 ];
 let googleScriptPromise: Promise<void> | null = null;
 let initializedGoogleClientId: string | null = null;
 let googleCredentialHandler: ((credential: string) => void) | null = null;
+
 const loadGoogleScript = () => {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (googleScriptPromise) return googleScriptPromise;
@@ -45,7 +43,10 @@ const loadGoogleScript = () => {
       window.clearTimeout(timeout);
       script?.removeEventListener('load', onLoad);
       script?.removeEventListener('error', onError);
-      if (error) reject(error); else resolve();
+      if (error) {
+        script?.remove();
+        reject(error);
+      } else resolve();
     };
     const onLoad = () => window.google?.accounts?.id ? finish() : finish(new Error('Google Identity Services is unavailable'));
     const onError = () => finish(new Error('Google GIS script failed to load'));
@@ -55,108 +56,79 @@ const loadGoogleScript = () => {
       script.src = GOOGLE_SCRIPT;
       script.async = true;
       script.defer = true;
-      document.head.appendChild(script);
     }
     script.addEventListener('load', onLoad, { once: true });
     script.addEventListener('error', onError, { once: true });
+    if (!script.isConnected) document.head.appendChild(script);
     if (window.google?.accounts?.id) finish();
+  }).catch((error: unknown) => {
+    googleScriptPromise = null;
+    throw error;
   });
   return googleScriptPromise;
 };
+
 const validReturn = (value?: string | null) => value?.startsWith('/checkout/') && !value.startsWith('//') ? value : null;
-const isMobileAuthViewport = () => window.matchMedia('(max-width:819px), (max-height:500px) and (max-width:1000px)').matches;
+const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const GoogleGlyph = () => <svg className="kyraa-google-glyph" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.9 1.3-4.1 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 17.9l6.9-5.1Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2C14.4 15.5 18.8 12 24 12Z"/></svg>;
 
 export const AuthModal: React.FC = () => {
-  const { isOpen, returnTo, resetToken, closeAuthModal } = useAuthModal();
-  const { user, login, register, googleLogin, resetPassword } = useAuth();
+  const { isOpen, returnTo, closeAuthModal } = useAuthModal();
+  const { verifyEmailCode, googleLogin } = useAuth();
   const { items, syncCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const dialogRef = useRef<HTMLDivElement>(null);
   const googleRef = useRef<HTMLDivElement>(null);
-  const dragStartY = useRef<number | null>(null);
+  const codeRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const googleClientId = useRef('');
+  const googleSucceeded = useRef(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
-  const [forgot, setForgot] = useState(Boolean(resetToken));
-  const [name, setName] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [code, setCode] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const [googleReady, setGoogleReady] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [photoSlides, setPhotoSlides] = useState<typeof AUTH_SLIDES>([]);
+  const [emailFeedback, setEmailFeedback] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+  const [codeFeedback, setCodeFeedback] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+  const [googleMessage, setGoogleMessage] = useState('');
+  const [googleState, setGoogleState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [googleAttempt, setGoogleAttempt] = useState(0);
+  const [googleRetryUsed, setGoogleRetryUsed] = useState(false);
+  const [googleDiagnostic, setGoogleDiagnostic] = useState('');
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [slideTransition, setSlideTransition] = useState(false);
-  const [dragY, setDragY] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [stageScale, setStageScale] = useState(1);
 
   useEffect(() => {
-    if (!isOpen || isMobileAuthViewport() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let alive = true;
-    void Promise.all(AUTH_SLIDES.map(async (slide) => {
-      const image = new Image();
-      image.src = slide.src;
-      try { await image.decode(); return slide; } catch { return null; }
-    })).then((results) => {
-      if (!alive) return;
-      const loaded = results.filter((slide): slide is typeof AUTH_SLIDES[number] => slide !== null);
-      setPhotoSlides(loaded);
-      setPhotoIndex(0);
-    });
-    return () => { alive = false; };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || photoSlides.length < 2 || slideTransition || isMobileAuthViewport() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timer = 0;
-    let remaining = HOLD_MS;
-    let deadline = 0;
-    const schedule = (delay: number) => {
-      if (document.hidden) return;
-      remaining = delay;
-      deadline = Date.now() + delay;
-      timer = window.setTimeout(() => {
-        setSlideTransition(true);
-        setPhotoIndex((index) => index + 1);
-      }, delay);
+    const resize = () => {
+      if (window.innerWidth < 768) {
+        setStageScale(1);
+        return;
+      }
+      setStageScale(Math.min(1, (window.innerWidth - 32) / 1250, (window.innerHeight - 32) / 775));
     };
-    const onVisibility = () => {
-      if (document.hidden) {
-        window.clearTimeout(timer);
-        remaining = Math.max(0, deadline - Date.now());
-      } else schedule(remaining);
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.visualViewport?.addEventListener('resize', resize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
     };
-    schedule(HOLD_MS);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [isOpen, photoSlides, photoIndex, slideTransition]);
+  }, []);
 
-  const finishPhotoSlide = () => {
-    if (!slideTransition) return;
-    if (photoIndex >= photoSlides.length) {
-      setSlideTransition(false);
-      setPhotoIndex(0);
-    } else {
-      setSlideTransition(false);
-    }
-  };
-
-  useEffect(() => {
-    setForgot(Boolean(resetToken));
-    setError('');
-    setMessage('');
-  }, [resetToken]);
+  const finishAuth = useCallback(async () => {
+    await syncCart(items);
+    const destination = validReturn(returnTo) || (location.pathname.startsWith('/checkout/') ? location.pathname : null);
+    closeAuthModal();
+    if (destination) navigate(destination);
+  }, [closeAuthModal, items, location.pathname, navigate, returnTo, syncCart]);
 
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.activeElement as HTMLElement | null;
-    const isMobile = isMobileAuthViewport();
-    const timer = isMobile ? 0 : window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>('input')?.focus(), 20);
+    const timer = window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>('input')?.focus(), 30);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeAuthModal();
       if (event.key !== 'Tab' || !dialogRef.current) return;
@@ -166,14 +138,14 @@ export const AuthModal: React.FC = () => {
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     };
-    document.addEventListener('keydown', onKey);
     const oldOverflow = document.body.style.overflow;
     const oldPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
     document.body.style.overflow = 'hidden';
     if (scrollbarWidth) document.body.style.paddingRight = `${scrollbarWidth}px`;
+    document.addEventListener('keydown', onKey);
     return () => {
-      if (timer) window.clearTimeout(timer);
+      window.clearTimeout(timer);
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = oldOverflow;
       document.body.style.paddingRight = oldPaddingRight;
@@ -182,261 +154,422 @@ export const AuthModal: React.FC = () => {
   }, [isOpen, closeAuthModal]);
 
   useEffect(() => {
-    if (!isOpen || !isMobileAuthViewport()) return;
-    const viewport = window.visualViewport;
-    const update = () => setViewportHeight(viewport?.height ?? window.innerHeight);
-    update();
-    viewport?.addEventListener('resize', update);
-    viewport?.addEventListener('scroll', update);
-    return () => { viewport?.removeEventListener('resize', update); viewport?.removeEventListener('scroll', update); setViewportHeight(null); };
-  }, [isOpen]);
-
-  const handleSheetTouchStart = (event: React.TouchEvent<HTMLElement>) => {
-    const card = dialogRef.current;
-    if (!card || event.touches.length !== 1) return;
-    const y = event.touches[0].clientY;
-    if (y - card.getBoundingClientRect().top <= 112) dragStartY.current = y;
-  };
-  const handleSheetTouchMove = (event: React.TouchEvent<HTMLElement>) => {
-    if (dragStartY.current === null || event.touches.length !== 1) return;
-    setDragY(Math.max(0, event.touches[0].clientY - dragStartY.current));
-  };
-  const handleSheetTouchEnd = () => {
-    if (dragY > 80) closeAuthModal();
-    dragStartY.current = null;
-    setDragY(0);
-  };
-  const focusMobileInput = (event: React.FocusEvent<HTMLInputElement>) => {
-    if (isMobileAuthViewport()) {
-      const input = event.currentTarget;
-      window.setTimeout(() => input.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
-    }
-  };
+    if (resendSeconds <= 0) return;
+    const timer = window.setTimeout(() => setResendSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
 
   useEffect(() => {
-    if (!isOpen || forgot) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => {
+      setReducedMotion(preference.matches);
+      if (preference.matches) setPhotoIndex(0);
+    };
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || reducedMotion) return;
+    let timer = 0;
+    const startIfVisible = () => {
+      window.clearInterval(timer);
+      if (document.visibilityState === 'visible') {
+        timer = window.setInterval(() => setPhotoIndex((index) => (index + 1) % AUTH_PHOTOS.length), 4000);
+      }
+    };
+    startIfVisible();
+    document.addEventListener('visibilitychange', startIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', startIfVisible);
+    };
+  }, [isOpen, reducedMotion]);
+
+  useEffect(() => {
+    if (!isOpen || reducedMotion) return;
+    const preload = new Image();
+    preload.src = AUTH_PHOTOS[(photoIndex + 1) % AUTH_PHOTOS.length].src;
+  }, [isOpen, photoIndex, reducedMotion]);
+
+  useEffect(() => {
+    if (!isOpen || step !== 'email') return;
     const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const clientId = rawClientId?.trim();
-    setGoogleReady(false);
+    const clientId = rawClientId?.trim() || '';
+    googleClientId.current = clientId;
+    setGoogleState('loading');
+    setGoogleMessage('');
+    setGoogleDiagnostic('');
     if (!clientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) {
-      setGoogleLoading(false);
-      if (import.meta.env.DEV) console.error('[Google sign-in] VITE_GOOGLE_CLIENT_ID is missing or is a placeholder. Set it before starting Vite.');
-      setError('Google sign-in is not configured. Try email login.');
+      if (import.meta.env.DEV) {
+        console.groupCollapsed('Kyraa Google sign-in');
+        console.error('step (b) no_client_id');
+        console.groupEnd();
+      }
+      setGoogleState('failed');
+      setGoogleDiagnostic('no_client_id');
+      setGoogleMessage('Google sign-in is not configured in this storefront. Please use email.');
       return;
     }
-    setGoogleLoading(true);
+
     let active = true;
+    googleSucceeded.current = false;
     googleCredentialHandler = (credential) => {
       if (!active) return;
+      googleSucceeded.current = true;
       setBusy(true);
-      setError('');
+      setGoogleMessage('');
       void googleLogin(credential).then(finishAuth).catch((cause: unknown) => {
-        if (import.meta.env.DEV) console.error('[Google sign-in] callback failed:', cause);
-        setError(cause instanceof Error ? `Google sign-in failed: ${cause.message}` : 'Google sign-in failed. Please try again.');
+        const message = cause instanceof Error ? cause.message : 'Please try again.';
+        const status = typeof cause === 'object' && cause && 'status' in cause ? Number(cause.status) : 0;
+        const networkFailure = status === 503 && /reach Google|timed out|verify sign-in/i.test(message);
+        const diagnostic = networkFailure ? 'verify_network_error' : `api_error ${status || 'network'}`;
+        if (import.meta.env.DEV) {
+          console.groupCollapsed('Kyraa Google sign-in');
+          console.error(`step ${networkFailure ? '(g)' : '(f)'} ${diagnostic}`, { status, message });
+          console.groupEnd();
+        }
+        setGoogleDiagnostic(diagnostic);
+        setGoogleMessage(networkFailure
+          ? 'Google could not be reached to verify sign-in. Please try again or use email.'
+          : status
+            ? `Google sign-in failed (HTTP ${status}). ${message}`
+            : 'Google sign-in failed. Please try again or use email.');
       }).finally(() => setBusy(false));
     };
+    let setupStage: 'script' | 'status' | 'initialize' = 'script';
     void loadGoogleScript().then(() => {
-      if (!active) return;
-      return fetch(`${API_BASE_URL}/auth/google/status`, { headers: { Accept: 'application/json' } }).then(async (response) => {
-        if (!response.ok) throw new Error('Google sign-in service is unavailable');
+      setupStage = 'status';
+      return fetch(`${API_BASE_URL}/auth/google/status?clientId=${encodeURIComponent(clientId)}`, { headers: { Accept: 'application/json' } });
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Google status request returned HTTP ${response.status}`);
         const status = await response.json();
-        if (!status.configured) throw new Error('Google sign-in is not configured on the server');
+        if (!status.configured) {
+          if (import.meta.env.DEV) console.warn('[Google sign-in] Backend GOOGLE_CLIENT_ID is missing. Configure the same OAuth client ID on frontend and backend.');
+          throw new Error('google-backend-not-configured');
+        }
+        if (status.matchesClientId === false) throw new Error('google-client-id-mismatch');
+      }).then(() => {
+        if (!active) return;
+        setupStage = 'initialize';
+        const google = window.google?.accounts?.id;
+        if (!google || !googleRef.current) throw new Error('Google Identity Services is unavailable');
+        if (initializedGoogleClientId !== clientId) {
+          google.initialize({
+            client_id: clientId,
+            ux_mode: 'popup',
+            callback: (response: { credential?: string }) => {
+              if (!response.credential) {
+                setGoogleDiagnostic('sign_in_cancelled');
+                setGoogleMessage('Google sign-in was cancelled. Please try again or use email.');
+                return;
+              }
+              googleCredentialHandler?.(response.credential);
+            }
+          });
+          initializedGoogleClientId = clientId;
+        }
+        setGoogleState('ready');
+      }).catch((cause: unknown) => {
+        const reason = cause instanceof Error ? cause.message : 'Unknown error';
+        const isMismatch = reason === 'google-client-id-mismatch';
+        const isServerConfig = reason === 'google-backend-not-configured';
+        const diagnostic = isMismatch
+          ? 'client_id_mismatch'
+          : isServerConfig
+            ? 'not_configured'
+            : setupStage === 'script'
+              ? /timed out/i.test(reason) ? 'script_timeout' : 'script_blocked'
+              : setupStage === 'status' ? 'status_unreachable' : 'gis_init_error';
+        if (import.meta.env.DEV) {
+          console.groupCollapsed('Kyraa Google sign-in');
+          console.error(`step (${isMismatch ? 'c' : isServerConfig ? 'd' : setupStage === 'script' ? 'a' : 'd'}) ${diagnostic}`, { message: reason });
+          console.groupEnd();
+        }
+        if (active) {
+          setGoogleState('failed');
+          setGoogleDiagnostic(diagnostic);
+          setGoogleMessage(isMismatch
+            ? 'Google sign-in is not configured consistently. Please use email or contact support.'
+            : isServerConfig
+              ? 'Google sign-in is not configured on the server. Please use email.'
+              : setupStage === 'script'
+                ? /timed out/i.test(reason)
+                  ? 'Google sign-in is taking too long to load. Check your connection or use email.'
+                  : 'Google sign-in could not load. Check your connection or browser blocker, or use email.'
+                : setupStage === 'status'
+                  ? 'The Google sign-in service could not be reached. Please try again or use email.'
+                  : 'Google sign-in could not start. Please try again or use email.');
+        }
       });
-    }).then(() => {
-      if (!active) return;
-      const google = window.google?.accounts?.id;
-      if (!google || !googleRef.current) throw new Error('Google Identity Services is unavailable');
-      if (initializedGoogleClientId !== clientId) {
-        google.initialize({ client_id: clientId, callback: (response: { credential?: string }) => {
-          if (!response.credential) {
-            if (import.meta.env.DEV) console.error('[Google sign-in] callback returned no credential', response);
-            setError('Google could not verify this sign-in. Please try again.');
-            return;
-          }
-          googleCredentialHandler?.(response.credential);
-        } });
-        initializedGoogleClientId = clientId;
-      }
-      setGoogleReady(true);
-      setGoogleLoading(false);
-      setError('');
-    }).catch((cause: unknown) => {
-      if (import.meta.env.DEV) console.error('[Google sign-in] script/init failed:', cause);
-      if (active) {
-        setGoogleLoading(false);
-        setError(cause instanceof Error && cause.message.includes('not configured')
-          ? 'Google sign-in is not configured. Try email login.'
-          : cause instanceof TypeError
-            ? "Google sign-in service is unavailable. Use email login."
-            : "Google sign-in couldn't load. Use email login.");
-      }
-    });
     return () => { active = false; googleCredentialHandler = null; };
-  }, [isOpen, forgot, tab]);
+  }, [finishAuth, googleAttempt, googleLogin, isOpen, step]);
 
   useEffect(() => {
-    if (!isOpen || forgot || !googleReady || !googleRef.current) return;
+    if (!isOpen || step !== 'email') return;
+    const reportOriginError = (message: string) => {
+      if (!/origin not allowed|origin.*not.*allowed/i.test(message)) return;
+      if (import.meta.env.DEV) {
+        console.groupCollapsed('Kyraa Google sign-in');
+        console.error('step (e) origin_not_allowed');
+        console.groupEnd();
+      }
+      setGoogleState('failed');
+      setGoogleDiagnostic('origin_not_allowed');
+      setGoogleMessage('This site is not allowed for Google sign-in. Check its Authorized JavaScript origins in Google Cloud Console.');
+    };
+    const onError = (event: ErrorEvent) => reportOriginError(`${event.message} ${event.error?.message || ''}`);
+    const onRejection = (event: PromiseRejectionEvent) => reportOriginError(String(event.reason?.message || event.reason || ''));
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, [isOpen, step]);
+
+  useEffect(() => {
+    if (!isOpen || step !== 'email' || googleState !== 'ready' || !googleRef.current) return;
     const container = googleRef.current;
     const render = () => {
       const google = window.google?.accounts?.id;
       if (!google) return;
-      const width = Math.min(400, Math.round(container.getBoundingClientRect().width));
-      if (!width) return;
+      const availableWidth = Math.round(container.getBoundingClientRect().width);
+      const width = Math.max(200, Math.min(362, availableWidth));
+      if (availableWidth < 200) return;
       container.replaceChildren();
-      google.renderButton(container, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width });
+      try {
+        google.renderButton(container, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width });
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : String(cause);
+        if (import.meta.env.DEV) {
+          console.groupCollapsed('Kyraa Google sign-in');
+          console.error('gis_init_error', { message });
+          console.groupEnd();
+        }
+        setGoogleState('failed');
+        setGoogleDiagnostic('gis_init_error');
+        setGoogleMessage(`Google sign-in could not start. ${message}`);
+      }
     };
     render();
     const observer = new ResizeObserver(render);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [isOpen, forgot, googleReady, tab]);
+  }, [googleState, isOpen, step, tab]);
 
-  const finishAuth = async () => {
-    await syncCart(items);
-    const destination = validReturn(returnTo) || (location.pathname.startsWith('/checkout/') ? location.pathname : null);
-    closeAuthModal();
-    if (destination) navigate(destination, { replace: false });
-  };
+  useEffect(() => {
+    if (!isOpen || step !== 'email' || googleState !== 'ready') return;
+    let leftWindow = false;
+    let timer = 0;
+    const onBlur = () => { leftWindow = true; };
+    const onFocus = () => {
+      if (!leftWindow) return;
+      leftWindow = false;
+      timer = window.setTimeout(() => {
+        if (!googleSucceeded.current) {
+          setGoogleDiagnostic('sign_in_cancelled');
+          setGoogleMessage('Google sign-in was cancelled. Please try again or use email.');
+        }
+      }, 500);
+    };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [googleState, isOpen, step]);
 
-  const retryBagSync = async () => {
-    setBusy(true);
-    setError('');
-    try { await finishAuth(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Your bag could not be synced. Please try again.'); }
-    finally { setBusy(false); }
-  };
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setError('');
-    setMessage('');
-    if (forgot && !resetToken) {
-      setBusy(true);
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/password/forgot`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ email })
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result?.error || 'We could not send a reset link. Please try again.');
-        setMessage(result?.data?.message || 'If an account exists, a reset link will be sent.');
-      } catch (cause) {
-        setError(cause instanceof TypeError ? "Can't reach the server. Please try again." : cause instanceof Error ? cause.message : "Can't reach the server. Please try again.");
-      } finally { setBusy(false); }
+  const retryGoogle = () => {
+    if (googleState === 'loading') return;
+    if (!googleClientId.current) {
+      setGoogleMessage('Google sign-in is unavailable right now. Please use your email.');
       return;
     }
-    if ((forgot && resetToken || tab === 'register') && password !== confirm) {
-      setError('Passwords do not match.');
+    if (googleRetryUsed) {
+      setGoogleMessage('Google sign-in is unavailable right now. Please use your email.');
       return;
     }
-    if (tab === 'register' && !agreed) {
-      setError('Please agree to the Terms & Privacy Policy to continue.');
+    setGoogleRetryUsed(true);
+    setGoogleMessage('');
+    setGoogleDiagnostic('');
+    setGoogleState('loading');
+    setGoogleAttempt((attempt) => attempt + 1);
+  };
+
+  const requestCode = async (event?: FormEvent) => {
+    event?.preventDefault();
+    setEmailFeedback(null);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!validEmail(normalizedEmail)) {
+      setEmailFeedback({ kind: 'error', text: 'Enter a valid email address.' });
+      return;
+    }
+    if (tab === 'register' && !termsAccepted) {
+      setEmailFeedback({ kind: 'error', text: 'Please agree to the Terms & Privacy Policy to continue.' });
       return;
     }
     setBusy(true);
     try {
-      if (tab === 'register') await register({ fullName: name, email, password });
-      else if (forgot && resetToken) await resetPassword(resetToken, password);
-      else await login(email, password);
+      const result = await authApi.requestEmailCode(normalizedEmail, tab === 'register' ? 'signup' : 'login', termsAccepted);
+      setEmail(normalizedEmail);
+      setStep('code');
+      setCode('');
+      setResendSeconds(30);
+      setCodeFeedback({ kind: 'info', text: result.message || 'Check your email for a six-digit sign-in code.' });
+      window.setTimeout(() => codeRefs.current[0]?.focus(), 50);
+    } catch (cause) {
+      setEmailFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'We could not send a sign-in code. Please try again.' });
+    } finally { setBusy(false); }
+  };
+
+  const updateCode = (index: number, rawValue: string) => {
+    const incoming = rawValue.replace(/\D/g, '');
+    if (!incoming) {
+      setCode((previous) => `${previous.slice(0, index)}${previous.slice(index + 1)}`.slice(0, 6));
+      return;
+    }
+    const digits = [...code];
+    incoming.slice(0, 6 - index).split('').forEach((digit, offset) => { digits[index + offset] = digit; });
+    const next = digits.join('').slice(0, 6);
+    setCode(next);
+    setCodeFeedback(null);
+    codeRefs.current[Math.min(index + incoming.length, 5)]?.focus();
+  };
+
+  const submitCode = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!/^\d{6}$/.test(code)) {
+      setCodeFeedback({ kind: 'error', text: 'Enter the six-digit code from your email.' });
+      return;
+    }
+    setBusy(true);
+    setCodeFeedback(null);
+    try {
+      await verifyEmailCode(email, code);
       await finishAuth();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'We could not sign you in. Please try again.');
+      setCodeFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'We could not verify that code. Please try again.' });
     } finally { setBusy(false); }
+  };
+
+  const switchTab = (next: 'login' | 'register') => {
+    setTab(next);
+    setStep('email');
+    setCode('');
+    setEmailFeedback(null);
+    setCodeFeedback(null);
+    setGoogleMessage('');
+    setGoogleDiagnostic('');
+    setGoogleRetryUsed(false);
+    setTermsAccepted(false);
   };
 
   if (!isOpen) return null;
 
-  const mismatch = confirm.length > 0 && password !== confirm;
-  const passwordFields = (confirmLabel = 'Confirm password', confirmPlaceholder = 'Re-enter password') => (
-    <div className="kyraa-auth-password-pair">
-      <label className="kyraa-auth-field">
-        <span>Password</span>
-        <span className="kyraa-auth-input-wrap">
-          <input required type={showPassword ? 'text' : 'password'} autoComplete={resetToken || tab === 'register' ? 'new-password' : 'current-password'} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} onFocus={focusMobileInput} placeholder={resetToken ? 'Create password' : 'Enter password'} />
-          <button type="button" className="kyraa-auth-eye" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
-        </span>
-      </label>
-      <label className="kyraa-auth-field">
-        <span>{confirmLabel}</span>
-        <span className="kyraa-auth-input-wrap">
-          <input required type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} value={confirm} onChange={(event) => setConfirm(event.target.value)} onFocus={focusMobileInput} placeholder={confirmPlaceholder} aria-invalid={mismatch} aria-describedby={mismatch ? 'kyraa-auth-confirm-error' : undefined} />
-          <button type="button" className="kyraa-auth-eye" aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'} onClick={() => setShowConfirmPassword((shown) => !shown)}>{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
-        </span>
-        <small id="kyraa-auth-confirm-error" className="kyraa-auth-field-error">{mismatch ? 'Passwords do not match' : '\u00a0'}</small>
-      </label>
-    </div>
-  );
-
   return createPortal(
-    <div className="kyraa-auth-backdrop" style={viewportHeight ? { height: `${viewportHeight}px`, top: window.visualViewport?.offsetTop ?? 0, bottom: 'auto' } : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) closeAuthModal(); }}>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kyraa-auth-title" className={`kyraa-auth-card${dragY ? ' is-dragging' : ''}`} style={dragY ? { transform: `translateY(${dragY}px)` } : undefined} onTouchStart={handleSheetTouchStart} onTouchMove={handleSheetTouchMove} onTouchEnd={handleSheetTouchEnd} onTouchCancel={handleSheetTouchEnd}>
-        <div className="kyraa-auth-photo">
-          <div className={`kyraa-auth-photo-track${slideTransition ? ' is-sliding' : ''}`} style={{ transform: `translateX(-${photoIndex * 100}%)`, transitionDuration: slideTransition ? `${SLIDE_MS}ms` : '0ms' }} onTransitionEnd={finishPhotoSlide}>
-            {photoSlides.map((slide, index) => <img key={slide.src} src={slide.src} alt={slide.alt} />)}
-            {photoSlides.length > 1 && <img src={photoSlides[0].src} alt={photoSlides[0].alt} />}
-          </div>
-          <div className="kyraa-auth-desktop-wordmark"><span>KYRAA</span><small>STYLE</small><i /></div>
+    <div className="kyraa-auth-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAuthModal(); }}>
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kyraa-auth-title"
+        className={`kyraa-auth-card is-${tab}${reducedMotion ? ' motion-reduced' : ''}`}
+        style={{ '--auth-stage-scale': stageScale } as CSSProperties}
+      >
+        <button type="button" onClick={closeAuthModal} aria-label="Close sign in" className="kyraa-auth-close"><X size={19} /></button>
+        <div className="kyraa-auth-photo" aria-label="Kyraa Style model collection">
+          {AUTH_PHOTOS.map((photo, index) => <img key={photo.src} className={`kyraa-auth-photo-image ${photoIndex === index ? 'is-active' : ''}`} src={photo.src} alt={photo.alt} aria-hidden={photoIndex !== index} />)}
+          <div className="kyraa-auth-photo-wordmark"><span>KYRAA</span><small>STYLE</small><i /></div>
+          {!reducedMotion && <div className="kyraa-auth-photo-dots" role="group" aria-label="Model photos">
+            {AUTH_PHOTOS.map((photo, index) => <button key={photo.src} type="button" className={photoIndex === index ? 'is-active' : ''} aria-label={`Show photo ${index + 1} of ${AUTH_PHOTOS.length}`} aria-pressed={photoIndex === index} onClick={() => setPhotoIndex(index)} />)}
+          </div>}
+          <svg className="kyraa-auth-mobile-divider" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 L100 88" /></svg>
         </div>
-        <div className="kyraa-auth-pane">
-          <button type="button" onClick={closeAuthModal} aria-label="Close sign in" className="kyraa-auth-close"><X size={18} /></button>
-          <span className="kyraa-auth-handle" aria-hidden="true" />
-          <div className="kyraa-auth-mobile-wordmark" aria-hidden="true"><span>KYRAA</span><small>STYLE</small></div>
-          <div className="kyraa-auth-content">
-            {!forgot ? <>
-              <h1 id="kyraa-auth-title" className="kyraa-auth-title">Kyraa Style</h1>
-              <form key={tab} onSubmit={(event) => void submit(event)} className={`kyraa-auth-form ${tab === 'register' ? 'is-register' : ''}`}>
-                {tab === 'register' && <label className="kyraa-auth-field">
-                  <span>Full name</span>
-                  <input required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} onFocus={focusMobileInput} placeholder="Your name" />
-                </label>}
-                <label className="kyraa-auth-field">
-                  <span>Email address</span>
-                  <input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" value={email} onChange={(event) => setEmail(event.target.value)} onFocus={focusMobileInput} placeholder="Email address" />
-                </label>
-                {tab === 'register' ? passwordFields() : (
-                  <label className="kyraa-auth-field">
-                    <span className="kyraa-auth-label-row"><span>Password</span><button type="button" onClick={() => { setForgot(true); setError(''); setMessage(''); }} className="kyraa-auth-link">Forgot password?</button></span>
-                    <span className="kyraa-auth-input-wrap">
-                      <input required type={showPassword ? 'text' : 'password'} autoComplete="current-password" minLength={1} value={password} onChange={(event) => setPassword(event.target.value)} onFocus={focusMobileInput} placeholder="Enter password" />
-                      <button type="button" className="kyraa-auth-eye" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
-                    </span>
-                  </label>
-                )}
-                {tab === 'register' && <label className="kyraa-auth-terms"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} /><span>I agree to the <a href="/terms">Terms</a> &amp; <a href="/privacy">Privacy Policy</a></span></label>}
-                {error && <p role="alert" className="kyraa-auth-error">{error}</p>}
-                {user && error && <button type="button" onClick={() => void retryBagSync()} disabled={busy} className="kyraa-auth-retry">Retry bag sync and continue</button>}
-                <button type="submit" disabled={busy || mismatch} className="kyraa-auth-submit">
-                  {busy ? <><LoaderCircle size={16} className="animate-spin" />Please wait</> : tab === 'login' ? 'Login' : 'Create account'}
-                </button>
-              </form>
-              {(googleReady || googleLoading) && <div className="kyraa-auth-divider"><span />Or login with<span /></div>}
-              {(googleReady || googleLoading) && <div className={`kyraa-auth-google-shell ${googleReady ? 'is-ready' : ''}`} aria-busy={googleLoading}>
-                <div className="kyraa-auth-google" aria-hidden={!googleReady}>
-                  {googleReady && <>
-                  <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.9 1.3-4.1 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 17.9l6.9-5.1Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.9 15l6.9 5.2C14.4 15.5 18.8 12 24 12Z"/></svg>
-                  <span>Continue with Google</span>
-                  </>}
-                  {googleLoading && <span>Loading Google sign-in...</span>}
-                </div>
-                <div ref={googleRef} className="kyraa-auth-google-gis" />
-              </div>}
-              <p className="kyraa-auth-switch">{tab === 'login' ? <>Don’t have an account? <button type="button" onClick={() => { setTab('register'); setError(''); setMessage(''); setConfirm(''); }}>Sign up</button></> : <>Already have an account? <button type="button" onClick={() => { setTab('login'); setError(''); setMessage(''); setConfirm(''); }}>Login</button></>}</p>
-            </> : <form key={resetToken ? 'reset-password' : 'forgot-password'} onSubmit={(event) => void submit(event)} className="kyraa-auth-form is-forgot">
-              <h1 id="kyraa-auth-title" className="kyraa-auth-title">{resetToken ? 'Create new password' : 'Forgot password?'}</h1>
-              <button type="button" onClick={() => { setForgot(false); setMessage(''); setError(''); }} className="kyraa-auth-back"><ArrowLeft size={15} /> Back to login</button>
-              {resetToken ? passwordFields('Confirm new password', 'Re-enter password') : <label className="kyraa-auth-field">
+        <svg className="kyraa-auth-ring-art" viewBox="0 0 1250 775" aria-hidden="true">
+          <defs>
+            <linearGradient id="kyraa-auth-divider-gradient" x1="0" y1="13" x2="0" y2="762" gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#5e1628"/><stop offset="100%" stopColor="#c5953f"/></linearGradient>
+            <linearGradient id="kyraa-auth-arc-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fff" stopOpacity=".95"/><stop offset="100%" stopColor="#fff" stopOpacity="0"/></linearGradient>
+          </defs>
+          <path className="kyraa-auth-divider-line" d="M505 13 L456 762" />
+          <circle className="kyraa-auth-ring ring-outer" cx="870" cy="388" r="325" />
+          <circle className="kyraa-auth-ring ring-middle" cx="870" cy="388" r="307" />
+          <circle className="kyraa-auth-ring ring-inner" cx="870" cy="388" r="288" />
+          <circle className="kyraa-auth-ring-arc" cx="870" cy="388" r="325" />
+        </svg>
+        <div className="kyraa-auth-mobile-rings" aria-hidden="true"><i /><i /><i /></div>
+        <div className="kyraa-auth-pane" aria-hidden="true" />
+        <div className={`kyraa-auth-content ${step === 'code' ? 'is-code' : 'is-email'}`}>
+          <h1 id="kyraa-auth-title" className="kyraa-auth-title">Kyraa Style</h1>
+          {step === 'email' ? <>
+            <p className="kyraa-auth-eyebrow">{tab === 'login' ? 'Welcome back' : 'Begin your Kyraa story'}</p>
+            <form onSubmit={(event) => void requestCode(event)} className={`kyraa-auth-form is-${tab}`}>
+              <label className="kyraa-auth-field">
                 <span>Email address</span>
-                <input required type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" value={email} onChange={(event) => setEmail(event.target.value)} onFocus={focusMobileInput} placeholder="you@example.com" />
-              </label>}
-              {error && <p role="alert" className="kyraa-auth-error">{error}</p>}
-              <button type="submit" disabled={busy || Boolean(resetToken && mismatch)} className="kyraa-auth-submit">
-                {busy ? <><LoaderCircle size={16} className="animate-spin" />Please wait</> : resetToken ? 'Reset password' : 'Send reset link'}
+                <input type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" value={email} onChange={(event) => { setEmail(event.target.value); setEmailFeedback(null); }} placeholder="Email address" aria-label="Email address" aria-describedby={emailFeedback ? 'kyraa-auth-email-feedback' : undefined} />
+              </label>
+              {tab === 'register' && <label className="kyraa-auth-terms"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} /><span>I agree to the <a href="/terms">Terms</a> &amp; <a href="/privacy">Privacy Policy</a></span></label>}
+              <button type="submit" disabled={busy || (tab === 'register' && !termsAccepted)} className="kyraa-auth-submit">
+                {busy ? <><LoaderCircle size={17} className="animate-spin" />Please wait</> : tab === 'login' ? 'Login' : 'Create account'}
               </button>
-              {message && <p role="status" className="kyraa-auth-message">{message}</p>}
-            </form>}
-          </div>
+            </form>
+            <div className="kyraa-auth-divider"><span />or<span /></div>
+            <div className="kyraa-auth-google-block">
+              <div className="kyraa-auth-google-shell" aria-busy={googleState === 'loading'}>
+                <button type="button" className="kyraa-auth-google-label" onClick={retryGoogle} tabIndex={googleState === 'ready' ? -1 : 0} aria-hidden={googleState === 'ready'}>
+                  <GoogleGlyph />Continue with Google
+                </button>
+                {googleState === 'ready' && <div ref={googleRef} className="kyraa-auth-google-gis" aria-label="Continue with Google" />}
+              </div>
+              <p id="kyraa-auth-email-feedback" role="status" aria-live="polite" className={`kyraa-auth-google-message${googleMessage || emailFeedback ? ' has-message' : ''}`}>{googleMessage || emailFeedback?.text || ''}</p>
+              {import.meta.env.DEV && googleDiagnostic && <small className="kyraa-auth-google-diagnostic">({googleDiagnostic})</small>}
+            </div>
+            <p className="kyraa-auth-switch">{tab === 'login' ? <>New to Kyraa? <button type="button" onClick={() => switchTab('register')}>Sign up</button></> : <>Already have an account? <button type="button" onClick={() => switchTab('login')}>Login</button></>}</p>
+          </> : <>
+            <p className="kyraa-auth-code-caption">Enter the 6-digit code sent to <strong>{email}</strong>.</p>
+            <form onSubmit={(event) => void submitCode(event)} className="kyraa-auth-form is-code">
+              <fieldset className="kyraa-auth-code-fieldset">
+                <legend>One-time code</legend>
+                <div className="kyraa-auth-code-boxes" role="group" aria-label="Six-digit one-time code">
+                  {Array.from({ length: 6 }, (_, index) => <input
+                    key={index}
+                    ref={(element) => { codeRefs.current[index] = element; }}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                    pattern="[0-9]*"
+                    maxLength={index === 0 ? 6 : 1}
+                    value={code[index] || ''}
+                    onChange={(event) => updateCode(index, event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Backspace' && !code[index] && index > 0) codeRefs.current[index - 1]?.focus();
+                      if (event.key === 'ArrowLeft' && index > 0) codeRefs.current[index - 1]?.focus();
+                      if (event.key === 'ArrowRight' && index < 5) codeRefs.current[index + 1]?.focus();
+                    }}
+                    onPaste={(event) => {
+                      const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                      if (pasted) { event.preventDefault(); setCode(pasted); setCodeFeedback(null); codeRefs.current[Math.min(pasted.length, 5)]?.focus(); }
+                    }}
+                    aria-label={`Code digit ${index + 1}`}
+                    aria-invalid={codeFeedback?.kind === 'error'}
+                  />)}
+                </div>
+              </fieldset>
+              <p className={`kyraa-auth-inline kyraa-auth-code-feedback ${codeFeedback?.kind || 'info'}`} role="status" aria-live="polite">{codeFeedback?.text || ''}</p>
+              <button type="submit" disabled={busy || code.length !== 6} className="kyraa-auth-submit">
+                {busy ? <><LoaderCircle size={17} className="animate-spin" />Verifying</> : 'Verify'}
+              </button>
+            </form>
+            <div className="kyraa-auth-code-actions">
+              <button type="button" className="kyraa-auth-resend" disabled={busy || resendSeconds > 0} onClick={() => void requestCode()}>{resendSeconds > 0 ? `Resend code in 0:${String(resendSeconds).padStart(2, '0')}` : 'Resend code'}</button>
+              <button type="button" className="kyraa-auth-back" onClick={() => { setStep('email'); setCode(''); setCodeFeedback(null); }}>Use a different email</button>
+              <button type="button" className="kyraa-auth-back-login" onClick={() => switchTab('login')}>Back to login</button>
+            </div>
+          </>}
         </div>
       </section>
     </div>,

@@ -1,5 +1,5 @@
 import { resolveImage } from '../services/resolveImage';
-import { adminFetch, API_BASE_URL } from '../services/adminApi';
+import { adminFetch, API_BASE_URL, STORE_URL } from '../services/adminApi';
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -434,7 +434,7 @@ export const BannersPage: React.FC = () => {
                     {/* Link */}
                     <td className="py-3 px-4">
                       <a
-                        href={`http://localhost:5173${banner.link || ''}`}
+                        href={`${STORE_URL}${banner.link || ''}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-600 hover:text-[#6B1D2F] hover:underline"

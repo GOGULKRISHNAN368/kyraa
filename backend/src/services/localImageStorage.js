@@ -3,7 +3,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const sharp = require('sharp');
 
-const uploadRoot = path.resolve(__dirname, '../../uploads');
+const uploadRoot = path.resolve(process.env.UPLOADS_DIR || path.resolve(__dirname, '../../uploads'));
 const extensions = { 'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 sharp.cache(false);
 

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { adminCategoryService } from '../services/api';
 import { AdminCategory } from '../types';
-import { adminFetch, API_BASE_URL } from '../services/adminApi';
+import { adminFetch, API_BASE_URL, STORE_URL } from '../services/adminApi';
 
 export const DashboardPage: React.FC = () => {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -55,7 +55,7 @@ export const DashboardPage: React.FC = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <a
-              href="http://localhost:5173"
+              href={STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-xl border border-white/20 transition-colors"

@@ -1,0 +1,47 @@
+# Render backend setup
+
+Create a **Web Service** from this repository with these settings:
+
+- **Root Directory:** `backend`
+- **Runtime:** Node.js (`backend/package.json` requires Node `>=20.19.0`)
+- **Build Command:** `npm ci`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/health`
+
+## Persistent uploads
+
+Create a Render persistent disk and mount it at:
+
+- **Disk mount path:** `/var/data/uploads`
+- **Environment variable:** `UPLOADS_DIR=/var/data/uploads`
+
+The app serves files from that directory at `/uploads/...`. Without this disk, uploaded product/category/banner/diary files may disappear when the service is redeployed or restarted. The default `UPLOADS_DIR` remains the existing `backend/uploads` folder for local development.
+
+## Environment variables
+
+Set secret values in Render's Environment page; do not put production values in the repo. Required for a normal production setup:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `GOOGLE_CLIENT_ID` (same OAuth client ID as the storefront)
+- `FRONTEND_URL`
+- `CORS_ORIGINS` (comma-separated storefront and admin origins)
+- `UPLOADS_DIR`
+- `NODE_ENV=production`
+- `COOKIE_SAME_SITE=none` when frontend and API are on separate sites; production cookies require HTTPS
+
+Set these when the corresponding feature is enabled:
+
+- Cashfree: `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV`
+- Razorpay: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+- Resend email: `RESEND_API_KEY`, `EMAIL_FROM`
+- SMTP order email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`
+- Cloudinary uploads (only when enabled): `USE_CLOUDINARY_UPLOADS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- Optional storefront/email and commerce settings: `STORE_URL`, `PUBLIC_API_URL`, `BACKEND_PUBLIC_URL`, `ENABLE_COD`, `FREE_SHIPPING_THRESHOLD`, `SHIPPING_FEE`, `ORDER_COUPON_CODE`, `ORDER_COUPON_PERCENT`, `LOGIN_RATE_LIMIT`, `PORT`
+- Tests only: `TEST_MONGODB_URI` must point to a separate test database; never use the production URI for tests.
+
+## Database and health
+
+- In MongoDB Atlas Network Access, allow the outbound IP addresses used by the Render service (or the appropriate approved network range for your deployment plan).
+- `/health` returns HTTP 200 when MongoDB is connected and HTTP 503 with a degraded status while the database is unavailable. Render should only report the service healthy after its database connection is established.
+- Render supplies `PORT`; the server listens on `process.env.PORT`.
