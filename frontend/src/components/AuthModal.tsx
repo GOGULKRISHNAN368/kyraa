@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
 import { useCart } from '../context/CartContext';
-import { API_BASE_URL } from '../services/apiConfig';
+import { apiUrl } from '../services/apiConfig';
 import { authApi } from '../services/checkoutService';
 
 declare global {
@@ -221,13 +221,19 @@ export const AuthModal: React.FC = () => {
     let setupStage: 'script' | 'status' | 'initialize' = 'script';
     let statusHttpCode = 0;
     const clientIdQuery = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
-    const statusCheck = fetch(`${API_BASE_URL}/auth/google/status${clientIdQuery}`, { headers: { Accept: 'application/json' } })
+    const statusController = new AbortController();
+    const statusTimeout = window.setTimeout(() => statusController.abort(), 10_000);
+    const statusCheck = fetch(apiUrl(`/auth/google/status${clientIdQuery}`), {
+      headers: { Accept: 'application/json' },
+      signal: statusController.signal
+    })
       .then(async (response) => {
         statusHttpCode = response.status;
         if (!response.ok) throw new Error(`Google status request returned HTTP ${response.status}`);
         return { status: await response.json() };
       })
-      .catch((cause: unknown) => ({ error: cause }));
+      .catch((cause: unknown) => ({ error: cause }))
+      .finally(() => window.clearTimeout(statusTimeout));
     void Promise.all([
       loadGoogleScript(),
       statusCheck
@@ -235,10 +241,8 @@ export const AuthModal: React.FC = () => {
       .then(([, statusResult]) => {
         setupStage = 'status';
         if ('error' in statusResult) {
-          logGoogleFailure('status_endpoint', clientId ? 'status_unreachable_using_frontend_client_id' : 'status_unreachable', statusHttpCode || undefined);
-          if (!clientId) throw new Error('google-status-unreachable-without-client-id');
-          googleClientId.current = clientId;
-          return null;
+          logGoogleFailure('status_endpoint', 'status_unreachable', statusHttpCode || undefined);
+          throw new Error('google-status-unreachable');
         }
         const status = statusResult.status;
         if (!status.configured) {
@@ -276,18 +280,24 @@ export const AuthModal: React.FC = () => {
         const reason = cause instanceof Error ? cause.message : 'Unknown error';
         const isMismatch = reason === 'google-client-id-mismatch';
         const isServerConfig = reason === 'google-backend-not-configured';
+        const isStatusUnreachable = reason === 'google-status-unreachable';
+        const isFrontendClientIdMissing = reason === 'google-client-id-unavailable';
         const diagnostic = isMismatch
           ? 'client_id_mismatch'
           : isServerConfig
             ? 'not_configured'
+            : isStatusUnreachable
+              ? 'status_unreachable'
+              : isFrontendClientIdMissing
+                ? 'frontend_client_id_missing'
             : setupStage === 'script'
               ? /timed out/i.test(reason) ? 'script_timeout' : 'script_blocked'
               : setupStage === 'status' ? 'status_unreachable' : 'gis_init_error';
-        const failureStep = isMismatch || reason === 'google-client-id-unavailable'
+        const failureStep = isMismatch || isFrontendClientIdMissing
           ? 'client_configuration'
           : isServerConfig
             ? 'backend_configuration'
-            : reason === 'google-status-unreachable-without-client-id'
+            : isStatusUnreachable
               ? 'status_endpoint'
             : setupStage === 'script'
               ? 'gis_script'
@@ -299,9 +309,13 @@ export const AuthModal: React.FC = () => {
           setGoogleState('failed');
           setGoogleDiagnostic(diagnostic);
           setGoogleMessage(isMismatch
-            ? 'Google sign-in is not configured consistently. Please use email or contact support.'
-            : isServerConfig || reason === 'google-client-id-unavailable'
+            ? 'Google sign-in setup does not match the server. Please try again or use email.'
+            : isServerConfig
               ? 'Google sign-in is not configured on the server. Please use email.'
+              : isStatusUnreachable
+                ? "Couldn't reach the server, please try again."
+                : isFrontendClientIdMissing
+                  ? 'Google sign-in needs its frontend Client ID. Set VITE_GOOGLE_CLIENT_ID and restart the frontend.'
               : setupStage === 'script'
                 ? /timed out/i.test(reason)
                   ? 'Google sign-in is taking too long to load. Check your connection or use email.'
@@ -385,10 +399,6 @@ export const AuthModal: React.FC = () => {
 
   const retryGoogle = () => {
     if (googleState === 'loading') return;
-    if (!googleClientId.current) {
-      setGoogleMessage('Google sign-in is unavailable right now. Please use your email.');
-      return;
-    }
     if (googleRetryUsed) {
       setGoogleMessage('Google sign-in is unavailable right now. Please use your email.');
       return;
