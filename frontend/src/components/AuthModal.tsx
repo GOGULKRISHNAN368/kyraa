@@ -93,7 +93,6 @@ export const AuthModal: React.FC = () => {
   const googleRef = useRef<HTMLDivElement>(null);
   const codeRefs = useRef<Array<HTMLInputElement | null>>([]);
   const googleClientId = useRef('');
-  const googleSucceeded = useRef(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
@@ -195,10 +194,8 @@ export const AuthModal: React.FC = () => {
     setGoogleDiagnostic('');
 
     let active = true;
-    googleSucceeded.current = false;
     googleCredentialHandler = (credential) => {
       if (!active) return;
-      googleSucceeded.current = true;
       setBusy(true);
       setGoogleMessage('');
       void googleLogin(credential).then(finishAuth).catch((cause: unknown) => {
@@ -239,7 +236,10 @@ export const AuthModal: React.FC = () => {
         setupStage = 'status';
         if ('error' in statusResult) {
           logGoogleFailure('status_endpoint', 'status_unreachable', statusHttpCode || undefined);
-          throw new Error('google-status-unreachable');
+          const reason = statusHttpCode === 502 || statusHttpCode === 503 || statusHttpCode === 504 || (statusResult.error instanceof Error && statusResult.error.name === 'AbortError')
+            ? 'google-server-waking'
+            : 'google-status-unreachable';
+          throw new Error(reason);
         }
         const status = statusResult.status;
         if (!status.configured) {
@@ -263,8 +263,9 @@ export const AuthModal: React.FC = () => {
             ux_mode: 'popup',
             callback: (response: { credential?: string }) => {
               if (!response.credential) {
-                setGoogleDiagnostic('sign_in_cancelled');
-                setGoogleMessage('Google sign-in was cancelled. Please try again or use email.');
+                logGoogleFailure('gis_callback', 'credential_missing');
+                setGoogleDiagnostic('credential_missing');
+                setGoogleMessage('Google did not complete sign-in. Please try again or use email.');
                 return;
               }
               googleCredentialHandler?.(response.credential);
@@ -278,6 +279,7 @@ export const AuthModal: React.FC = () => {
         const isMismatch = reason === 'google-client-id-mismatch';
         const isServerConfig = reason === 'google-backend-not-configured';
         const isStatusUnreachable = reason === 'google-status-unreachable';
+        const isServerWaking = reason === 'google-server-waking';
         const isFrontendClientIdMissing = reason === 'google-client-id-unavailable';
         const diagnostic = isMismatch
           ? 'client_id_mismatch'
@@ -285,6 +287,8 @@ export const AuthModal: React.FC = () => {
             ? 'not_configured'
             : isStatusUnreachable
               ? 'status_unreachable'
+            : isServerWaking
+              ? 'server_waking'
               : isFrontendClientIdMissing
                 ? 'frontend_client_id_missing'
             : setupStage === 'script'
@@ -295,6 +299,8 @@ export const AuthModal: React.FC = () => {
           : isServerConfig
             ? 'backend_configuration'
             : isStatusUnreachable
+              ? 'status_endpoint'
+            : isServerWaking
               ? 'status_endpoint'
             : setupStage === 'script'
               ? 'gis_script'
@@ -311,6 +317,8 @@ export const AuthModal: React.FC = () => {
               ? 'Google sign-in is not configured on the server. Please use email.'
               : isStatusUnreachable
                 ? "Couldn't reach the server, please try again."
+                : isServerWaking
+                  ? 'The sign-in server is waking up. Please try again in a moment.'
                 : isFrontendClientIdMissing
                   ? 'Google sign-in needs its frontend Client ID. Set VITE_GOOGLE_CLIENT_ID and restart the frontend.'
               : setupStage === 'script'
@@ -369,30 +377,6 @@ export const AuthModal: React.FC = () => {
     observer.observe(container);
     return () => observer.disconnect();
   }, [googleState, isOpen, step, tab]);
-
-  useEffect(() => {
-    if (!isOpen || step !== 'email' || googleState !== 'ready') return;
-    let leftWindow = false;
-    let timer = 0;
-    const onBlur = () => { leftWindow = true; };
-    const onFocus = () => {
-      if (!leftWindow) return;
-      leftWindow = false;
-      timer = window.setTimeout(() => {
-        if (!googleSucceeded.current) {
-          setGoogleDiagnostic('sign_in_cancelled');
-          setGoogleMessage('Google sign-in was cancelled. Please try again or use email.');
-        }
-      }, 500);
-    };
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('focus', onFocus);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [googleState, isOpen, step]);
 
   const retryGoogle = () => {
     if (googleState === 'loading') return;

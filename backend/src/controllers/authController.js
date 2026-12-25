@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
-const { OAuth2Client } = require('google-auth-library');
+const { verifyGoogleCredential } = require('../services/googleTokenVerifier');
 const User = require('../models/User');
 const EmailLoginChallenge = require('../models/EmailLoginChallenge');
 const { getJwtSecret } = require('../middleware/requireAuth');
@@ -11,45 +11,6 @@ const { sendEmailLoginCode } = require('../services/emailService');
 
 const COOKIE_NAME = 'kyraa_session';
 const GOOGLE_CLIENT_ID = String(process.env.GOOGLE_CLIENT_ID || '').trim();
-const googleOAuthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
-const GOOGLE_NETWORK_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'EPIPE', 'EACCES', 'UND_ERR_CONNECT_TIMEOUT']);
-
-const isGoogleNetworkError = (error) => {
-  let current = error;
-  while (current) {
-    if (GOOGLE_NETWORK_CODES.has(current.code)) return true;
-    current = current.cause;
-  }
-  return false;
-};
-
-const logGoogleVerificationError = (error, attempt) => {
-  if (process.env.NODE_ENV !== 'development') return;
-  const cause = error?.cause || error;
-  console.error('[Google Auth] ID token verification failed', {
-    attempt,
-    message: error?.message,
-    code: cause?.code,
-    hostname: cause?.hostname,
-    syscall: cause?.syscall,
-    cause: cause?.message
-  });
-};
-
-const verifyGoogleCredential = async (credential) => {
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    try {
-      const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
-      return ticket.getPayload();
-    } catch (error) {
-      logGoogleVerificationError(error, attempt);
-      if (!isGoogleNetworkError(error)) return { invalidToken: true };
-      if (attempt === 3) return { networkFailure: true };
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-    }
-  }
-  return { networkFailure: true };
-};
 
 const cookieOptions = () => {
   // The storefront and API are on different origins in production (Vercel + Render).
@@ -88,9 +49,10 @@ const createSession = (res, user) => {
 exports.googleLogin = async (req, res, next) => {
   try {
     const credential = String(req.body.credential || '');
+    if (!credential) return res.status(400).json({ success: false, code: 'missing_token', error: 'Google credential is required.' });
+    if (credential.length > 10000) return res.status(401).json({ success: false, code: 'invalid_token', error: 'Invalid Google token.' });
     if (!GOOGLE_CLIENT_ID) return res.status(503).json({ success: false, code: 'not_configured', error: 'Google sign-in is not configured on the server.' });
-    if (!credential || credential.length > 10000) return res.status(401).json({ success: false, code: 'invalid_token', error: 'Invalid Google token.' });
-    const claims = await verifyGoogleCredential(credential);
+    const claims = await verifyGoogleCredential(credential, { audience: GOOGLE_CLIENT_ID });
     if (claims?.networkFailure) return res.status(503).json({ success: false, code: 'verify_network_error', error: "Can't reach Google to verify sign-in. Please try again." });
     if (!claims || claims.invalidToken || claims.email_verified !== true || !claims.sub || !validEmail(claims.email)) {
       return res.status(401).json({ success: false, code: 'invalid_token', error: 'Invalid Google token.' });
