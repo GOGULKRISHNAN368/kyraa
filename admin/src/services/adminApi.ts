@@ -1,4 +1,4 @@
-const configuredApiUrl = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'https://kyraa-backend.onrender.com')).trim().replace(/\/+$/, '');
+const configuredApiUrl = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'https://kyraa-backend.onrender.com').trim().replace(/\/+$/, '');
 const apiOriginOrPath = configuredApiUrl.replace(/(?:\/api)+$/i, '');
 export const API_BASE_URL = `${apiOriginOrPath}/api` || '/api';
 export const STORE_URL = (import.meta.env.VITE_STORE_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://kyraastyle.com')).replace(/\/$/, '');

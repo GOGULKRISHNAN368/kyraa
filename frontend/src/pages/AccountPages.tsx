@@ -5,10 +5,11 @@ import { TopStrip } from '../components/TopStrip';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { Footer } from '../components/Footer';
+import { BackButton } from '../components/common/BackButton';
 import { checkoutApi, CommerceOrder, ShippingAddress } from '../services/checkoutService';
 import { ArrowLeft, Check, Clock3, MapPin, Package, Truck } from 'lucide-react';
 
-const AccountLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => <><TopStrip /><HeaderDesktop /><HeaderMobile /><main className="min-h-[55vh] bg-white py-6 sm:py-10"><div className="wrapperContainer"><div className="mx-auto max-w-6xl"><h1 className="mb-6 font-serif text-2xl text-gray-950 sm:text-3xl">{title}</h1>{children}</div></div></main><Footer /></>;
+const AccountLayout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => <><TopStrip /><HeaderDesktop /><HeaderMobile /><main className="min-h-[55vh] bg-white py-6 sm:py-10"><div className="wrapperContainer"><div className="mx-auto max-w-6xl"><BackButton className="mb-1" /><h1 className="mb-6 font-serif text-2xl text-gray-950 sm:text-3xl">{title}</h1>{children}</div></div></main><Footer /></>;
 
 export const OrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<CommerceOrder[]>([]);

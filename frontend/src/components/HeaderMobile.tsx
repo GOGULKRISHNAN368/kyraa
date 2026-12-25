@@ -5,7 +5,7 @@ import { ProductSearchBox } from './common/ProductSearchBox';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { X, ChevronRight, ShoppingBag, Heart, Home, MapPin, Phone, Menu, ClipboardList, LogOut } from 'lucide-react';
+import { X, ChevronRight, ShoppingBag, Heart, Home, MapPin, Phone, Menu, ClipboardList, LogOut, MessageCircle } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,6 +65,16 @@ export const HeaderMobile: React.FC = () => {
                 </span>
               )}
             </button>
+            <a
+              href="https://wa.me/918754170514"
+              target="_blank"
+              rel="noreferrer"
+              className="block text-emerald-600"
+              title="WhatsApp Styling Assistance (+91 8754170514)"
+              aria-label="Chat with Kyraa on WhatsApp"
+            >
+              <MessageCircle className="w-5 h-5 stroke-[1.8]" />
+            </a>
           </div>
         </div>
 
@@ -87,12 +97,6 @@ export const HeaderMobile: React.FC = () => {
                 </li>
               );
             })}
-            <li className="relative px-3 py-2 cursor-pointer">
-              <Link to="/collection/women/sale" className="font-medium text-[#c04c36]">On Sale</Link>
-            </li>
-            <li className="px-3 py-2 text-[10px] text-gray-600 sm:hidden">
-              <a href="https://api.whatsapp.com/send?phone=918754170514" target="_blank" rel="noreferrer" className="underline">WhatsApp: +91-8754170514</a>
-            </li>
           </ul>
         </div>
 
@@ -182,10 +186,6 @@ export const HeaderMobile: React.FC = () => {
                   </div>
                 </Link>
               ))}
-              <Link to="/collection/women/sale" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-4 py-3 text-sm text-[#c04c36] hover:bg-gray-50 border-b border-gray-100 transition-colors">
-                <span className="font-medium">On Sale</span>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
-              </Link>
             </div>
 
             {/* Quick Links & Services */}

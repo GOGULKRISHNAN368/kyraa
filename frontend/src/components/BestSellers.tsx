@@ -37,21 +37,46 @@ export const BestSellers: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const filteredProducts = useMemo<BestSellerProduct[]>(() => products.filter((product) => product.collections?.isBestSeller || product.tag?.toUpperCase() === 'BESTSELLER').filter((product) => activeCategory === 'all' || product.category === activeCategory).map((product) => ({
+  const filteredProducts = useMemo<BestSellerProduct[]>(() => products.filter((product) => product.tag?.trim().toUpperCase() === 'BESTSELLER').filter((product) => activeCategory === 'all' || product.category === activeCategory).map((product) => ({
     id: product.id, slug: product.slug, name: product.name, designer: product.designer || product.brand || 'KYRAA ATELIER', category: product.category,
     categoryLabel: categories.find((category) => category.slug === product.category)?.name || categories.find((category) => category.slug === product.category)?.title || product.category,
-    price: product.price > 0 ? '?' + product.price.toLocaleString('en-IN') : '',
-    originalPrice: product.price > 0 && product.originalPrice > product.price ? '?' + product.originalPrice.toLocaleString('en-IN') : '',
-    discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
+    price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
+    originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
+    discount: product.price > 0 && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
     rating: product.rating, reviewsCount: product.reviewsCount, tag: product.tag || '', image: product.images[0], hoverImage: product.hoverImage || product.images[1] || '', images: [...new Set([product.images[0], product.hoverImage || product.images[1] || '', ...product.images].filter(Boolean))], description: product.description, sizes: product.sizes, stock: product.stock, sizeStock: product.sizeStock
   })), [activeCategory, categories, products]);
-  const [displayProducts, setDisplayProducts] = useState(filteredProducts);
-  useEffect(() => setDisplayProducts(filteredProducts), [filteredProducts]);
-  const advanceProduct = useCallback(() => {
-    setDisplayProducts((current) => current.length > 1 ? [...current.slice(1), current[0]] : current);
-  }, []);
-  const touchLayout = useTouchAutoSlide(scrollContainerRef, displayProducts.length, advanceProduct, displayProducts.length > 1);
+  const touchLayout = useTouchAutoSlide(scrollContainerRef, filteredProducts.length, undefined, filteredProducts.length > 1, true);
+  const displayProducts = touchLayout ? [...filteredProducts, ...filteredProducts, ...filteredProducts] : filteredProducts;
   const revealHoverImage = (id: string) => setRevealedHover((prev) => prev[id] ? prev : { ...prev, [id]: true });
+  const updateCenteredCard = useCallback(() => {
+    const track = scrollContainerRef.current;
+    if (!track || !touchLayout) return;
+    const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+    let closest: Element | null = null;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    Array.from(track.children).forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - center);
+      if (distance < closestDistance) {
+        closest = card;
+        closestDistance = distance;
+      }
+    });
+    Array.from(track.children).forEach((card) => card.classList.toggle('mobile-best-seller-centered', card === closest));
+  }, [touchLayout]);
+  useEffect(() => {
+    const track = scrollContainerRef.current;
+    if (!track || !touchLayout) return;
+    const frame = window.requestAnimationFrame(updateCenteredCard);
+    track.addEventListener('scroll', updateCenteredCard, { passive: true });
+    window.addEventListener('resize', updateCenteredCard);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      track.removeEventListener('scroll', updateCenteredCard);
+      window.removeEventListener('resize', updateCenteredCard);
+      Array.from(track.children).forEach((card) => card.classList.remove('mobile-best-seller-centered'));
+    };
+  }, [displayProducts.length, touchLayout, updateCenteredCard]);
   if (!filteredProducts.length) return null;
 
 
@@ -149,7 +174,7 @@ export const BestSellers: React.FC = () => {
                   className="mobile-touch-product-slide group flex-shrink-0 w-[170px] sm:w-[220px] lg:w-[270px] flex flex-col cursor-pointer select-none bg-white rounded-lg transition-transform duration-300"
                 >
                   {/* Image Container with Fabric Detail Hover Swap */}
-                  <div className="touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-lg transition-all duration-500">
+                  <div className="mobile-best-seller-card-image touch-product-gallery-host relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-xl border border-gray-100 shadow-xs group-hover:shadow-lg transition-all duration-500">
                     
                     {/* Primary Model Photo */}
                     <img
@@ -172,7 +197,7 @@ export const BestSellers: React.FC = () => {
                         className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                       />
                     )}
-                    <TouchProductGallery images={product.images} alt={product.name} eager={idx < 2} firstImageOnly pressHoldImage={product.hoverImage || product.images[1]} />
+                    <TouchProductGallery images={product.images} alt={product.name} eager={idx < 2} firstImageOnly />
 
                     {/* Tag / Badge */}
                     {product.tag && <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">
@@ -203,7 +228,7 @@ export const BestSellers: React.FC = () => {
                   </div>
 
                   {/* Typography & Pricing */}
-                  <div className="mt-2.5 sm:mt-3 flex flex-col flex-1">
+                  <div className="mobile-best-seller-card-details mt-2.5 sm:mt-3 flex flex-col flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="min-w-0 truncate text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-500">
                         {product.designer}

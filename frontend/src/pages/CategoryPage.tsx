@@ -236,7 +236,6 @@ export const CategoryPage: React.FC<{ occasionPage?: boolean }> = ({ occasionPag
       <HeaderMobile />
 
       <main className="flex-1 pb-20">
-        
         {/* ================= 2. CLEAN BREADCRUMB ================= */}
         <div className="bg-white border-b border-gray-100">
           <div className="wrapperContainer py-3">
@@ -686,12 +685,12 @@ export const CategoryPage: React.FC<{ occasionPage?: boolean }> = ({ occasionPag
                             <span className="text-xs sm:text-sm font-bold text-gray-950">
                               ₹{product.price.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[11px] text-gray-400 line-through">
+                            {product.discountPercent > 0 && <span className="text-[11px] text-gray-400 line-through">
                               ₹{product.originalPrice.toLocaleString('en-IN')}
-                            </span>
-                            <span className="text-[11px] font-medium text-[#c04c36]">
+                            </span>}
+                            {product.discountPercent > 0 && <span className="text-[11px] font-medium text-[#c04c36]">
                               ({product.discountPercent}% off)
-                            </span>
+                            </span>}
                           </div>
 
                           {/* Subtle available sizes indicator on hover/desktop */}

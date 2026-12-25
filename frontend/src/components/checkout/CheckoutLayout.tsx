@@ -4,6 +4,7 @@ import { Footer } from '../Footer';
 import { HeaderDesktop } from '../HeaderDesktop';
 import { HeaderMobile } from '../HeaderMobile';
 import { TopStrip } from '../TopStrip';
+import { BackButton } from '../common/BackButton';
 
 const STEPS = ['Bag', 'Login', 'Address', 'Payment'];
 
@@ -51,6 +52,7 @@ export const CheckoutLayout: React.FC<CheckoutLayoutProps> = ({ title, activeSte
     <main className="min-h-[55vh] bg-white py-6 sm:py-10">
       <div className="wrapperContainer">
         <div className="max-w-6xl mx-auto">
+          <BackButton className="mb-1" />
           <h1 className="font-serif text-2xl sm:text-3xl text-gray-950 mb-6">{title}</h1>
           <CheckoutStepper activeStep={activeStep} />
           {children}

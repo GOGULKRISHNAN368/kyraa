@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { TopStrip } from '../components/TopStrip';
+import { BackButton } from '../components/common/BackButton';
 
 const designerNames: Record<string, string> = {
   'anita-dongre': 'Anita Dongre',
@@ -17,12 +18,12 @@ const designerNames: Record<string, string> = {
 const pageCopy: Record<string, { title: string; paragraphs: string[] }> = {
   'about-us': {
     title: 'About Kyraastyle',
-    paragraphs: ["India's premier luxury multi-designer destination showcasing established and emerging couturiers.", 'Explore the current collection of occasion wear, contemporary styles and curated pieces from Kyraastyle.']
+    paragraphs: ["India's premier luxury multi-designer destination showcasing established and emerging couturiers.", 'Kyraastyle brings together occasion wear and contemporary fashion in one curated place, with pieces selected for celebrations, gatherings and everyday personal style.', 'Browse the latest collection by category, save your favourite pieces, and contact our styling team if you need help choosing an outfit.']
   },
-  careers: { title: 'Careers', paragraphs: ['For career opportunities with Kyraastyle, contact our team using the support link below.'] },
-  events: { title: 'In Store Events', paragraphs: ['Contact our team for information about upcoming in-store events and appointments.'] },
-  press: { title: 'Press & Media', paragraphs: ['For press and media enquiries, please contact the Kyraastyle team.'] },
-  magazine: { title: 'Kyraastyle Magazine', paragraphs: ['Our editorial and style updates are being prepared. Contact our team for the latest Kyraastyle stories.'] },
+  careers: { title: 'Careers', paragraphs: ['We welcome enquiries from people interested in fashion, styling, retail and customer care.', 'For current opportunities, share your experience and the kind of role you are looking for with our team using the contact link below. We will get back to you when a suitable opening is available.'] },
+  events: { title: 'In Store Events', paragraphs: ['Our in-store events are a chance to explore collections, meet the styling team and get personal guidance for an upcoming occasion.', 'Contact us to ask about upcoming events, availability and appointments. Event schedules can change, so our team can confirm the latest details.'] },
+  press: { title: 'Press & Media', paragraphs: ['For editorial, interview, brand and media enquiries, please contact the Kyraastyle team.', 'Include your publication or outlet, enquiry details and preferred timeline so the right person can follow up.'] },
+  magazine: { title: 'Kyraastyle Magazine', paragraphs: ['Kyraastyle Magazine brings together fashion notes, occasion inspiration and stories from the world of design.', 'Check back for new editorial updates, or contact our team with a media or styling enquiry.'] },
   'contact-us': { title: 'Contact Us', paragraphs: ['Our styling support team can help with product, order and store enquiries.'] },
   'shipping-delivery': { title: 'Shipping & Delivery', paragraphs: ['Delivery availability and timing are confirmed for each order. Contact our team if you need help with a delivery.'] },
   'returns-exchanges': { title: 'Returns & Exchanges', paragraphs: ['Return and exchange eligibility can depend on the item and order. Contact our team with your order details for assistance.'] },
@@ -50,6 +51,7 @@ export const StoreInfoPage: React.FC = () => {
     <HeaderDesktop />
     <HeaderMobile />
     <main className="wrapperContainer min-h-[55vh] py-10 sm:py-16">
+      <BackButton className="mb-1" />
       <article className="mx-auto max-w-3xl">
         <h1 className="mb-5 font-serif text-3xl text-gray-950 sm:text-4xl">{page.title}</h1>
         <div className="space-y-4 text-sm leading-7 text-gray-600 sm:text-base">

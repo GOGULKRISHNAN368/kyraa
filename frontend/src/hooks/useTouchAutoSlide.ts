@@ -19,7 +19,8 @@ export function useTouchAutoSlide<T extends HTMLElement>(
   itemCount: number,
   onAdvance: (() => void) | undefined,
   enabled = true,
-  seamlessLoop = false
+  seamlessLoop = false,
+  direction: 'forward' | 'reverse' = 'forward'
 ) {
   const touchLayout = useTouchLayout();
 
@@ -29,11 +30,16 @@ export function useTouchAutoSlide<T extends HTMLElement>(
 
     let timer = 0;
     let settleTimer = 0;
+    let normalizeTimer = 0;
     let frame = 0;
     let disposed = false;
     let pauseUntil = 0;
+    let manuallyInteracting = false;
+    const loopLength = seamlessLoop
+      ? (track.children[itemCount] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft
+      : 0;
     const loopStart = seamlessLoop
-      ? ((track.children[itemCount] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft)
+      ? (track.children[direction === 'reverse' ? itemCount * 2 - 1 : itemCount] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft
       : 0;
     const firstStep = () => {
       const first = track.children[0] as HTMLElement | undefined;
@@ -41,9 +47,9 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       return first && second ? second.offsetLeft - first.offsetLeft : 0;
     };
     const normalizeLoopOffset = () => {
-      if (!seamlessLoop || loopStart <= 0) return;
+      if (!seamlessLoop || loopLength <= 0) return;
       const relative = track.scrollLeft - loopStart;
-      const normalized = ((relative % loopStart) + loopStart) % loopStart;
+      const normalized = ((relative % loopLength) + loopLength) % loopLength;
       track.scrollLeft = loopStart + normalized;
     };
     if (seamlessLoop) track.scrollLeft = loopStart;
@@ -56,13 +62,14 @@ export function useTouchAutoSlide<T extends HTMLElement>(
         if (step <= 0) return schedule();
         const start = track.scrollLeft;
         const startedAt = performance.now();
+        const duration = 800;
         const animate = (now: number) => {
           if (disposed) return;
-          const progress = Math.min(1, (now - startedAt) / 600);
+          const progress = Math.min(1, (now - startedAt) / duration);
           const eased = progress < 0.5
             ? 4 * progress * progress * progress
             : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-          track.scrollLeft = start + step * eased;
+          track.scrollLeft = start + (direction === 'reverse' ? -step : step) * eased;
           if (progress < 1) {
             frame = window.requestAnimationFrame(animate);
             return;
@@ -78,38 +85,54 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       }, delay);
     };
     const pause = () => {
+      manuallyInteracting = true;
       window.clearTimeout(timer);
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(normalizeTimer);
+    };
+    const settleManualPosition = () => {
+      manuallyInteracting = false;
+      const step = firstStep();
+      if (seamlessLoop && step > 0) {
+        const nearestStep = Math.round((track.scrollLeft - loopStart) / step);
+        track.scrollTo({ left: loopStart + nearestStep * step, behavior: 'smooth' });
+        window.clearTimeout(normalizeTimer);
+        normalizeTimer = window.setTimeout(() => { if (!disposed) normalizeLoopOffset(); }, 700);
+      } else {
+        const advancedBySwipe = step > 0 ? Math.round(track.scrollLeft / step) : 0;
+        for (let index = 0; index < Math.max(0, Math.min(advancedBySwipe, itemCount)); index += 1) onAdvance?.();
+        if (advancedBySwipe > 0) track.scrollLeft = 0;
+      }
+      schedule(Math.max(100, pauseUntil - performance.now()));
+    };
+    const trackManualScroll = () => {
+      if (!manuallyInteracting) return;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settleManualPosition, 180);
     };
     const resume = () => {
       pauseUntil = performance.now() + 3000;
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        const step = firstStep();
-        if (seamlessLoop) normalizeLoopOffset();
-        else {
-          const advancedBySwipe = step > 0 ? Math.round(track.scrollLeft / step) : 0;
-          for (let index = 0; index < Math.max(0, Math.min(advancedBySwipe, itemCount)); index += 1) onAdvance?.();
-          if (advancedBySwipe > 0) track.scrollLeft = 0;
-        }
-        schedule(Math.max(100, pauseUntil - performance.now()));
-      }, 120);
+      settleTimer = window.setTimeout(settleManualPosition, seamlessLoop ? 450 : 120);
     };
 
     schedule();
     track.addEventListener('pointerdown', pause, { passive: true });
     track.addEventListener('pointerup', resume, { passive: true });
     track.addEventListener('pointercancel', resume, { passive: true });
+    track.addEventListener('scroll', trackManualScroll, { passive: true });
     return () => {
       disposed = true;
       window.clearTimeout(timer);
       window.clearTimeout(settleTimer);
+      window.clearTimeout(normalizeTimer);
       window.cancelAnimationFrame(frame);
       track.removeEventListener('pointerdown', pause);
       track.removeEventListener('pointerup', resume);
       track.removeEventListener('pointercancel', resume);
+      track.removeEventListener('scroll', trackManualScroll);
     };
-  }, [enabled, itemCount, onAdvance, seamlessLoop, touchLayout, trackRef]);
+  }, [direction, enabled, itemCount, onAdvance, seamlessLoop, touchLayout, trackRef]);
 
   return touchLayout;
 }

@@ -116,7 +116,7 @@ export const FeaturedProducts: React.FC = () => {
                         ₹{product.originalPrice.toLocaleString('en-IN')}
                       </span>
                     )}
-                    {product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 && (
+                    {product.price > 0 && product.discountPercent > 0 && (
                       <span className="text-[10px] sm:text-[11px] text-green-700 font-medium">
                         ({product.discountPercent}% off)
                       </span>

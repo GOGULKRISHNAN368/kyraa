@@ -1,7 +1,12 @@
-// Use the same-origin proxy in every environment. Vite proxies /api locally;
-// Vercel proxies /api to Render. This keeps the session cookie first-party so
-// OTP, favorites, bag, profile, and checkout all observe the same login.
-export const API_BASE_URL = '/api';
+// Production uses the Vercel same-origin rewrite. Local development can use
+// the configured API host directly, avoiding a second local backend setup.
+const configuredApiOrigin = String(
+  import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || ''
+).trim().replace(/\/+$/, '').replace(/(?:\/api)+$/i, '');
+
+export const API_BASE_URL = import.meta.env.DEV && configuredApiOrigin
+  ? `${configuredApiOrigin}/api`
+  : '/api';
 
 export const apiUrl = (path: string): URL =>
   API_BASE_URL.startsWith('/')

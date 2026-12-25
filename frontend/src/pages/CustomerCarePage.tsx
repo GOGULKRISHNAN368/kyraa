@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer';
 import { HeaderDesktop } from '../components/HeaderDesktop';
 import { HeaderMobile } from '../components/HeaderMobile';
 import { TopStrip } from '../components/TopStrip';
+import { BackButton } from '../components/common/BackButton';
 
 type CareSection = { title: string; paragraphs: string[] };
 type CarePage = { title: string; intro: string; sections: CareSection[] };
@@ -77,6 +78,7 @@ export const CustomerCarePage: React.FC = () => {
     <HeaderDesktop />
     <HeaderMobile />
     <main className="wrapperContainer min-h-[55vh] py-10 sm:py-16">
+      <BackButton className="mb-1" />
       <article className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="mb-5 text-xs text-gray-500">
           <Link to="/" className="hover:text-[#6B1D2F]">Home</Link><span className="px-2">/</span><span>Customer Care</span>

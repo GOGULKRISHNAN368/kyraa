@@ -20,20 +20,6 @@ export const TopStrip: React.FC = () => {
           ))}
         </ul>
 
-        {/* Styling assistance notification */}
-        <div className="flex items-center text-[#444444] text-[11px] xl:text-xs">
-          <span>
-            For styling assistance &amp; customizations, WhatsApp us at{' '}
-            <a
-              href="https://api.whatsapp.com/send?phone=918754170514"
-              target="_blank"
-              rel="noreferrer"
-              className="text-black font-medium underline hover:text-[#c5a880] transition-colors"
-            >
-              +91-8754170514
-            </a>
-          </span>
-        </div>
       </div>
     </div>
   );

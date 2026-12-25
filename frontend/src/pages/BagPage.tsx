@@ -75,8 +75,14 @@ export const BagPage: React.FC = () => {
       setPricing({
         ...EMPTY_PRICING,
         subtotal: localSubtotal,
-        shipping: localSubtotal >= 5000 ? 0 : 199,
-        total: localSubtotal + (localSubtotal >= 5000 ? 0 : 199)
+        shipping: localSubtotal >= 5000 ? 0 : items.reduce(
+          (sum, item) => sum + Math.max(0, Number(item.product.shippingAmount ?? 0)) * item.quantity,
+          0
+        ),
+        total: localSubtotal + (localSubtotal >= 5000 ? 0 : items.reduce(
+          (sum, item) => sum + Math.max(0, Number(item.product.shippingAmount ?? 0)) * item.quantity,
+          0
+        ))
       });
       setPageError(error instanceof Error ? error.message : 'Prices could not be verified right now.');
     });

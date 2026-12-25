@@ -22,7 +22,10 @@ export const CartDrawer: React.FC = () => {
   if (!isCartOpen) return null;
 
   const freeShippingThreshold = 5000;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 199;
+  const shipping = subtotal >= freeShippingThreshold ? 0 : items.reduce(
+    (total, item) => total + Math.max(0, Number(item.product.shippingAmount ?? 0)) * item.quantity,
+    0
+  );
   const progressToFreeShipping = Math.min(100, (subtotal / freeShippingThreshold) * 100);
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
 

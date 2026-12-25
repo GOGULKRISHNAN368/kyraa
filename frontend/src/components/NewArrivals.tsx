@@ -16,14 +16,13 @@ export const NewArrivals: React.FC = () => {
     category: product.name,
     price: product.price > 0 ? '₹' + product.price.toLocaleString('en-IN') : '',
     originalPrice: product.price > 0 && product.originalPrice > product.price ? '₹' + product.originalPrice.toLocaleString('en-IN') : '',
-    discount: product.price > 0 && product.originalPrice > product.price && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
+    discount: product.price > 0 && product.discountPercent > 0 ? product.discountPercent + '% off' : '',
     modelImage: product.images[0],
     dressImage: product.images[1] || product.images[0],
     images: product.images,
     link: productPagePath(product),
     tag: product.tag || ''
   }));
-  const [activeCard, setActiveCard] = useState<string | null>(null);
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true);
@@ -50,6 +49,11 @@ export const NewArrivals: React.FC = () => {
     cardRefs.current.forEach((card, idx) => {
       if (!card) return;
 
+      if (touchLayout) {
+        card.style.transform = 'none';
+        return;
+      }
+
       // Don't override tilt if actively hovered by cursor on desktop
       if (hoveredCardId === displayItems[idx]?.id) {
         return;
@@ -72,7 +76,7 @@ export const NewArrivals: React.FC = () => {
     const { scrollLeft, scrollWidth, clientWidth } = container;
     setCanScrollLeft(scrollLeft > 15);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
-  }, [displayItems, hoveredCardId]);
+  }, [displayItems, hoveredCardId, touchLayout]);
 
   useEffect(() => {
     requestAnimationFrame(update3DTransforms);
@@ -136,6 +140,7 @@ export const NewArrivals: React.FC = () => {
 
   // 3D Tilt on mouse move
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -154,10 +159,10 @@ export const NewArrivals: React.FC = () => {
   if (!items.length) return null;
 
   return (
-    <section className="py-8 lg:py-14 bg-white relative overflow-hidden">
+    <section className="py-4 lg:py-14 bg-white relative overflow-hidden">
       <div className="wrapperContainer">
         {/* Section Heading with Centered Diamond Accent Line */}
-        <div className="text-center mb-7 lg:mb-10">
+        <div className="text-center mb-3 lg:mb-10">
           <h2 className="font-serif text-3xl lg:text-4xl text-[#1a1a1a] font-normal tracking-wide">
             New Arrivals
           </h2>
@@ -200,11 +205,10 @@ export const NewArrivals: React.FC = () => {
           {/* Horizontally Scrollable 3D Track with Gentle Easing */}
           <div
             ref={scrollRef}
-            className="mobile-single-card-track mobile-new-arrivals-track flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-6 px-3 [transform-style:preserve-3d]"
+            className="mobile-single-card-track mobile-new-arrivals-track flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none py-1 px-0 [transform-style:preserve-3d]"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {displayItems.map((item, idx) => {
-              const isActive = activeCard === item.id;
               const isHovered = hoveredCardId === item.id;
 
               return (
@@ -222,19 +226,14 @@ export const NewArrivals: React.FC = () => {
                         }
                       : {}
                   }
-                  onClick={() => {
-                    revealCardDress(item.id);
-                    setActiveCard((prev) => (prev === item.id ? null : item.id));
+                  onMouseEnter={() => {
+                    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) revealCardDress(item.id);
                   }}
-                  onMouseEnter={() => revealCardDress(item.id)}
                   onMouseMove={(e) => handleMouseMove(e, item.id)}
-                  onMouseLeave={() => {
-                    handleMouseLeave();
-                    if (isActive) setActiveCard(null);
-                  }}
+                  onMouseLeave={handleMouseLeave}
                 >
                   {/* ================= 1. Image Container (Clean 3D Card with Zero Text) ================= */}
-                  <div className="touch-product-gallery-host relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
+                  <div className="mobile-new-arrival-card-image touch-product-gallery-host relative aspect-[1/1.38] rounded-xl overflow-hidden bg-neutral-100 shadow-md group-hover:shadow-2xl transition-all duration-500 ease-out">
                     <FavoriteButton productId={item.id} className="absolute right-2 top-2 z-20 h-8 w-8" />
                     {/* Model Image (Visible by default) */}
                     <img
@@ -253,11 +252,11 @@ export const NewArrivals: React.FC = () => {
                         src={resolveImage(item.dressImage, 600)}
                         onError={fallbackBrokenImage}
                         alt={`${item.category} gallery image`}
-                        className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover opacity-0 scale-95 transition-all duration-500 ease-in-out"
+                        className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover opacity-0 scale-100 transition-all duration-500 ease-in-out"
                         decoding="async"
                       />
                     )}
-                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly pressHoldImage={item.dressImage !== item.modelImage ? item.dressImage : undefined} />
+                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly />
                     {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
@@ -270,16 +269,12 @@ export const NewArrivals: React.FC = () => {
                       }}
                     />
 
-                    {/* Shop Now Button (Appears on Hover / Touch at Bottom of Photo) */}
+                    {/* Shop Now Button (Centered near the bottom of the image) */}
                     <div
-                      className={`absolute bottom-3 inset-x-3 z-10 transition-all duration-300 ease-in-out ${
-                        isActive
-                          ? 'opacity-100 translate-y-0'
-                          : 'opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none group-hover:pointer-events-auto'
-                      }`}
+                      className="mobile-new-arrivals-shop-now-wrap absolute bottom-2.5 inset-x-3 z-10 flex justify-center"
                     >
                       <span
-                        className="w-full py-2.5 px-3 bg-white text-[#1a1a1a] hover:bg-black hover:text-white transition-colors duration-200 text-xs font-semibold uppercase tracking-wider text-center shadow-lg cursor-pointer border border-gray-100 active:scale-95"
+                        className="mobile-new-arrivals-shop-now w-full max-w-[140px] py-2 bg-white/95 text-[#1a1a1a] hover:bg-black hover:text-white transition-all duration-300 ease-in-out text-[10px] font-semibold uppercase tracking-widest text-center shadow-md cursor-pointer border border-gray-100 active:scale-95 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none group-hover:pointer-events-auto"
                       >
                         Shop Now
                       </span>
@@ -287,7 +282,7 @@ export const NewArrivals: React.FC = () => {
                   </div>
 
                   {/* ================= 2. Details Below Image (Matches User Reference) ================= */}
-                  <div className="mt-3 flex flex-col items-start text-left">
+                  <div className="mobile-new-arrival-card-details mt-3 flex flex-col items-start text-left">
                     {/* Designer Name (Bold Uppercase Sans-Serif) */}
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="min-w-0 truncate text-[12px] sm:text-[13px] font-bold text-[#1a1a1a] uppercase tracking-wider leading-tight">
