@@ -36,10 +36,31 @@ const getPublicUrl = (value, baseUrl) => {
   catch { return ''; }
 };
 
-const getItemImageUrl = (image) => getPublicUrl(
-  image,
-  process.env.PUBLIC_API_URL || process.env.BACKEND_PUBLIC_URL || ''
-);
+const getPublicApiUrl = () => {
+  const fallback = process.env.NODE_ENV === 'production'
+    ? 'https://kyraa-backend.onrender.com'
+    : 'http://localhost:5000';
+  const configured = String(process.env.PUBLIC_API_URL || process.env.BACKEND_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  if (!configured) return fallback;
+  try {
+    const host = new URL(configured).hostname.toLowerCase();
+    if (process.env.NODE_ENV === 'production' && ['localhost', '127.0.0.1', '0.0.0.0'].includes(host)) return fallback;
+  } catch {
+    return fallback;
+  }
+  return configured;
+};
+
+const getItemImageUrl = (image) => {
+  let value = String(image || '').trim();
+  if (process.env.NODE_ENV === 'production' && /^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      if (['localhost', '127.0.0.1', '0.0.0.0'].includes(url.hostname.toLowerCase())) value = `${url.pathname}${url.search}`;
+    } catch {}
+  }
+  return getPublicUrl(value, getPublicApiUrl());
+};
 
 const getAddressText = (address = {}) => [
   address.fullName,
@@ -178,3 +199,5 @@ exports.logEmailProviderFailure = (context, error) => {
   console.error(`[Order email] ${context} provider=resend status=${status} message=${message}`);
   return { status: String(status), message };
 };
+
+exports.renderOrderEmail = renderOrderEmail;
