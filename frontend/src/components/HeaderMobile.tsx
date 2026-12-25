@@ -5,16 +5,29 @@ import { ProductSearchBox } from './common/ProductSearchBox';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
-import { X, ChevronRight, User, ShoppingBag, Heart, Home, MapPin, Phone, HelpCircle, Menu } from 'lucide-react';
+import { X, ChevronRight, ShoppingBag, Heart, Home, MapPin, Phone, Menu, ClipboardList, LogOut } from 'lucide-react';
 
 export const HeaderMobile: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountError, setAccountError] = useState('');
   const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const { categories, products } = useHomepageCatalog();
   const location = useLocation();
   const { totalCount, openCart } = useCart();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { openAuthModal } = useAuthModal();
+
+  const handleLogout = async () => {
+    setAccountError('');
+    try {
+      await logout();
+      setAccountOpen(false);
+      setMenuOpen(false);
+    } catch (cause) {
+      setAccountError(cause instanceof Error ? cause.message : 'Could not log out. Please try again.');
+    }
+  };
 
   return (
     <>
@@ -115,7 +128,20 @@ export const HeaderMobile: React.FC = () => {
             <div className="p-4 bg-gray-50 border-b border-gray-200">
               <p className="text-sm font-semibold text-gray-900 mb-2">Welcome to Kyraa</p>
               <div className="flex gap-2">
-                <button type="button" onClick={() => { setMenuOpen(false); if (!user) openAuthModal(); }} className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors">{user ? `Hi, ${user.fullName.split(' ')[0]}` : 'Sign In'}</button>
+                <button
+                  type="button"
+                  aria-expanded={Boolean(user && accountOpen)}
+                  onClick={() => {
+                    if (user) {
+                      setAccountError('');
+                      setAccountOpen((open) => !open);
+                    } else {
+                      setMenuOpen(false);
+                      openAuthModal();
+                    }
+                  }}
+                  className="flex-1 py-1.5 text-center text-xs font-semibold bg-black text-white uppercase tracking-wider rounded-xs hover:bg-[#6B1D2F] transition-colors"
+                >{user ? `Hi, ${user.fullName?.trim().split(/\s+/)[0] || 'Account'}` : 'Sign In'}</button>
                 <button
                   onClick={() => {
                     setMenuOpen(false);
@@ -126,6 +152,15 @@ export const HeaderMobile: React.FC = () => {
                   Bag ({totalCount})
                 </button>
               </div>
+              {user && accountOpen && <div className="mt-3 rounded border border-gray-200 bg-white p-2 text-xs text-gray-700">
+                <p className="truncate px-2 py-1 font-medium text-gray-900">{user.fullName}</p>
+                <p className="truncate px-2 pb-2 text-[11px] text-gray-500">{user.email}</p>
+                <Link to="/addresses" onClick={() => { setAccountOpen(false); setMenuOpen(false); }} className="block rounded px-2 py-2 hover:bg-gray-50">Addresses</Link>
+                <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-[#6B1D2F] hover:bg-gray-50">
+                  <LogOut className="h-4 w-4" /> Logout
+                </button>
+                {accountError && <p role="alert" className="px-2 pt-1 text-[11px] text-red-700">{accountError}</p>}
+              </div>}
             </div>
 
             {/* Main Categories Navigation */}
@@ -155,6 +190,14 @@ export const HeaderMobile: React.FC = () => {
 
             {/* Quick Links & Services */}
             <div className="border-t border-gray-200 p-4 space-y-3 bg-[#fbfbfb] text-xs text-gray-700">
+              <Link
+                to="/orders"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center gap-2.5"
+              >
+                <ClipboardList className="w-4 h-4 text-gray-500" />
+                <span>My Orders</span>
+              </Link>
               <Link
                 to="/favorites"
                 onClick={() => setMenuOpen(false)}
