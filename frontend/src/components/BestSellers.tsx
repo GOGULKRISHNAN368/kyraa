@@ -197,7 +197,7 @@ export const BestSellers: React.FC = () => {
                         className="touch-product-desktop-image product-card-hover-image absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 ease-out"
                       />
                     )}
-                    <TouchProductGallery images={product.images} alt={product.name} eager={idx < 2} firstImageOnly />
+                    <TouchProductGallery images={product.images} alt={product.name} eager={idx < 2} firstImageOnly pressHoldImage={product.hoverImage || product.images[1]} />
 
                     {/* Tag / Badge */}
                     {product.tag && <div className="mobile-image-product-badge mobile-product-badge-wrap absolute top-2.5 left-2.5 z-10">

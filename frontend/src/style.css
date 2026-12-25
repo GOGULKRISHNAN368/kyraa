@@ -247,5 +247,8 @@
  .mobile-new-arrivals-track .mobile-new-arrival-card-image,
  .mobile-new-arrivals-track .mobile-new-arrival-card-details{width:100%;max-width:100%;margin-left:0;margin-right:0}
  .mobile-new-arrivals-track .mobile-new-arrival-card-image{height:auto;aspect-ratio:7/8}
- .mobile-new-arrivals-track .mobile-new-arrival-card-image img{object-fit:cover!important;object-position:center 18%!important}
+ .mobile-new-arrivals-track .mobile-new-arrival-card-image img{object-fit:cover!important;object-position:center top!important}
+ .mobile-new-arrivals-track .touch-product-gallery,.mobile-new-arrivals-track .touch-product-gallery-slide{background:#f5f2ef}
+ .mobile-best-sellers-track .touch-product-gallery img,.mobile-best-sellers-track .touch-product-press-hold-image{object-fit:cover!important;object-position:center top!important}
+ .mobile-new-arrivals-track .touch-product-press-hold-image{object-fit:cover!important;object-position:center top!important}
 }

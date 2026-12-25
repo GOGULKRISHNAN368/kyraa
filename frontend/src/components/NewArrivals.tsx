@@ -256,7 +256,7 @@ export const NewArrivals: React.FC = () => {
                         decoding="async"
                       />
                     )}
-                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly />
+                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly pressHoldImage={item.dressImage !== item.modelImage ? item.dressImage : undefined} />
                     {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
