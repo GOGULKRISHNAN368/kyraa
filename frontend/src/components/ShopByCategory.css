@@ -23,34 +23,3 @@
   .shop-category-image img { object-position: center top; }
   .shop-category-card > span { margin-top: 8px; font-size: 11px; }
 }
-@media (max-width: 767px) {
-  .shop-category-container { box-sizing: border-box; width: 100%; margin: 0; padding: 0 16px; }
-  .shop-category-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-    align-items: start;
-    justify-items: center;
-    gap: 12px;
-    height: auto;
-    overflow: visible;
-    padding: 0;
-  }
-  .shop-category-card, .shop-category-skeleton {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    height: auto;
-    justify-self: stretch;
-  }
-  .shop-category-card > span {
-    display: block;
-    width: 100%;
-    min-height: 2.5em;
-    margin-top: 8px;
-    overflow: visible;
-    font-size: 11px;
-    line-height: 1.25;
-    text-align: center;
-  }
-}

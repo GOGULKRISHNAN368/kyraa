@@ -591,7 +591,7 @@ export const CategoryPage: React.FC<{ occasionPage?: boolean }> = ({ occasionPag
                 </div>
               ) : (
                 <div
-                  className={`store-product-grid grid grid-cols-2 ${
+                  className={`grid grid-cols-2 ${
                     gridCols === 3
                       ? 'md:grid-cols-3'
                       : desktopFilterVisible

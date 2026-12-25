@@ -159,7 +159,7 @@ export const NewArrivals: React.FC = () => {
   if (!items.length) return null;
 
   return (
-    <section className="mobile-home-section py-4 lg:py-14 bg-white relative overflow-hidden">
+    <section className="py-4 lg:py-14 bg-white relative overflow-hidden">
       <div className="wrapperContainer">
         {/* Section Heading with Centered Diamond Accent Line */}
         <div className="text-center mb-3 lg:mb-10">
@@ -175,7 +175,7 @@ export const NewArrivals: React.FC = () => {
         </div>
 
         {/* 3D Motion Carousel Container */}
-        <div className="relative group/carousel max-w-[1360px] mx-auto px-0 sm:px-1 [perspective:1200px]">
+        <div className="relative group/carousel max-w-[1360px] mx-auto px-1 [perspective:1200px]">
           {/* Left 3D Arrow Navigation Button */}
           <button
             onClick={() => handleScroll('left')}
