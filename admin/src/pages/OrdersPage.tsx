@@ -10,6 +10,7 @@ type Order = {
   items: Array<{ name: string; quantity: number; size: string; color: string; image?: string }>;
   milestones?: Record<string, string | null>; cancelledBy?: string; cancelReason?: string;
   cancelledAt?: string | null;
+  confirmationEmailSent?: boolean; emailStatus?: 'not_sent' | 'sent' | 'failed'; emailError?: string; emailAttempts?: number; emailSentAt?: string | null;
 };
 type Props = { mode?: 'active' | 'completed' | 'cancelled' };
 const statuses = orderStatuses.values;
@@ -83,6 +84,22 @@ export const OrdersPage: React.FC<Props> = ({ mode = 'active' }) => {
     }
   };
 
+  const resendEmail = async (order: Order) => {
+    setSaving(current => ({ ...current, [order._id]: true }));
+    setNotice(current => ({ ...current, [order._id]: '' }));
+    try {
+      const response = await adminFetch(`${API_BASE_URL}/admin/orders/${order._id}/resend-email`, { method: 'POST' });
+      const json = await response.json();
+      if (json.data) setOrders(current => current.map(item => item._id === order._id ? { ...item, ...json.data } : item));
+      if (!response.ok || !json.success) throw new Error(json.error || 'Email could not be sent.');
+      setNotice(current => ({ ...current, [order._id]: 'Confirmation email sent.' }));
+    } catch (cause) {
+      setNotice(current => ({ ...current, [order._id]: cause instanceof Error ? cause.message : 'Email could not be sent.' }));
+    } finally {
+      setSaving(current => ({ ...current, [order._id]: false }));
+    }
+  };
+
   const title = mode === 'completed' ? 'Completed Orders' : mode === 'cancelled' ? 'Cancelled Orders' : 'Orders';
   return <section className="p-3 sm:p-4 lg:p-5">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -105,6 +122,12 @@ export const OrdersPage: React.FC<Props> = ({ mode = 'active' }) => {
             <div className="min-w-0"><p className={`text-sm font-semibold ${mode === 'cancelled' ? 'line-through decoration-rose-600 decoration-2' : ''}`}>Order #{order._id.slice(-8)}</p><p className="mt-0.5 truncate text-xs text-gray-600">{order.user?.email || 'Customer'}{order.user?.mobile ? ` · ${order.user.mobile}` : ''}</p><p className="mt-0.5 text-[11px] text-gray-500">Placed {placedDate(order.createdAt)}</p>{mode === 'completed' && <p className="mt-0.5 text-[11px] font-medium text-emerald-700">Delivered {milestones.delivered ? new Date(milestones.delivered).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}</p>}</div>
             <div className="ml-auto text-right"><p className="text-base font-semibold text-[#6B1D2F]">₹{Number(order.total).toLocaleString('en-IN')}</p><p className={`text-[11px] capitalize ${mode === 'cancelled' ? 'font-semibold text-rose-700' : 'text-gray-500'}`}>{mode === 'cancelled' ? 'Cancelled' : statusLabels[canonicalStatus(order.status)] || order.status} · {order.paymentMethod === 'razorpay' ? 'Razorpay (legacy)' : order.paymentMethod} · {order.paymentStatus}</p></div>
           </header>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+            <span className="text-gray-500">Confirmation email: <strong className={order.emailStatus === 'sent' ? 'text-emerald-700' : order.emailStatus === 'failed' ? 'text-rose-700' : 'text-gray-700'}>{order.emailStatus || (order.confirmationEmailSent ? 'sent' : 'not sent')}</strong>{Number.isFinite(order.emailAttempts) ? ` · ${order.emailAttempts} attempt${order.emailAttempts === 1 ? '' : 's'}` : ''}</span>
+            {order.emailError && <span className="text-rose-700">{order.emailError}</span>}
+            {!order.confirmationEmailSent && order.emailStatus !== 'sent' && (order.emailStatus === 'failed' || ['paid', 'confirmed'].includes(order.status)) && <button disabled={Boolean(saving[order._id])} onClick={() => void resendEmail(order)} className="min-h-7 rounded-md border border-[#6B1D2F] px-2.5 font-semibold text-[#6B1D2F] disabled:opacity-60">{saving[order._id] ? 'Sending…' : 'Resend email'}</button>}
+          </div>
 
           <div className="grid gap-2.5 py-2.5 md:grid-cols-2">
             <div className="grid gap-2 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3">

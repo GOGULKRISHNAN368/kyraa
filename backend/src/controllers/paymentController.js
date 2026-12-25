@@ -8,8 +8,7 @@ const Coupon = require('../models/Coupon');
 const Product = require('../models/Product');
 const { getProduct, getPriceSummary } = require('../services/commerce');
 const { validateCoupon } = require('../services/couponService');
-const { sendOrderConfirmation } = require('../services/orderEmail');
-const { getUserForOrder } = require('./orderController');
+const { deliver: deliverOrderConfirmation } = require('../services/orderEmailDelivery');
 const { deductOrderStockAgain, restoreOrderStock } = require('../services/sizeStock');
 
 const codEnabled = () => (process.env.ENABLE_COD || 'true').toLowerCase() !== 'false';
@@ -254,34 +253,6 @@ const finalizeOrder = async (orderId, paymentId, method, paymentDetails = {}) =>
   return finalOrder;
 };
 
-const sendConfirmation = async (order) => {
-  if (order.confirmationEmailSent) return true;
-  let user;
-  try {
-    user = await getUserForOrder(order.user, order);
-  } catch (error) {
-    console.error(`[Order email] Could not load customer for order ${order._id}:`, error.message);
-    return false;
-  }
-  if (!user) {
-    console.error(`[Order email] Could not find customer for order ${order._id}.`);
-    await Order.updateOne({ _id: order._id }, { $set: { confirmationEmailSent: false } });
-    return false;
-  }
-  let sent = false;
-  try {
-    sent = await sendOrderConfirmation(user, order);
-  } catch (error) {
-    console.error(`[Order email] Failed to send confirmation for order ${order._id}:`, error.message);
-  }
-  try {
-    await Order.updateOne({ _id: order._id }, { $set: { confirmationEmailSent: sent } });
-  } catch (error) {
-    console.error(`[Order email] Could not save confirmation status for order ${order._id}:`, error.message);
-  }
-  return sent;
-};
-
 exports.createPayment = async (req, res, next) => {
   try {
     const method = String(req.body.method || '').toLowerCase();
@@ -319,10 +290,10 @@ exports.createPayment = async (req, res, next) => {
         amount: order.total
       });
       const finalized = await finalizeOrder(order._id, payment._id, 'cod');
-      const emailSent = await sendConfirmation(finalized);
+      const emailResult = await deliverOrderConfirmation(finalized._id);
       return res.status(200).json({
         success: true,
-        data: { orderId: String(finalized._id), method: 'cod', emailSent }
+        data: { orderId: String(finalized._id), method: 'cod', emailSent: emailResult.sent }
       });
     }
 
@@ -352,7 +323,7 @@ exports.createPayment = async (req, res, next) => {
                 cashfreePaymentId: state.paymentId,
                 cashfreeDuplicatePaymentIds: state.successfulPaymentIds
               });
-              await sendConfirmation(finalized);
+              await deliverOrderConfirmation(finalized._id);
             } else {
               await Payment.updateOne(
                 { _id: existing._id },
@@ -628,10 +599,10 @@ exports.verifyPayment = async (req, res, next) => {
           cashfreePaymentId: state.paymentId,
           cashfreeDuplicatePaymentIds: state.successfulPaymentIds
         });
-        const emailSent = await sendConfirmation(finalized);
+        const emailResult = await deliverOrderConfirmation(finalized._id);
         return res.status(200).json({
           success: true,
-          data: { orderId, status: 'paid', emailSent }
+          data: { orderId, status: 'paid', emailSent: emailResult.sent }
         });
       }
       if (state.status === 'active' || state.status === 'pending') {
@@ -752,7 +723,7 @@ exports.cashfreeWebhook = async (req, res, next) => {
             cashfreeDuplicatePaymentIds: state.successfulPaymentIds
           });
           const finalized = await Order.findById(order._id);
-          await sendConfirmation(finalized);
+          await deliverOrderConfirmation(finalized._id);
         }
       } else {
         await Payment.updateOne(

@@ -5,6 +5,7 @@ const Product = require('../models/Product');
 const { restoreOrderStock, expirePendingReservations } = require('../services/sizeStock');
 const { ORDER_STATUSES, normalizeStatus, statusFilterFor } = require('../services/orderStatus');
 const { sendOrderStatusUpdate } = require('../services/orderEmail');
+const { deliver: deliverOrderConfirmation } = require('../services/orderEmailDelivery');
 
 const milestoneByStatus = { pending: 'placed', confirmed: 'paymentVerified', packed: 'packed', shipped: 'shipped', out_for_delivery: 'outForDelivery', delivered: 'delivered' };
 const indiaDateToday = () => {
@@ -54,6 +55,20 @@ exports.getAdminOrder = async (req, res, next) => {
     const order = await Order.findById(req.params.id).populate('user', 'fullName email mobile').lean();
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
     return res.json({ success: true, data: order });
+  } catch (error) { return next(error); }
+};
+
+exports.resendOrderConfirmationEmail = async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id).select('_id emailStatus emailError emailAttempts emailSentAt').lean();
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
+    const result = await deliverOrderConfirmation(order._id, { manual: true });
+    const updated = await Order.findById(order._id).select('_id emailStatus emailError emailAttempts emailSentAt').lean();
+    return res.status(result.sent ? 200 : 502).json({
+      success: result.sent,
+      data: updated || result,
+      error: result.sent ? undefined : result.emailError || 'Email could not be sent.'
+    });
   } catch (error) { return next(error); }
 };
 

@@ -98,7 +98,7 @@ exports.getOrder = async (req, res, next) => {
     await expirePendingReservations();
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id }).lean();
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
-    res.status(200).json({ success: true, data: order });
+    res.status(200).json({ success: true, data: { ...order, customerEmail: String(req.user?.email || '') } });
   } catch (error) {
     next(error);
   }

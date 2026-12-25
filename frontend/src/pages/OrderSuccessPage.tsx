@@ -31,7 +31,7 @@ const OrderSuccessPage: React.FC = () => {
   }, [orderId, refreshCart]);
 
   const stateEmailSent = (location.state as { emailSent?: boolean } | null)?.emailSent;
-  const emailSent = stateEmailSent ?? order?.confirmationEmailSent ?? false;
+  const emailSent = stateEmailSent === true || order?.emailStatus === 'sent' || order?.confirmationEmailSent === true;
 
   return (
     <CheckoutLayout title="Order Confirmation" activeStep={3}>
@@ -50,9 +50,9 @@ const OrderSuccessPage: React.FC = () => {
               Payment status: <strong className="capitalize text-gray-950">{order.paymentStatus === 'pending' ? 'Cash on Delivery' : order.paymentStatus}</strong>
             </p>
             {emailSent ? (
-              <p className="text-xs text-emerald-800 mt-2">A confirmation email has been sent to your registered email address.</p>
+              <p className="text-xs text-emerald-800 mt-2">We&apos;ve sent your confirmation to {order.customerEmail || 'your registered email address'}.</p>
             ) : (
-              <p className="text-xs text-amber-800 mt-2">Your order is confirmed. Email confirmation is unavailable right now.</p>
+              <p className="text-xs text-amber-800 mt-2">Your order is confirmed. We&apos;ll email your confirmation shortly.</p>
             )}
           </div>
 

@@ -1,7 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Database, Cloud, Globe, ShieldCheck } from 'lucide-react';
+import { adminFetch, API_BASE_URL } from '../services/adminApi';
 
 export const SettingsPage: React.FC = () => {
+  const [testEmail, setTestEmail] = useState('');
+  const [testBusy, setTestBusy] = useState(false);
+  const [testMessage, setTestMessage] = useState('');
+  const [testSucceeded, setTestSucceeded] = useState(false);
+
+  const sendTestEmail = async () => {
+    setTestBusy(true);
+    setTestMessage('');
+    try {
+      const response = await adminFetch(`${API_BASE_URL}/admin/email/test`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: testEmail })
+      });
+      const result = await response.json();
+      setTestSucceeded(Boolean(response.ok && result.success));
+      setTestMessage(response.ok && result.success ? 'Test email sent.' : result.error || 'Test email failed.');
+    } catch {
+      setTestSucceeded(false);
+      setTestMessage('Could not reach the email service.');
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
       <div>
@@ -82,6 +108,16 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <section className="bg-white rounded-2xl border border-gray-200 p-6">
+        <h2 className="text-sm font-semibold text-gray-900">Test order email delivery</h2>
+        <p className="mt-1 text-xs text-gray-500">Send a test through the Resend HTTPS API. Provider errors are shown below.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input type="email" value={testEmail} onChange={event => setTestEmail(event.target.value)} placeholder="Email address" className="h-10 min-w-0 flex-1 rounded-lg border border-gray-300 px-3 text-sm" />
+          <button type="button" disabled={testBusy || !testEmail.trim()} onClick={() => void sendTestEmail()} className="h-10 rounded-lg bg-[#6B1D2F] px-4 text-sm font-semibold text-white disabled:opacity-60">{testBusy ? 'Sending…' : 'Send test email'}</button>
+        </div>
+        {testMessage && <p role="status" className={`mt-2 text-xs ${testSucceeded ? 'text-emerald-700' : 'text-rose-700'}`}>{testMessage}</p>}
+      </section>
     </div>
   );
 };

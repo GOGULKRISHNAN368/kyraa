@@ -91,16 +91,11 @@ CASHFREE_SECRET_KEY=<your Cashfree secret key>
 CASHFREE_ENV=sandbox
 ENABLE_COD=true
 
-# Optional order email (SMTP)
-SMTP_HOST=<your SMTP host>
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=<your SMTP username>
-SMTP_PASSWORD=<your SMTP password>
-EMAIL_FROM=<verified sender address>
-
-# Passwordless sign-in codes (Resend API)
+# Order confirmations and account email (Resend HTTPS API)
 RESEND_API_KEY=<your Resend API key>
+EMAIL_FROM=<verified sender address>
+# Legacy compatibility only: accepted as an API key when it starts with re_
+SMTP_PASSWORD=<your Resend API key>
 
 # Optional pricing settings
 FREE_SHIPPING_THRESHOLD=5000

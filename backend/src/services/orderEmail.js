@@ -1,22 +1,4 @@
-const nodemailer = require('nodemailer');
-
-let transporter;
-
-const getTransporter = () => {
-  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASSWORD) return null;
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD
-      }
-    });
-  }
-  return transporter;
-};
+const { sendResendEmail, sanitizeProviderMessage } = require('./resendClient');
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -143,18 +125,10 @@ const renderOrderEmail = (user, order, kind = 'confirmation') => {
 };
 
 const sendOrderEmail = async (user, order, kind) => {
-  const mailer = getTransporter();
-  if (!mailer) {
-    console.warn('[Order email] SMTP is not configured; order email was not sent.');
-    return false;
-  }
-  if (!user?.email) {
-    console.warn(`[Order email] Customer email is missing for order ${order?._id || 'unknown'}.`);
-    return false;
-  }
+  if (!user?.email) throw Object.assign(new Error('Customer email is missing.'), { providerStatus: 'invalid_recipient', providerMessage: 'Customer email is missing.' });
   const message = renderOrderEmail(user, order, kind);
-  await mailer.sendMail({
-    from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+  await sendResendEmail({
+    from: process.env.EMAIL_FROM || 'Kyraa Style <orders@mail.kyraastyle.com>',
     to: user.email,
     subject: `Kyraa Style ${message.subject}`,
     text: message.text,
@@ -169,20 +143,38 @@ exports.sendOrderStatusUpdate = async (user, order) => {
   try {
     return await sendOrderEmail(user, order, order?.status === 'cancelled' ? 'cancelled' : 'status');
   } catch (error) {
-    console.error(`[Order email] Failed to send status update for order ${order?._id || 'unknown'}:`, error.message);
+    exports.logEmailProviderFailure(`status update order=${String(order?._id || 'unknown')}`, error);
     return false;
   }
 };
 
 exports.sendPasswordReset = async (user, resetUrl) => {
-  const mailer = getTransporter();
-  if (!mailer) return false;
-  await mailer.sendMail({
-    from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+  if (!user?.email) throw Object.assign(new Error('Customer email is missing.'), { providerStatus: 'invalid_recipient', providerMessage: 'Customer email is missing.' });
+  await sendResendEmail({
+    from: process.env.EMAIL_FROM || 'Kyraa Style <orders@mail.kyraastyle.com>',
     to: user.email,
     subject: 'Reset your Kyraa password',
     text: `Hello ${user.fullName},\n\nUse this link to reset your Kyraa password. It expires in 30 minutes:\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
     html: `<p>Hello ${escapeHtml(user.fullName)},</p><p>Use this link to reset your Kyraa password. It expires in 30 minutes:</p><p><a href="${escapeHtml(resetUrl)}">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`
   });
   return true;
+};
+
+exports.sendTestEmail = async (email) => {
+  const from = String(process.env.EMAIL_FROM || 'Kyraa Style <orders@mail.kyraastyle.com>').trim();
+  await sendResendEmail({
+    from,
+    to: email,
+    subject: 'Kyraa Style email delivery test',
+    text: 'This test confirms that Kyraa Style can send email through Resend.',
+    html: '<p>This test confirms that Kyraa Style can send email through Resend.</p>'
+  });
+  return true;
+};
+
+exports.logEmailProviderFailure = (context, error) => {
+  const status = error?.providerStatus || error?.statusCode || 'network_error';
+  const message = sanitizeProviderMessage(error?.providerMessage || error?.message || 'Email delivery failed.');
+  console.error(`[Order email] ${context} provider=resend status=${status} message=${message}`);
+  return { status: String(status), message };
 };

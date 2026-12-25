@@ -53,7 +53,14 @@ const OrderSchema = new mongoose.Schema(
     paymentMethod: { type: String, enum: ['razorpay', 'cashfree', 'cod'], default: 'cashfree' },
     paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
     estimatedDelivery: { type: Date, required: true },
-    confirmationEmailSent: { type: Boolean, default: false }
+    confirmationEmailSent: { type: Boolean, default: false },
+    emailStatus: { type: String, enum: ['not_sent', 'sent', 'failed'], default: 'not_sent', index: true },
+    emailError: { type: String, trim: true, maxlength: 300, default: '' },
+    emailAttempts: { type: Number, min: 0, max: 100, default: 0 },
+    emailSentAt: { type: Date, default: null },
+    emailLastAttemptAt: { type: Date, default: null },
+    emailNextAttemptAt: { type: Date, default: null, index: true },
+    emailSendingUntil: { type: Date, default: null }
   },
   { timestamps: true }
 );

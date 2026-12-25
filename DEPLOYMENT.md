@@ -14,7 +14,7 @@
 - Run the Express backend on a persistent Node host. Admin images are saved locally under `/uploads`; the host must provide a persistent disk mounted for that directory, or the upload implementation must be changed to durable object storage before using ephemeral serverless storage.
 - Set MongoDB Atlas Network Access to allow the backend host's outbound IP addresses. Keep database credentials only in the host's secret environment settings.
 - Configure `CORS_ORIGINS` as a comma-separated list containing the storefront and admin production origins. Development defaults cover `http://localhost:3000` and `http://localhost:5175`.
-- Backend environment variable names: `MONGODB_URI`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `FRONTEND_URL`, `STORE_URL`, `CORS_ORIGINS`, `PORT`, `NODE_ENV`, `COOKIE_SAME_SITE`, `LOGIN_RATE_LIMIT`, `RESEND_API_KEY`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV`, `ENABLE_COD`, `USE_CLOUDINARY_UPLOADS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `PUBLIC_API_URL`, `BACKEND_PUBLIC_URL`, `FREE_SHIPPING_THRESHOLD`, `SHIPPING_FEE`, `ORDER_COUPON_CODE`, `ORDER_COUPON_PERCENT`.
+- Backend environment variable names: `MONGODB_URI`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `FRONTEND_URL`, `STORE_URL`, `CORS_ORIGINS`, `PORT`, `NODE_ENV`, `COOKIE_SAME_SITE`, `LOGIN_RATE_LIMIT`, `RESEND_API_KEY`, `EMAIL_FROM`, `SMTP_PASSWORD` (legacy API-key alias only), `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV`, `ENABLE_COD`, `USE_CLOUDINARY_UPLOADS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `PUBLIC_API_URL`, `BACKEND_PUBLIC_URL`, `FREE_SHIPPING_THRESHOLD`, `SHIPPING_FEE`, `ORDER_COUPON_CODE`, `ORDER_COUPON_PERCENT`.
 
 ## Google OAuth
 
@@ -24,7 +24,7 @@
 ## Payments and email
 
 - Set `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_ENV` on the backend host; use production credentials and production mode only when the Cashfree account is enabled for live payments.
-- Set `RESEND_API_KEY` and a verified `EMAIL_FROM` sender on the backend host. If SMTP order mail is enabled, also set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASSWORD`.
+- Set `RESEND_API_KEY` and a verified `EMAIL_FROM` sender on the backend host. The app sends email only through Resend's HTTPS API. For compatibility, `SMTP_PASSWORD` can hold a Resend API key when it starts with `re_`; SMTP host settings are not used.
 
 ## Final checks
 

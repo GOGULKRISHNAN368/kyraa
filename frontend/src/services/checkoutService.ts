@@ -73,6 +73,11 @@ export interface CommerceOrder {
   cancelReason?: string;
   milestones?: { placed?: string | null; paymentVerified?: string | null; packed?: string | null; shipped?: string | null; outForDelivery?: string | null; delivered?: string | null };
   confirmationEmailSent?: boolean;
+  emailStatus?: 'not_sent' | 'sent' | 'failed';
+  emailError?: string;
+  emailAttempts?: number;
+  emailSentAt?: string | null;
+  customerEmail?: string;
   createdAt?: string;
 }
 
