@@ -500,9 +500,9 @@ export const AuthModal: React.FC = () => {
             <div className="kyraa-auth-divider"><span />{tab === 'login' ? 'Or login with' : 'Or sign up with'}<span /></div>
             <div className="kyraa-auth-google-block">
               <div className="kyraa-auth-google-shell" aria-busy={googleState === 'loading'}>
-                <button type="button" className="kyraa-auth-google-label" onClick={retryGoogle} tabIndex={googleState === 'ready' ? -1 : 0} aria-hidden={googleState === 'ready'}>
+                {googleState !== 'ready' && <button type="button" className="kyraa-auth-google-label" onClick={retryGoogle}>
                   <GoogleGlyph />Continue with Google
-                </button>
+                </button>}
                 {googleState === 'ready' && <div ref={googleRef} className="kyraa-auth-google-gis" aria-label="Continue with Google" />}
               </div>
               <p id="kyraa-auth-email-feedback" role="status" aria-live="polite" className={`kyraa-auth-google-message${googleMessage || emailFeedback ? ' has-message' : ''}`}>{googleMessage || emailFeedback?.text || ''}</p>
