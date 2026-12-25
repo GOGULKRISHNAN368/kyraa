@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstagramIcon, FacebookIcon, TwitterIcon, YoutubeIcon } from './SocialIcons';
+import { InstagramIcon, FacebookIcon, TwitterIcon } from './SocialIcons';
 import { Link } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 
@@ -90,9 +90,6 @@ export const Footer: React.FC = () => {
               </a>
               <a href="https://twitter.com/kyraastyle" target="_blank" rel="noreferrer" className="hover:text-black">
                 <TwitterIcon className="w-4 h-4" />
-              </a>
-              <a href="https://www.youtube.com" target="_blank" rel="noreferrer" className="hover:text-black">
-                <YoutubeIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
