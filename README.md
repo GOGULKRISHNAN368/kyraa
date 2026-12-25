@@ -104,15 +104,16 @@ ORDER_COUPON_CODE=KYRAA10
 ORDER_COUPON_PERCENT=10
 ```
 
-### Frontend (`frontend/.env`)
+### Frontend (`frontend/.env.local` for local development)
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 ```
 
 Copy `backend/.env.example` to `backend/.env` and set your own credentials before running the API. Configure `FRONTEND_URL` with the exact deployed storefront origin (and `COOKIE_SAME_SITE=none` when the API is hosted on a different site; HTTPS is required in that case). MongoDB Atlas transactions are required when finalizing orders. Run the existing product migration if the database does not yet contain the storefront products.
 
 ### Google sign-in
-Set the same OAuth 2.0 Web client ID in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID` and on the backend host as `GOOGLE_CLIENT_ID`. In Google Cloud Console, add these exact origins under **Authorized JavaScript origins**: `http://localhost:3000`, `https://kyraastyle.com`, and your deployed Vercel storefront origin (`https://<your-project>.vercel.app`, replace with the actual Vercel domain). If the OAuth consent screen is in **Testing** mode, add each person who needs to sign in under **Test users**. The consent screen must be published for public customer sign-in.
+Set `VITE_GOOGLE_CLIENT_ID` in `frontend/.env.local` for local development and in the storefront project's Vercel environment variables for production. Set the matching OAuth 2.0 Web client ID on the backend host as `GOOGLE_CLIENT_ID`. Because Vite embeds `VITE_*` variables at build time, redeploy the Vercel project after changing the value. In Google Cloud Console, add these exact origins under **Authorized JavaScript origins**: `http://localhost:3000`, `https://kyraastyle.com`, and your deployed Vercel storefront origin (`https://<your-project>.vercel.app`, replace with the actual Vercel domain). If the OAuth consent screen is in **Testing** mode, add each person who needs to sign in under **Test users**. The consent screen must be published for public customer sign-in.
 The admin dashboard is available without a login. Local image uploads are stored in `backend/uploads`; include this directory in the deployment artifact or mount persistent storage on the backend host so uploaded images survive redeploys.
 Order line items are stored as immutable snapshots embedded in each MongoDB order document; the customer's mutable bag is stored in the `bag_items` collection.
 If any MongoDB URI previously committed in documentation is still active, rotate its database credentials before deployment.

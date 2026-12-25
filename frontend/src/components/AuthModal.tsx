@@ -189,9 +189,11 @@ export const AuthModal: React.FC = () => {
     let clientId = rawClientId?.trim() || '';
     if (/^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(clientId)) clientId = '';
     googleClientId.current = '';
-    setGoogleState('loading');
+    setGoogleState(clientId ? 'loading' : 'failed');
     setGoogleMessage('');
     setGoogleDiagnostic('');
+
+    if (!clientId) return;
 
     let active = true;
     googleCredentialHandler = (credential) => {
@@ -379,6 +381,13 @@ export const AuthModal: React.FC = () => {
   }, [googleState, isOpen, step, tab]);
 
   const retryGoogle = () => {
+    const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || '';
+    if (!rawClientId || /^(your[-_ ]|placeholder|replace[-_ ]|<|\[)/i.test(rawClientId)) {
+      console.error('[Kyraa Google sign-in] Missing required environment variable: VITE_GOOGLE_CLIENT_ID');
+      setGoogleDiagnostic('missing_client_id');
+      setGoogleMessage("Google sign-in isn't set up yet");
+      return;
+    }
     if (googleState === 'loading') return;
     if (googleRetryUsed) {
       setGoogleMessage('Google sign-in is unavailable right now. Please use your email.');
