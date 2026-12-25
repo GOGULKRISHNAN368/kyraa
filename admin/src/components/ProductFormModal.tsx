@@ -113,6 +113,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   // Pricing & Ratings
   const [sellingPrice, setSellingPrice] = useState<number>(11490);
   const [originalPrice, setOriginalPrice] = useState<number>(14200);
+  const [shippingAmount, setShippingAmount] = useState<number>(0);
   const [rating, setRating] = useState<number>(0);
   const [reviewsCount, setReviewsCount] = useState<number>(0);
 
@@ -198,6 +199,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
       setSellingPrice(Number(product.price) || Number(product.pricing?.sellingPrice) || 0);
       setOriginalPrice(Number(product.originalPrice) || Number(product.pricing?.originalPrice) || 0);
+      setShippingAmount(product.shippingAmount !== undefined && product.shippingAmount !== null && Number.isFinite(Number(product.shippingAmount))
+        ? Math.max(0, Number(product.shippingAmount))
+        : 0);
       setRating(Number(product.rating) || 0);
       setReviewsCount(Number(product.reviewsCount) || 0);
 
@@ -252,6 +256,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
       setSellingPrice(11490);
       setOriginalPrice(14200);
+      setShippingAmount(0);
       setRating(5.0);
       setReviewsCount(42);
 
@@ -565,6 +570,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
         price: Number(sellingPrice),
         originalPrice: Number(originalPrice),
+        shippingAmount: Math.max(0, Number(shippingAmount) || 0),
         discount: discountPercent > 0 ? `${discountPercent}% off` : '',
         discountPercent,
         pricing: {
@@ -1070,7 +1076,10 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                         <span>{isUploadingClothImage ? 'Uploading Cloth...' : 'Upload Cloth Photo'}</span>
                       </label>
                       <input
-                        type="url"
+                        // Local uploads are relative paths (for example /uploads/products/...).
+                        // type="url" rejects those during native form validation.
+                        type="text"
+                        inputMode="url"
                         placeholder="Or enter a local /uploads cloth image path..."
                         value={clothImage}
                         onChange={(e) => setClothImage(e.target.value.trim())}
@@ -1271,7 +1280,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
                   Pricing Information (INR)
                 </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
                   <div>
                     <label className="text-xs font-semibold text-gray-800 block mb-1.5">
                       Selling Price (₹) <span className="text-rose-500">*</span>
@@ -1304,6 +1313,24 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                         className="w-full pl-7 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-600 line-through"
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-gray-800 block mb-1.5">
+                      Shipping Amount (INR)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-xs text-gray-400 font-semibold">₹</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={shippingAmount}
+                        onChange={(e) => setShippingAmount(Math.max(0, Number(e.target.value) || 0))}
+                        className="w-full pl-7 pr-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-bold text-gray-900"
+                      />
+                    </div>
+                    <span className="mt-1 block text-[10px] text-gray-500">Default ₹0 per item</span>
                   </div>
 
                   {/* Calculated Discount Card */}

@@ -15,9 +15,7 @@ export const HeaderDesktop: React.FC = () => {
   const { openAuthModal } = useAuthModal();
   const { categories } = useHomepageCatalog();
   const primaryNav = [
-    ...categories.map((category) => ({ name: category.name || category.title || category.slug, url: `/collection/women/${category.slug}` })),
-    // Virtual Atelier remains omitted because the feature was explicitly removed from the storefront.
-    { name: 'On Sale', url: '/collection/women/sale', isSale: true }
+    ...categories.map((category) => ({ name: category.name || category.title || category.slug, url: `/collection/women/${category.slug}` }))
   ];
 
   return (
@@ -91,11 +89,12 @@ export const HeaderDesktop: React.FC = () => {
 
           {/* WhatsApp */}
           <a
-            href="https://api.whatsapp.com/send?phone=918754170514"
+            href="https://wa.me/918754170514"
             target="_blank"
             rel="noreferrer"
             className="flex items-center hover:scale-105 transition-transform text-emerald-600"
             title="WhatsApp Styling Assistance (+91 8754170514)"
+            aria-label="Chat with Kyraa on WhatsApp"
           >
             <MessageCircle className="w-5 h-5" />
           </a>
@@ -113,11 +112,7 @@ export const HeaderDesktop: React.FC = () => {
               >
                 <Link
                   to={nav.url}
-                  className={`flex items-center gap-1 transition-colors ${
-                    ('isSale' in nav && nav.isSale)
-                      ? 'text-[#c04c36] font-medium'
-                      : 'text-gray-800 hover:text-black'
-                  }`}
+                  className="flex items-center gap-1 text-gray-800 transition-colors hover:text-black"
                 >
                   {nav.name}
                 </Link>

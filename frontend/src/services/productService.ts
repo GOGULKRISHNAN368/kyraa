@@ -84,9 +84,10 @@ export function normalizeProduct(doc: any): Product {
 
   const selling = Number(doc.price || doc.pricing?.sellingPrice || 0);
   const original = Number(doc.originalPrice || doc.pricing?.originalPrice || selling);
-  const discount =
-    Number(doc.discountPercent || doc.pricing?.discountPercentage) ||
-    (original > selling ? Math.round(((original - selling) / original) * 100) : 0);
+  const storedDiscount = doc.discountPercent ?? doc.pricing?.discountPercentage;
+  const discount = storedDiscount !== undefined && storedDiscount !== null && storedDiscount !== ''
+    ? Math.max(0, Number(storedDiscount) || 0)
+    : (original > selling ? Math.round(((original - selling) / original) * 100) : 0);
 
   return {
     id: doc.productId || doc.id || doc._id,
@@ -101,6 +102,9 @@ export function normalizeProduct(doc: any): Product {
     description: doc.productStory?.description || doc.description || '',
     price: selling,
     originalPrice: original,
+    shippingAmount: doc.shippingAmount !== undefined && doc.shippingAmount !== null && Number.isFinite(Number(doc.shippingAmount))
+      ? Math.max(0, Number(doc.shippingAmount))
+      : 0,
     discountPercent: discount,
     rating: Number(doc.rating ?? 0),
     reviewsCount: Number(doc.reviewsCount ?? 0),

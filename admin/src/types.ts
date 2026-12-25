@@ -107,6 +107,7 @@ export interface AdminProduct {
   description?: string;
   price: number;
   originalPrice: number;
+  shippingAmount?: number;
   discount?: string;
   discountPercent?: number;
   pricing?: AdminProductPricing;

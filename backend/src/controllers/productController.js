@@ -544,6 +544,10 @@ exports.createProduct = async (req, res, next) => {
 
     data.price = sellingPrice;
     data.originalPrice = originalPrice;
+    data.shippingAmount = data.shippingAmount === undefined ? 0 : Number(data.shippingAmount);
+    if (!Number.isFinite(data.shippingAmount) || data.shippingAmount < 0) {
+      return res.status(400).json({ success: false, error: 'Shipping amount must be zero or a positive number.' });
+    }
     if (data.sizeStock !== undefined) data.sizeStock = validateSizeStock(data.sizes || [], data.sizeStock);
     else data.sizeStock = (data.sizes || []).map((size) => ({ size, stock: Number(data.stock || 0) }));
     data.stock = data.sizeStock.reduce((sum, entry) => sum + entry.stock, 0);
@@ -667,6 +671,12 @@ exports.updateProduct = async (req, res, next) => {
     ].filter((url) => typeof url === 'string' && url.startsWith('/uploads/'));
 
     // Pricing validation if provided
+    if (data.shippingAmount !== undefined) {
+      data.shippingAmount = Number(data.shippingAmount);
+      if (!Number.isFinite(data.shippingAmount) || data.shippingAmount < 0) {
+        return res.status(400).json({ success: false, error: 'Shipping amount must be zero or a positive number.' });
+      }
+    }
     if (data.price !== undefined || data.originalPrice !== undefined) {
       const sellingPrice = Number(data.price !== undefined ? data.price : product.price);
       const originalPrice = Number(data.originalPrice !== undefined ? data.originalPrice : product.originalPrice);

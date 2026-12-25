@@ -23,6 +23,7 @@ export interface Product {
   subtitle: string;
   price: number;
   originalPrice: number;
+  shippingAmount?: number;
   discountPercent: number;
   rating: number;
   reviewsCount: number;

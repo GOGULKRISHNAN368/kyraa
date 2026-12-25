@@ -136,6 +136,11 @@ const ProductSchema = new mongoose.Schema(
       required: true,
       min: 0
     },
+    shippingAmount: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     discount: {
       type: String,
       default: ''

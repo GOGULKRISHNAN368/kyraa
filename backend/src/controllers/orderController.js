@@ -57,12 +57,13 @@ exports.createOrder = async (req, res, next) => {
         color: color.name,
         quantity: bagItem.quantity,
         unitPrice,
+        shippingAmount: Number(product.shippingAmount ?? 0),
         lineTotal: unitPrice * bagItem.quantity
       });
     }
 
     const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-    const basePrice = getPriceSummary(subtotal, '');
+    const basePrice = getPriceSummary(subtotal, '', items);
     const couponResult = req.body.couponCode ? await validateCoupon(req.body.couponCode, items, subtotal) : { couponCode: '', discount: 0 };
     const priceSummary = { ...basePrice, discount: couponResult.discount, couponCode: couponResult.couponCode, total: Math.max(0, basePrice.subtotal + basePrice.shipping - couponResult.discount) };
     const estimatedDelivery = new Date();

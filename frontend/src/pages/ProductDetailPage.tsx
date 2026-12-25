@@ -251,7 +251,6 @@ export const ProductDetailPage: React.FC = () => {
       <HeaderMobile />
 
       <main className="flex-1 pb-16 sm:pb-24">
-        
         {/* ================= 2. BREADCRUMBS ================= */}
         <div className="border-b border-gray-100 bg-[#FAF8F5]">
           <div className="wrapperContainer py-3">
@@ -439,16 +438,19 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="text-2xl sm:text-3xl font-bold text-gray-950 font-sans tracking-tight">
                     ₹{product.price.toLocaleString('en-IN')}
                   </span>
-                  <span className="text-sm text-gray-400 line-through font-light">
+                  {product.discountPercent > 0 && <span className="text-sm text-gray-400 line-through font-light">
                     ₹{product.originalPrice.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-xs">
+                  </span>}
+                  {product.discountPercent > 0 && <span className="text-xs font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-xs">
                     {product.discountPercent}% OFF
-                  </span>
+                  </span>}
                 </div>
                 <p className="text-[11px] text-gray-500 font-light mt-1.5 flex items-center gap-1">
                   <Info className="w-3 h-3 text-gray-400" />
                   <span>Price inclusive of all luxury couture taxes & customs duties.</span>
+                </p>
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Shipping: ₹{Number(product.shippingAmount ?? 0).toLocaleString('en-IN')} per item · Complimentary on orders above ₹5,000
                 </p>
               </div>
 
@@ -808,12 +810,12 @@ export const ProductDetailPage: React.FC = () => {
                         <span className="text-xs sm:text-sm font-semibold text-gray-950">
                           ₹{rel.price.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-[10px] text-gray-400 line-through">
+                        {rel.discountPercent > 0 && <span className="text-[10px] text-gray-400 line-through">
                           ₹{rel.originalPrice.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[10px] font-semibold text-emerald-700">
+                        </span>}
+                        {rel.discountPercent > 0 && <span className="text-[10px] font-semibold text-emerald-700">
                           {rel.discountPercent}% off
-                        </span>
+                        </span>}
                       </div>
                     </div>
                   </Link>

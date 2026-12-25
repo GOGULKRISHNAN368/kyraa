@@ -59,7 +59,8 @@ const serializeBag = async (userId, couponCode = '') => {
   });
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const base = getPriceSummary(subtotal, '');
+  const shippingItems = items.map((item) => ({ shippingAmount: item.product.shippingAmount, quantity: item.quantity }));
+  const base = getPriceSummary(subtotal, '', shippingItems);
   const coupon = couponCode ? await validateCoupon(couponCode, items.map((item) => ({ productId: item.productId, unitPrice: item.product.price, quantity: item.quantity })), subtotal) : { couponCode: '', discount: 0 };
   return { items, ...base, discount: coupon.discount, couponCode: coupon.couponCode, total: Math.max(0, base.subtotal + base.shipping - coupon.discount) };
 };
@@ -93,10 +94,10 @@ exports.quoteBag = async (req, res, next) => {
       }
       quantities.set(key, totalQuantity);
       subtotal += Number(product.price) * quantity;
-      pricedItems.push({ productId: product.productId, unitPrice: Number(product.price), quantity });
+      pricedItems.push({ productId: product.productId, unitPrice: Number(product.price), shippingAmount: Number(product.shippingAmount ?? 0), quantity });
     }
 
-    const base = getPriceSummary(subtotal, '');
+    const base = getPriceSummary(subtotal, '', pricedItems);
     const coupon = req.body.couponCode ? await validateCoupon(req.body.couponCode, pricedItems, subtotal) : { couponCode: '', discount: 0 };
     res.status(200).json({ success: true, data: { ...base, discount: coupon.discount, couponCode: coupon.couponCode, total: Math.max(0, base.subtotal + base.shipping - coupon.discount) } });
   } catch (error) {

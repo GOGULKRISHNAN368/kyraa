@@ -271,7 +271,8 @@ exports.createPayment = async (req, res, next) => {
     if (order.couponCode) {
       const subtotal = order.items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
       const coupon = await validateCoupon(order.couponCode, order.items, subtotal);
-      const base = getPriceSummary(subtotal, '');
+      const base = getPriceSummary(subtotal, '', order.items);
+      order.shipping = base.shipping;
       order.discount = coupon.discount;
       order.discountAmount = coupon.discount;
       order.total = Math.max(0, base.subtotal + base.shipping - coupon.discount);
