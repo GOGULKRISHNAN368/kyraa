@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "check:auth": "node scripts/auth-modal-check.mjs",
     "check:categories": "node scripts/categories-layout-check.mjs",
+    "check:mobile-layout": "node scripts/mobile-layout-check.mjs",
     "check:quickview": "node scripts/quickview-check.mjs"
   },
   "devDependencies": {

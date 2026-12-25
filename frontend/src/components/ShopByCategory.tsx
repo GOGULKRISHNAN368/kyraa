@@ -8,7 +8,7 @@ export const ShopByCategory: React.FC = () => {
   const { categories, loading } = useHomepageCatalog();
 
   return (
-    <section className="shop-category-section py-8 lg:py-14 bg-white" aria-labelledby="shop-category-heading">
+    <section className="shop-category-section mobile-home-section py-8 lg:py-14 bg-white" aria-labelledby="shop-category-heading">
       <div className="shop-category-container">
         <div className="text-center mb-6 lg:mb-8 xl:mb-10">
           <h2 id="shop-category-heading" className="font-serif text-2xl lg:text-3xl xl:text-4xl text-[#1a1a1a] font-normal tracking-wide">

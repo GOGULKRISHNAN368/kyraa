@@ -22,7 +22,7 @@ export const FeaturedProducts: React.FC = () => {
 
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16 bg-white relative overflow-hidden scroll-mt-28" id="featured-designs">
+    <section className="mobile-home-section featured-designs-section py-8 sm:py-12 lg:py-16 bg-white relative overflow-hidden scroll-mt-28" id="featured-designs">
       <div className="wrapperContainer">
         
         {/* ================= 1. CENTERED SECTION HEADING ================= */}
@@ -46,7 +46,7 @@ export const FeaturedProducts: React.FC = () => {
 
         {/* ================= 2. SAME DESIGN ON MOBILE & DESKTOP (UNIFIED LUXURY CARDS) ================= */}
         {/* 2 columns on mobile, 3 on tablet, 4 on desktop */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+        <div className="store-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {items.slice(0, 8).map((product, idx) => {
             return (
               <Link

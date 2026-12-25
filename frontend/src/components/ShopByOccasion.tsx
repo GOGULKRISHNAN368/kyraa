@@ -55,7 +55,7 @@ export const ShopByOccasion: React.FC = () => {
   };
 
   return (
-    <section className="py-7 sm:py-10 lg:py-14 bg-white relative overflow-hidden" id="shop-by-occasion">
+    <section className="mobile-home-section py-7 sm:py-10 lg:py-14 bg-white relative overflow-hidden" id="shop-by-occasion">
       <div className="wrapperContainer">
         <div className="mb-4 sm:mb-6">
           <h2 className="font-serif text-2xl sm:text-3xl text-gray-900 tracking-wide">Shop By Occasion</h2>

@@ -88,7 +88,7 @@ export const BestSellers: React.FC = () => {
   };
 
   return (
-    <section className="py-10 sm:py-14 lg:py-20 bg-white relative scroll-mt-24" id="best-sellers">
+    <section className="mobile-home-section py-10 sm:py-14 lg:py-20 bg-white relative scroll-mt-24" id="best-sellers">
       <div className="wrapperContainer">
         
         {/* ================= 1. SECTION HEADER ================= */}

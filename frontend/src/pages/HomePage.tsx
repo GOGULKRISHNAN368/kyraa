@@ -35,7 +35,7 @@ export const HomePage: React.FC = () => {
         <ShopByCategory />
 
         {/* 7. New Arrivals (Interactive Touch/Hover Model to Dress Swap) */}
-        <div className="cv-auto home-new-arrivals" style={{ containIntrinsicSize: 'auto 560px' }}>
+        <div className="cv-auto" style={{ containIntrinsicSize: 'auto 560px' }}>
           <NewArrivals />
         </div>
 
