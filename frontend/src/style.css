@@ -131,8 +131,7 @@
 .kyraa-auth-google-shell:hover{box-shadow:0 0 0 2px rgba(94,22,40,.07)}
 .kyraa-auth-google-label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;border:0;background:transparent;color:#181416;font:600 14px 'Jost','Be Vietnam Pro',Arial,sans-serif;cursor:pointer}
 .kyraa-google-glyph{width:19px;height:19px;flex:0 0 19px}
-.kyraa-auth-google-gis{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;height:100%;opacity:1;pointer-events:auto;touch-action:manipulation}
-.kyraa-auth-google-gis iframe{width:100%!important;height:100%!important}
+.kyraa-auth-google-gis{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;height:100%;opacity:.01;pointer-events:auto;touch-action:manipulation}
 .kyraa-auth-google-message{margin:0;color:#a51e32;font-size:12px;line-height:1.35;text-align:center}
 .kyraa-auth-google-message:empty{display:none}
 .kyraa-auth-google-message.has-message{padding:8px 10px;border:1px solid #f2c7cc;border-radius:12px;background:#fff6f6}
