@@ -21,7 +21,8 @@ export function useTouchAutoSlide<T extends HTMLElement>(
   enabled = true,
   seamlessLoop = false,
   direction: 'forward' | 'reverse' = 'forward',
-  smoothManualSettle = false
+  smoothManualSettle = false,
+  maxManualSteps = Number.POSITIVE_INFINITY
 ) {
   const touchLayout = useTouchLayout();
 
@@ -36,6 +37,7 @@ export function useTouchAutoSlide<T extends HTMLElement>(
     let disposed = false;
     let pauseUntil = 0;
     let manuallyInteracting = false;
+    let manualStartStep = 0;
     const loopLength = seamlessLoop
       ? (track.children[itemCount] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft
       : 0;
@@ -90,12 +92,17 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       window.clearTimeout(timer);
       window.cancelAnimationFrame(frame);
       window.clearTimeout(normalizeTimer);
+      const step = firstStep();
+      if (seamlessLoop && step > 0) manualStartStep = Math.round((track.scrollLeft - loopStart) / step);
     };
     const settleManualPosition = () => {
       manuallyInteracting = false;
       const step = firstStep();
       if (seamlessLoop && step > 0) {
-        const nearestStep = Math.round((track.scrollLeft - loopStart) / step);
+        let nearestStep = Math.round((track.scrollLeft - loopStart) / step);
+        if (Number.isFinite(maxManualSteps)) {
+          nearestStep = Math.max(manualStartStep - maxManualSteps, Math.min(manualStartStep + maxManualSteps, nearestStep));
+        }
         const target = loopStart + nearestStep * step;
         if (smoothManualSettle) {
           const start = track.scrollLeft;
@@ -136,7 +143,7 @@ export function useTouchAutoSlide<T extends HTMLElement>(
     const resume = () => {
       pauseUntil = performance.now() + 3000;
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settleManualPosition, seamlessLoop ? 450 : 120);
+      settleTimer = window.setTimeout(settleManualPosition, smoothManualSettle ? 180 : seamlessLoop ? 450 : 120);
     };
 
     schedule();
@@ -155,7 +162,7 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       track.removeEventListener('pointercancel', resume);
       track.removeEventListener('scroll', trackManualScroll);
     };
-  }, [direction, enabled, itemCount, onAdvance, seamlessLoop, smoothManualSettle, touchLayout, trackRef]);
+  }, [direction, enabled, itemCount, maxManualSteps, onAdvance, seamlessLoop, smoothManualSettle, touchLayout, trackRef]);
 
   return touchLayout;
 }

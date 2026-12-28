@@ -25,7 +25,7 @@ export const NewArrivals: React.FC = () => {
   }));
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
-  const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true, 'forward', true);
+  const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true, 'forward', true, 1);
   const displayItems = touchLayout ? [...items, ...items, ...items] : items;
   const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -52,8 +52,11 @@ export const NewArrivals: React.FC = () => {
 
       if (touchLayout && !mobileTouchCoverflow) {
         card.style.transform = 'none';
+        card.style.opacity = '';
         return;
       }
+
+      if (!mobileTouchCoverflow) card.style.opacity = '';
 
       // Don't override tilt if actively hovered by cursor on desktop
       if (hoveredCardId === displayItems[idx]?.id) {
@@ -72,6 +75,7 @@ export const NewArrivals: React.FC = () => {
       const scale = 1 - Math.min(1, Math.abs(clampedOffset)) * 0.06; // 0.94 to 1.0
 
       card.style.transform = `perspective(1000px) rotateY(${rotateY.toFixed(2)}deg) translateZ(${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      if (mobileTouchCoverflow) card.style.opacity = Math.max(0, 1 - Math.min(1, Math.abs(clampedOffset))).toFixed(3);
     });
 
     const { scrollLeft, scrollWidth, clientWidth } = container;

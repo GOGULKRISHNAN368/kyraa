@@ -242,11 +242,11 @@
  .shop-category-section .shop-category-card>span{position:relative;z-index:1;display:block;overflow:visible}
  .home-new-arrivals{margin-top:0}
  .home-new-arrivals>section{padding-top:1rem}
- .mobile-new-arrivals-track{gap:12px!important;scroll-snap-type:none!important;scroll-padding-inline:0!important;scroll-behavior:auto!important}
- .mobile-new-arrivals-track>.mobile-touch-product-slide{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:none!important;transform-origin:center center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform 120ms ease-out!important}
+ .mobile-new-arrivals-track{box-sizing:border-box;gap:0!important;padding-inline:calc(14% - 4px)!important;scroll-snap-type:none!important;scroll-padding-inline:0!important;scroll-behavior:auto!important}
+ .mobile-new-arrivals-track>.mobile-touch-product-slide{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:none!important;transform-origin:center center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform 120ms ease-out,opacity 160ms ease-out!important}
  .mobile-new-arrivals-track .touch-product-gallery{touch-action:pan-y!important}
  .mobile-new-arrivals-track .mobile-new-arrival-card-image,
- .mobile-new-arrivals-track .mobile-new-arrival-card-details{width:72%;max-width:100%;margin-left:auto;margin-right:auto}
+ .mobile-new-arrivals-track .mobile-new-arrival-card-details{width:calc(100% - 8px);max-width:100%;margin-left:auto;margin-right:auto}
  .mobile-new-arrivals-track .mobile-new-arrival-card-image{height:auto;aspect-ratio:4/5}
  .mobile-new-arrivals-track .mobile-new-arrival-card-image img{object-fit:cover!important;object-position:center top!important}
  .mobile-new-arrivals-track .touch-product-gallery,.mobile-new-arrivals-track .touch-product-gallery-slide{background:#f5f2ef}
