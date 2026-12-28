@@ -25,7 +25,7 @@ export const NewArrivals: React.FC = () => {
   }));
   const [revealedCards, setRevealedCards] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
-  const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true);
+  const touchLayout = useTouchAutoSlide(scrollRef, items.length, undefined, items.length > 1, true, 'forward', true);
   const displayItems = touchLayout ? [...items, ...items, ...items] : items;
   const revealCardDress = useCallback((id: string) => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
