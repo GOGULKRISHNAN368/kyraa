@@ -12,6 +12,10 @@ export const FeaturedProducts: React.FC = () => {
   const { products, categories, featuredProducts } = useHomepageCatalog();
   const catalogFeatured = interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
   const items = [...new Map([...featuredProducts, ...catalogFeatured].map((product) => [product.id, product])).values()].slice(0, 8);
+  const threePieceKurtiCategory = categories.find((category) =>
+    [category.name, category.title].some((label) => (label || '').toLowerCase().replace(/[^a-z0-9]/g, '') === '3piecekurtiset')
+  );
+  const viewAllPath = `/collection/women/${threePieceKurtiCategory?.slug || '3piece-kurti-set'}`;
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const touchLayout = useTouchLayout();
 
@@ -132,7 +136,7 @@ export const FeaturedProducts: React.FC = () => {
         {/* ================= 3. "VIEW ALL PRODUCTS" AT BOTTOM OF SECTION ================= */}
         <div className="mt-8 sm:mt-12 text-center">
           <Link
-            to="/collection/women/kurtas-sets"
+            to={viewAllPath}
             className="inline-flex items-center gap-2 px-8 py-3 rounded-full border border-gray-900 bg-white hover:bg-black text-gray-900 hover:text-white transition-all duration-300 text-xs font-semibold uppercase tracking-widest shadow-xs hover:shadow-md cursor-pointer group"
           >
             <span>View All Products</span>
