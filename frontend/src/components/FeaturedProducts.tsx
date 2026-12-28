@@ -10,7 +10,8 @@ import { productPagePath } from '../utils/productRoute';
 
 export const FeaturedProducts: React.FC = () => {
   const { products, categories, featuredProducts } = useHomepageCatalog();
-  const items = featuredProducts.length ? featuredProducts.slice(0, 8) : interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
+  const catalogFeatured = interleaveProductsByCategory(products, categories, 8, (product) => Boolean(product.collections?.isFeatured || product.collections?.isBestSeller || ['BESTSELLER', 'TRENDING'].includes(product.tag?.toUpperCase() || '')));
+  const items = [...new Map([...featuredProducts, ...catalogFeatured].map((product) => [product.id, product])).values()].slice(0, 8);
   const [revealedHover, setRevealedHover] = useState<Record<string, boolean>>({});
   const touchLayout = useTouchLayout();
 

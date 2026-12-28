@@ -45,11 +45,12 @@ export const NewArrivals: React.FC = () => {
     const container = scrollRef.current;
     const containerRect = container.getBoundingClientRect();
     const containerCenter = containerRect.left + containerRect.width / 2;
+    const mobileTouchCoverflow = touchLayout && window.matchMedia('(max-width: 767px)').matches;
 
     cardRefs.current.forEach((card, idx) => {
       if (!card) return;
 
-      if (touchLayout) {
+      if (touchLayout && !mobileTouchCoverflow) {
         card.style.transform = 'none';
         return;
       }
