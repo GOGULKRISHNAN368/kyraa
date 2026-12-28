@@ -99,7 +99,12 @@ export function useTouchAutoSlide<T extends HTMLElement>(
       manuallyInteracting = false;
       const step = firstStep();
       if (seamlessLoop && step > 0) {
-        let nearestStep = Math.round((track.scrollLeft - loopStart) / step);
+        const currentRelativeStep = (track.scrollLeft - loopStart) / step;
+        const dragDistance = track.scrollLeft - (loopStart + manualStartStep * step);
+        const minimumDirectionalSwipe = Math.max(24, step * 0.1);
+        let nearestStep = Math.abs(dragDistance) >= minimumDirectionalSwipe
+          ? manualStartStep + Math.sign(dragDistance)
+          : Math.round(currentRelativeStep);
         if (Number.isFinite(maxManualSteps)) {
           nearestStep = Math.max(manualStartStep - maxManualSteps, Math.min(manualStartStep + maxManualSteps, nearestStep));
         }
@@ -107,7 +112,7 @@ export function useTouchAutoSlide<T extends HTMLElement>(
         if (smoothManualSettle) {
           const start = track.scrollLeft;
           const startedAt = performance.now();
-          const duration = 460;
+          const duration = 600;
           const settle = (now: number) => {
             if (disposed) return;
             const progress = Math.min(1, (now - startedAt) / duration);
@@ -138,12 +143,12 @@ export function useTouchAutoSlide<T extends HTMLElement>(
     const trackManualScroll = () => {
       if (!manuallyInteracting) return;
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settleManualPosition, 180);
+      settleTimer = window.setTimeout(settleManualPosition, smoothManualSettle ? 260 : 180);
     };
     const resume = () => {
       pauseUntil = performance.now() + 3000;
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settleManualPosition, smoothManualSettle ? 180 : seamlessLoop ? 450 : 120);
+      settleTimer = window.setTimeout(settleManualPosition, smoothManualSettle ? 260 : seamlessLoop ? 450 : 120);
     };
 
     schedule();

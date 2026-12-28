@@ -31,6 +31,8 @@ export const NewArrivals: React.FC = () => {
     setRevealedCards((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const lastMobileScrollLeftRef = useRef<number | null>(null);
+  const lastMobileScrollAtRef = useRef(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const isAnimatingRef = useRef(false);
@@ -46,6 +48,13 @@ export const NewArrivals: React.FC = () => {
     const containerRect = container.getBoundingClientRect();
     const containerCenter = containerRect.left + containerRect.width / 2;
     const mobileTouchCoverflow = touchLayout && window.matchMedia('(max-width: 767px)').matches;
+    if (mobileTouchCoverflow) {
+      if (lastMobileScrollLeftRef.current !== null && Math.abs(container.scrollLeft - lastMobileScrollLeftRef.current) > 0.1) {
+        lastMobileScrollAtRef.current = performance.now();
+      }
+      lastMobileScrollLeftRef.current = container.scrollLeft;
+    }
+    const mobileTrackMoving = mobileTouchCoverflow && performance.now() - lastMobileScrollAtRef.current < 180;
 
     cardRefs.current.forEach((card, idx) => {
       if (!card) return;
@@ -53,6 +62,7 @@ export const NewArrivals: React.FC = () => {
       if (touchLayout && !mobileTouchCoverflow) {
         card.style.transform = 'none';
         card.style.opacity = '';
+        card.style.transition = '';
         return;
       }
 
@@ -75,7 +85,18 @@ export const NewArrivals: React.FC = () => {
       const scale = 1 - Math.min(1, Math.abs(clampedOffset)) * 0.06; // 0.94 to 1.0
 
       card.style.transform = `perspective(1000px) rotateY(${rotateY.toFixed(2)}deg) translateZ(${translateZ.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      if (mobileTouchCoverflow) card.style.opacity = Math.max(0, 1 - Math.min(1, Math.abs(clampedOffset))).toFixed(3);
+      if (mobileTouchCoverflow) {
+        // Follow each scroll frame directly, then ease into place after motion stops.
+        card.style.transition = mobileTrackMoving
+          ? 'transform 0ms linear, opacity 240ms ease-out'
+          : 'transform 420ms cubic-bezier(.22,.61,.36,1), opacity 240ms ease-out';
+        const distanceFromCenter = Math.abs(offset);
+        card.style.opacity = distanceFromCenter <= 0.68
+          ? '1'
+          : Math.max(0, Math.min(1, (0.92 - distanceFromCenter) / 0.24)).toFixed(3);
+      } else {
+        card.style.transition = '';
+      }
     });
 
     const { scrollLeft, scrollWidth, clientWidth } = container;
@@ -91,11 +112,21 @@ export const NewArrivals: React.FC = () => {
     update3DTransforms();
     const current = scrollRef.current;
     if (current) {
-      current.addEventListener('scroll', update3DTransforms, { passive: true });
+      let mobileIdleTimer: number | null = null;
+      const handleScroll = () => {
+        update3DTransforms();
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          if (mobileIdleTimer !== null) window.clearTimeout(mobileIdleTimer);
+          mobileIdleTimer = window.setTimeout(update3DTransforms, 200);
+        }
+      };
+
+      current.addEventListener('scroll', handleScroll, { passive: true });
       window.addEventListener('resize', update3DTransforms);
       return () => {
-        current.removeEventListener('scroll', update3DTransforms);
+        current.removeEventListener('scroll', handleScroll);
         window.removeEventListener('resize', update3DTransforms);
+        if (mobileIdleTimer !== null) window.clearTimeout(mobileIdleTimer);
       };
     }
   }, [update3DTransforms]);
