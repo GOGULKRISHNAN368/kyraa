@@ -34,13 +34,51 @@ async function storeImage(file, folder, maxDimension = 0) {
 async function streamImage(req, res, next) {
   try {
     const filename = `${req.params.folder}/${req.params.filename}`;
-    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return next();
-    const gridfs = bucket();
-    const file = await gridfs.find({ filename }).sort({ uploadDate: -1 }).limit(1).next();
-    if (!file) return next();
-    res.set('Content-Type', file.contentType || 'application/octet-stream');
+    const allowedWidths = new Set([240, 360, 480, 720, 1080, 1440]);
+    const width = req.query.w === undefined ? null : Number(req.query.w);
+    if (width !== null && !allowedWidths.has(width)) return res.status(400).json({ success: false, error: 'Unsupported image width.' });
+
+    let file = null;
+    let gridfs = null;
+    if (mongoose.connection.readyState === 1 && mongoose.connection.db) {
+      gridfs = bucket();
+      file = await gridfs.find({ filename }).sort({ uploadDate: -1 }).limit(1).next();
+    }
+
+    if (width === null) {
+      if (!file || !gridfs) return next();
+      res.set('Content-Type', file.contentType || 'application/octet-stream');
+      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      if (file.md5) res.set('ETag', `\"${file.md5}\"`);
+      return gridfs.openDownloadStream(file._id).on('error', next).pipe(res);
+    }
+
+    let source;
+    if (file && gridfs) {
+      const chunks = [];
+      await new Promise((resolve, reject) => {
+        const stream = gridfs.openDownloadStream(file._id);
+        stream.on('data', (chunk) => chunks.push(chunk));
+        stream.once('error', reject);
+        stream.once('end', resolve);
+      });
+      source = Buffer.concat(chunks);
+    } else {
+      const root = path.resolve(process.env.UPLOADS_DIR || path.resolve(__dirname, '../../uploads'));
+      const localPath = path.resolve(root, req.params.folder, req.params.filename);
+      if (localPath !== root && !localPath.startsWith(`${root}${path.sep}`)) return res.sendStatus(404);
+      try { source = await fs.readFile(localPath); }
+      catch (error) { if (error.code === 'ENOENT') return next(); throw error; }
+    }
+
+    const output = await sharp(source, { limitInputPixels: 40000000 }).rotate()
+      .resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+    const etag = `\"${crypto.createHash('sha256').update(output).digest('hex')}\"`;
+    res.set('Content-Type', 'image/webp');
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
-    return gridfs.openDownloadStream(file._id).on('error', next).pipe(res);
+    res.set('ETag', etag);
+    if (req.get('if-none-match') === etag) return res.status(304).end();
+    return res.status(200).send(output);
   } catch (error) { return next(error); }
 }
 

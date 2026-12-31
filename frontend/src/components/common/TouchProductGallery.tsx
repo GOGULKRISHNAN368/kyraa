@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { fallbackBrokenImage, resolveImage } from '../../utils/resolveImage';
+import { fallbackBrokenImage, imageSizes, imageSrcSet, resolveImage } from '../../utils/resolveImage';
 
 interface TouchProductGalleryProps {
   images: string[];
@@ -84,7 +84,7 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
       <div className="touch-product-gallery-track">
         {displayImages.map((image, index) => (
           <div className="touch-product-gallery-slide" key={`${image}-${index}`}>
-            <img data-active={index === activeIndex} style={{ transitionDuration: `${fadeMs}ms` }} src={resolveImage(image, 600)} onError={fallbackBrokenImage} alt={index === 0 ? alt : `${alt} gallery image ${index + 1}`} loading={index === 0 && eager ? 'eager' : 'lazy'} fetchPriority={index === 0 && eager && priority ? 'high' : 'low'} decoding="async" />
+            <img data-active={index === activeIndex} style={{ transitionDuration: `${fadeMs}ms` }} src={resolveImage(image, 600)} srcSet={imageSrcSet(image)} sizes={imageSizes('100vw', '290px')} width={600} height={750} onError={fallbackBrokenImage} alt={index === 0 ? alt : `${alt} gallery image ${index + 1}`} loading={index === 0 && eager ? 'eager' : 'lazy'} fetchPriority={index === 0 && eager && priority ? 'high' : 'low'} decoding="async" />
           </div>
         ))}
       </div>

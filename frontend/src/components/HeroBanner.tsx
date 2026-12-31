@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { API_BASE_URL } from '../services/apiConfig';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
+import { fallbackBrokenImage, imageSizes, imageSrcSet, resolveImage } from '../utils/resolveImage';
 import './HeroBanner.css';
 
 const getActiveCategoryPath = (categories: ReturnType<typeof useHomepageCatalog>['categories']) => {
@@ -89,11 +89,16 @@ export const HeroBanner: React.FC = () => {
               {hasSeparateDesktopSource && (
                 <source
                   media="(min-width: 640px)"
-                  srcSet={desktopSrc}
+                  srcSet={imageSrcSet(desktopRawUrl) || desktopSrc}
+                  sizes="100vw"
                 />
               )}
               <img
                 src={mobileSrc || desktopSrc}
+                srcSet={imageSrcSet(mobileRawUrl || desktopRawUrl)}
+                sizes={imageSizes('100vw', '100vw')}
+                width={1080}
+                height={1350}
                 alt={current.title || current.name || 'Kyraa Fashions Banner'}
                 onError={fallbackBrokenImage}
                 className="mobile-hero-image block w-full object-cover aspect-[4/5] sm:aspect-[2.95/1] sm:max-h-[500px]"

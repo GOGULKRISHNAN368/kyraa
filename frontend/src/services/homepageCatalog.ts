@@ -15,7 +15,8 @@ export interface HomepageCatalog {
 }
 
 const EMPTY_CATALOG: HomepageCatalog = { products: [], categories: [], occasionImages: {}, banners: [], featuredProducts: [], diaries: [], loading: true };
-const STORAGE_KEY = 'kyraa-home-catalog-v1';
+const STORAGE_KEY = 'kyraa-home-catalog-v2';
+const CATALOG_CACHE_MAX_AGE = 30 * 60 * 1000;
 let catalog = EMPTY_CATALOG;
 let requestInFlight: Promise<void> | null = null;
 let refreshTimer: number | null = null;
@@ -28,10 +29,11 @@ const restoreSessionCatalog = () => {
   if (restoredSessionCatalog || typeof window === 'undefined') return;
   restoredSessionCatalog = true;
   try {
-    const stored = window.sessionStorage.getItem(STORAGE_KEY);
+    const stored = window.localStorage.getItem(STORAGE_KEY);
     if (!stored) return;
-    const parsed = JSON.parse(stored) as HomepageCatalog;
-    if (Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
+    const cached = JSON.parse(stored) as { savedAt?: number; catalog?: HomepageCatalog };
+    const parsed = cached.catalog;
+    if (parsed && Date.now() - Number(cached.savedAt || 0) <= CATALOG_CACHE_MAX_AGE && Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
       catalog = { ...EMPTY_CATALOG, ...parsed, loading: false };
     }
   } catch {
@@ -42,7 +44,7 @@ const restoreSessionCatalog = () => {
 const publish = (next: HomepageCatalog) => {
   catalog = next;
   if (!next.loading && typeof window !== 'undefined') {
-    try { window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage is optional */ }
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), catalog: next })); } catch { /* browser storage is optional */ }
   }
   listeners.forEach((listener) => listener());
 };
