@@ -2,10 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useHomepageCatalog } from '../services/homepageCatalog';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
+import { useTouchLayout } from '../hooks/useTouchAutoSlide';
 import './ShopByCategory.css';
 
 export const ShopByCategory: React.FC = () => {
   const { categories, loading } = useHomepageCatalog();
+  const touchLayout = useTouchLayout();
 
   return (
     <section className="shop-category-section py-8 lg:py-14 bg-white" aria-labelledby="shop-category-heading">
@@ -28,7 +30,7 @@ export const ShopByCategory: React.FC = () => {
               return (
                 <Link key={category.slug} to={`/collection/women/${category.slug}`} className="shop-category-card group">
                   <div className="shop-category-image rounded-t-full rounded-b-xs overflow-hidden bg-neutral-100 shadow-xs group-hover:shadow-md transition-all duration-300">
-                    <img src={resolveImage(category.heroImage)} alt={title} onError={fallbackBrokenImage} loading={index < 2 ? 'eager' : 'lazy'} fetchPriority={index < 2 ? 'high' : 'low'} decoding="async" className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500" />
+                    <img src={resolveImage(category.heroImage)} width={480} height={600} alt={title} onError={fallbackBrokenImage} loading={index < (touchLayout ? 3 : 2) ? 'eager' : 'lazy'} fetchPriority={index < (touchLayout ? 3 : 2) ? 'high' : 'low'} decoding="async" className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500" />
                   </div>
                   <span className="mt-3 text-[12px] xl:text-[13px] text-center font-semibold text-gray-800 group-hover:text-[#6B1D2F] transition-colors leading-tight tracking-tight">
                     {title}

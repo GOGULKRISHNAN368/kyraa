@@ -15,15 +15,35 @@ export interface HomepageCatalog {
 }
 
 const EMPTY_CATALOG: HomepageCatalog = { products: [], categories: [], occasionImages: {}, banners: [], featuredProducts: [], diaries: [], loading: true };
+const STORAGE_KEY = 'kyraa-home-catalog-v1';
 let catalog = EMPTY_CATALOG;
 let requestInFlight: Promise<void> | null = null;
 let refreshTimer: number | null = null;
 let retryTimer: number | null = null;
 let initialRetryUsed = false;
+let restoredSessionCatalog = false;
 const listeners = new Set<() => void>();
+
+const restoreSessionCatalog = () => {
+  if (restoredSessionCatalog || typeof window === 'undefined') return;
+  restoredSessionCatalog = true;
+  try {
+    const stored = window.sessionStorage.getItem(STORAGE_KEY);
+    if (!stored) return;
+    const parsed = JSON.parse(stored) as HomepageCatalog;
+    if (Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
+      catalog = { ...EMPTY_CATALOG, ...parsed, loading: false };
+    }
+  } catch {
+    // Ignore an old or incomplete browser cache and load the live catalog.
+  }
+};
 
 const publish = (next: HomepageCatalog) => {
   catalog = next;
+  if (!next.loading && typeof window !== 'undefined') {
+    try { window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* browser storage is optional */ }
+  }
   listeners.forEach((listener) => listener());
 };
 
@@ -31,80 +51,84 @@ export const refreshHomepageCatalog = () => {
   if (requestInFlight) return requestInFlight;
   const loadCatalog = async () => {
     const endpoints = [
-    { key: 'products', url: apiUrl('/products?limit=200') },
-    { key: 'categories', url: apiUrl('/categories?active=true') },
-    { key: 'banners', url: apiUrl('/banners') },
-    { key: 'settings', url: apiUrl('/homepage-settings') },
-    { key: 'featured', url: apiUrl('/products/collections/featured?limit=12') },
-    { key: 'diaries', url: apiUrl('/diaries') }
+      { key: 'products', url: apiUrl('/products?limit=200') },
+      { key: 'categories', url: apiUrl('/categories?active=true') },
+      { key: 'banners', url: apiUrl('/banners') },
+      { key: 'settings', url: apiUrl('/homepage-settings') },
+      { key: 'featured', url: apiUrl('/products/collections/featured?limit=12') },
+      { key: 'diaries', url: apiUrl('/diaries') }
     ] as const;
     type Payload = { success?: boolean; data?: any; httpStatus?: number };
     type RequestFailure = Error & { status?: number };
-    try {
-      const settled = await Promise.allSettled(endpoints.map(async ({ url }) => {
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 12000);
-        let response: Response;
-        try {
-          response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
-        } finally {
-          window.clearTimeout(timeout);
-        }
-        if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
-        try { return { ...(await response.json() as Payload), httpStatus: response.status }; }
-        catch { throw Object.assign(new Error('Invalid JSON response'), { status: response.status }); }
-      }));
-      const payloads: Record<string, Payload | null> = {};
-      settled.forEach((result, index) => {
-    const endpoint = endpoints[index];
-    if (result.status === 'fulfilled' && result.value?.success !== false) payloads[endpoint.key] = result.value;
-    else {
-      const failure = result.status === 'rejected' ? result.reason as RequestFailure : new Error('API response was unsuccessful');
-      console.warn('[Homepage] Request failed', { url: endpoint.url, status: result.status === 'rejected' ? (failure as RequestFailure).status ?? 'network/timeout' : result.value?.httpStatus ?? 'invalid response' });
-      payloads[endpoint.key] = null;
-    }
-      });
+    const payloads: Record<string, Payload | null> = {};
 
-      const productData = Array.isArray(payloads.products?.data) ? payloads.products.data : [];
-      const rawCategories = Array.isArray(payloads.categories?.data) ? payloads.categories.data : [];
-      const allCategories: CategoryMeta[] = rawCategories
-      .map((category: any) => ({
-        slug: category.slug,
-        name: category.name || category.title,
-        title: category.title || category.name,
-        heroImage: category.image?.url || category.heroImage || '',
-        description: category.description || '',
-        displayOrder: Number(category.displayOrder || 0),
-        isActive: true,
-        itemCount: Number(category.productCount ?? category.itemCount ?? 0)
-      }))
-      .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
-      // The public API already returns active categories. Keep empty categories
-      // visible so newly created admin categories appear immediately.
-      const categories = allCategories;
-      const activeCategorySlugs = new Set(allCategories.filter((category) => category.isActive).map((category) => category.slug));
-      const products: Product[] = productData
-      .filter((product: any) => product.status !== 'inactive' && (!payloads.categories || activeCategorySlugs.has(product.category)))
-      .map(normalizeProduct)
-      .sort((a: any, b: any) => {
-        const timeDifference = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-        return timeDifference || a.id.localeCompare(b.id);
-      });
-      const featuredProducts = Array.isArray(payloads.featured?.data) ? payloads.featured.data.map(normalizeProduct) : [];
+    const buildCatalog = (previous: HomepageCatalog): HomepageCatalog => {
+      const rawCategories = Array.isArray(payloads.categories?.data) ? payloads.categories.data : null;
+      const categories: CategoryMeta[] = rawCategories
+        ? rawCategories.map((category: any) => ({
+            slug: category.slug,
+            name: category.name || category.title,
+            title: category.title || category.name,
+            heroImage: category.image?.url || category.heroImage || '',
+            description: category.description || '',
+            displayOrder: Number(category.displayOrder || 0),
+            isActive: true,
+            itemCount: Number(category.productCount ?? category.itemCount ?? 0)
+          })).sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))
+        : previous.categories;
+      const categorySlugs = new Set(categories.filter((category) => category.isActive).map((category) => category.slug));
+      const rawProducts = Array.isArray(payloads.products?.data) ? payloads.products.data : null;
+      const products: Product[] = rawProducts
+        ? rawProducts
+            .filter((product: any) => product.status !== 'inactive' && (!payloads.categories || categorySlugs.has(product.category)))
+            .map(normalizeProduct)
+            .sort((a: any, b: any) => {
+              const timeDifference = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+              return timeDifference || a.id.localeCompare(b.id);
+            })
+        : previous.products;
       const settingsData = payloads.settings?.data;
-      const nextCatalog: HomepageCatalog = {
-    products,
-    categories,
-    occasionImages: settingsData?.occasionImages || {},
-    banners: Array.isArray(payloads.banners?.data) ? payloads.banners.data : [],
-    featuredProducts,
-    diaries: Array.isArray(payloads.diaries?.data) ? payloads.diaries.data : [],
-    loading: false
-  };
+
+      return {
+        products,
+        categories,
+        occasionImages: payloads.settings ? settingsData?.occasionImages || {} : previous.occasionImages,
+        banners: payloads.banners && Array.isArray(payloads.banners.data) ? payloads.banners.data : previous.banners,
+        featuredProducts: payloads.featured && Array.isArray(payloads.featured.data) ? payloads.featured.data.map(normalizeProduct) : previous.featuredProducts,
+        diaries: payloads.diaries && Array.isArray(payloads.diaries.data) ? payloads.diaries.data : previous.diaries,
+        loading: payloads.categories ? false : previous.loading
+      };
+    };
+
+    try {
+      await Promise.allSettled(endpoints.map(async ({ key, url }) => {
+        try {
+          const controller = new AbortController();
+          const timeout = window.setTimeout(() => controller.abort(), 12000);
+          let response: Response;
+          try {
+            response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+          } finally {
+            window.clearTimeout(timeout);
+          }
+          if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+          let payload: Payload;
+          try { payload = { ...(await response.json() as Payload), httpStatus: response.status }; }
+          catch { throw Object.assign(new Error('Invalid JSON response'), { status: response.status }); }
+          if (payload.success === false) throw Object.assign(new Error('API response was unsuccessful'), { status: response.status });
+          payloads[key] = payload;
+          publish(buildCatalog(catalog));
+        } catch (error) {
+          const failure = error as RequestFailure;
+          console.warn('[Homepage] Request failed', { url: url.toString(), status: failure.status ?? (failure.name === 'AbortError' ? 'timeout' : 'network') });
+          payloads[key] = null;
+        }
+      }));
+
       const primaryFailed = !payloads.products || !payloads.categories;
       if (primaryFailed && !initialRetryUsed && typeof window !== 'undefined') {
         initialRetryUsed = true;
-        publish({ ...nextCatalog, loading: true });
+        if (catalog.loading) publish(catalog);
         retryTimer = window.setTimeout(() => {
           retryTimer = null;
           void refreshHomepageCatalog();
@@ -112,7 +136,7 @@ export const refreshHomepageCatalog = () => {
         return;
       }
       if (!primaryFailed) initialRetryUsed = false;
-      publish(nextCatalog);
+      publish(buildCatalog(catalog));
     } finally {
       requestInFlight = null;
     }
@@ -143,9 +167,14 @@ const subscribe = (listener: () => void) => {
 const refreshOnFocus = () => { void refreshHomepageCatalog(); };
 const refreshOnVisibilityChange = () => { if (document.visibilityState === 'visible') void refreshHomepageCatalog(); };
 
+export const warmHomepageCatalog = () => {
+  restoreSessionCatalog();
+  void refreshHomepageCatalog();
+};
+
 export const useHomepageCatalog = () => {
   const location = useLocation();
-  const snapshot = useSyncExternalStore(subscribe, () => catalog, () => EMPTY_CATALOG);
+  const snapshot = useSyncExternalStore(subscribe, () => { restoreSessionCatalog(); return catalog; }, () => EMPTY_CATALOG);
   useEffect(() => { void refreshHomepageCatalog(); }, [location.pathname]);
   return snapshot;
 };

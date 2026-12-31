@@ -5,12 +5,13 @@ interface TouchProductGalleryProps {
   images: string[];
   alt: string;
   eager?: boolean;
+  priority?: boolean;
   fadeMs?: number;
   firstImageOnly?: boolean;
   pressHoldImage?: string;
 }
 
-export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, fadeMs = 700, firstImageOnly = false, pressHoldImage }) => {
+export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images, alt, eager = false, priority = false, fadeMs = 700, firstImageOnly = false, pressHoldImage }) => {
   const galleryRef = useRef<HTMLDivElement>(null);
   const suppressClickRef = useRef(false);
   const startXRef = useRef<number | null>(null);
@@ -83,7 +84,7 @@ export const TouchProductGallery: React.FC<TouchProductGalleryProps> = ({ images
       <div className="touch-product-gallery-track">
         {displayImages.map((image, index) => (
           <div className="touch-product-gallery-slide" key={`${image}-${index}`}>
-            <img data-active={index === activeIndex} style={{ transitionDuration: `${fadeMs}ms` }} src={resolveImage(image, 600)} onError={fallbackBrokenImage} alt={index === 0 ? alt : `${alt} gallery image ${index + 1}`} loading={index === 0 && eager ? 'eager' : 'lazy'} decoding="async" />
+            <img data-active={index === activeIndex} style={{ transitionDuration: `${fadeMs}ms` }} src={resolveImage(image, 600)} onError={fallbackBrokenImage} alt={index === 0 ? alt : `${alt} gallery image ${index + 1}`} loading={index === 0 && eager ? 'eager' : 'lazy'} fetchPriority={index === 0 && eager && priority ? 'high' : 'low'} decoding="async" />
           </div>
         ))}
       </div>

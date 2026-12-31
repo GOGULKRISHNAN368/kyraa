@@ -5,6 +5,27 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { fallbackBrokenImage, resolveImage } from '../utils/resolveImage';
 import './HeroBanner.css';
 
+const getActiveCategoryPath = (categories: ReturnType<typeof useHomepageCatalog>['categories']) => {
+  const active = categories
+    .filter((category) => category.isActive !== false)
+    .slice()
+    .sort((a, b) => Number(a.displayOrder || 0) - Number(b.displayOrder || 0) || String(a.name || '').localeCompare(String(b.name || '')));
+  const fallback = active.find((category) => Number(category.itemCount || 0) > 0) || active[0];
+  return fallback ? `/collection/women/${fallback.slug}` : '/';
+};
+
+const resolveBannerLink = (value: unknown, categories: ReturnType<typeof useHomepageCatalog>['categories']) => {
+  const link = typeof value === 'string' ? value.trim() : '';
+  const pathMatch = link.match(/^\/collection\/women\/([^/?#]+)\/?$/i);
+  const bareSlug = link && !link.includes('/') && !/^https?:/i.test(link) ? link : '';
+  const slug = pathMatch?.[1] || (bareSlug && !['all', 'all-products', 'sale'].includes(bareSlug.toLowerCase()) ? bareSlug : '');
+  if (!slug) return link || getActiveCategoryPath(categories);
+
+  const active = categories.filter((category) => category.isActive !== false);
+  const category = active.find((item) => item.slug.toLowerCase() === slug.toLowerCase());
+  return category ? `/collection/women/${category.slug}` : getActiveCategoryPath(categories);
+};
+
 function getDesktopRawUrl(banner: any): string {
   const value = banner?.image || banner?.desktopImage?.url || '';
   return (typeof value === 'string' ? value : value?.url || '').trim();
@@ -16,8 +37,8 @@ function getMobileRawUrl(banner: any): string {
 }
 
 export const HeroBanner: React.FC = () => {
-  const { banners: catalogBanners } = useHomepageCatalog();
-  const [banners, setBanners] = useState<any[]>([]);
+  const { banners: catalogBanners, categories } = useHomepageCatalog();
+  const [banners, setBanners] = useState<any[]>(() => catalogBanners.filter((banner: any) => getDesktopRawUrl(banner)));
   const [currentSlide, setCurrentSlide] = useState(0);
   const bannersSignatureRef = useRef('');
 
@@ -62,7 +83,7 @@ export const HeroBanner: React.FC = () => {
       {/* Container with rounded banner shape */}
       <div className="wrapperContainer">
         <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-xs group bg-neutral-900">
-          <a href={current.link || '/collection/women/kurtas-sets'} className="block relative w-full cursor-pointer">
+          <a href={resolveBannerLink(current.link, categories)} className="block relative w-full cursor-pointer">
             {/* Single responsive <picture> prevents downloading both desktop and mobile banners */}
             <picture className="block w-full">
               {hasSeparateDesktopSource && (

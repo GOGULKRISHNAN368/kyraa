@@ -35,6 +35,7 @@ export const NewArrivals: React.FC = () => {
   const lastMobileScrollAtRef = useRef(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
   const isAnimatingRef = useRef(false);
 
   // Hover 3D tilt tracking for cursor
@@ -99,10 +100,25 @@ export const NewArrivals: React.FC = () => {
       }
     });
 
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    cardRefs.current.forEach((card, index) => {
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - containerCenter);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+    if (touchLayout && items.length) {
+      const nextSlide = nearestIndex % items.length;
+      setActiveSlide((current) => current === nextSlide ? current : nextSlide);
+    }
     const { scrollLeft, scrollWidth, clientWidth } = container;
     setCanScrollLeft(scrollLeft > 15);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 15);
-  }, [displayItems, hoveredCardId, touchLayout]);
+  }, [displayItems, hoveredCardId, items.length, touchLayout]);
 
   useEffect(() => {
     requestAnimationFrame(update3DTransforms);
@@ -172,6 +188,21 @@ export const NewArrivals: React.FC = () => {
     const maxScroll = container.scrollWidth - container.clientWidth;
     const clampedTarget = Math.max(0, Math.min(maxScroll, target));
     smoothScrollTo(clampedTarget, 850);
+  };
+
+  const goToSlide = (index: number) => {
+    const track = scrollRef.current;
+    if (!track) return;
+    const slideIndex = touchLayout ? items.length + index : index;
+    const card = cardRefs.current[slideIndex];
+    if (!card) return;
+    const target = Math.max(0, card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      track.scrollLeft = target;
+      update3DTransforms();
+      return;
+    }
+    smoothScrollTo(target, 650);
   };
 
   // 3D Tilt on mouse move
@@ -277,13 +308,13 @@ export const NewArrivals: React.FC = () => {
                     onError={fallbackBrokenImage}
                       alt={item.category}
                       className="touch-product-desktop-image product-card-primary-image absolute inset-0 w-full h-full object-cover opacity-100 scale-100 transition-all duration-500 ease-in-out"
-                      loading={idx < 2 ? 'eager' : 'lazy'}
-                      fetchPriority={idx < 2 ? 'high' : 'low'}
+                      loading={(touchLayout ? idx === items.length : idx < 2) ? 'eager' : 'lazy'}
+                      fetchPriority={(touchLayout ? idx === items.length : idx < 2) ? 'high' : 'low'}
                       decoding="async"
                     />
 
                     {/* Dress Image (Deferred until hover/touch/focus to avoid downloading 2x images on load) */}
-                    {revealedCards[item.id] && (
+                    {!touchLayout && revealedCards[item.id] && (
                       <img
                         src={resolveImage(item.dressImage, 600)}
                         onError={fallbackBrokenImage}
@@ -292,7 +323,7 @@ export const NewArrivals: React.FC = () => {
                         decoding="async"
                       />
                     )}
-                    <TouchProductGallery images={item.images} alt={item.category} eager={idx < 2} fadeMs={500} firstImageOnly pressHoldImage={item.dressImage !== item.modelImage ? item.dressImage : undefined} />
+                    <TouchProductGallery images={item.images} alt={item.category} eager={touchLayout ? idx === items.length : idx < 2} priority={touchLayout && idx === items.length} fadeMs={500} firstImageOnly pressHoldImage={item.dressImage !== item.modelImage ? item.dressImage : undefined} />
                     {item.tag && <span className="mobile-image-product-badge touch-product-badge mobile-product-badge absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[9px] font-bold tracking-wider rounded-xs uppercase shadow-xs bg-rose-700 text-white">{item.tag}</span>}
 
                     {/* Subtle 3D Glass Specular Sheen (Moves with cursor on hover) */}
@@ -343,6 +374,22 @@ export const NewArrivals: React.FC = () => {
               );
             })}
           </div>
+          {touchLayout && items.length > 1 && (
+            <div className="mobile-new-arrivals-dots mt-3 flex items-center justify-center gap-0 lg:hidden" role="group" aria-label="New Arrivals slides">
+              {items.map((item, index) => (
+                <button
+                  key={`${item.id}-mobile-slide-dot`}
+                  type="button"
+                  aria-label={`Go to slide ${index + 1}`}
+                  aria-current={activeSlide === index ? 'true' : undefined}
+                  onClick={() => goToSlide(index)}
+                  className="grid h-11 w-8 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5e1628]"
+                >
+                  <span className={`block h-[6px] rounded-full transition-[width,background-color] duration-250 ease-out ${activeSlide === index ? 'w-5 bg-[#5e1628]' : 'w-[6px] bg-[#d9cfc8]'}`} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
