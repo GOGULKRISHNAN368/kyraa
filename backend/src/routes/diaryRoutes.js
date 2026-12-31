@@ -1,6 +1,7 @@
 const express = require('express');
 const multer = require('multer');
 const controller = require('../controllers/diaryController');
+const { requireAdmin } = require('../middleware/requireAdmin');
 
 const router = express.Router();
 const upload = multer({
@@ -14,10 +15,10 @@ const upload = multer({
 const diaryUpload = upload.fields([1, 2, 3, 4].map((position) => ({ name: `slot${position}`, maxCount: 1 })));
 
 router.get('/diaries', controller.getDiaryCollage);
-router.get('/admin/diaries', controller.listAdminDiaries);
-router.post('/admin/diaries', diaryUpload, controller.createDiary);
-router.get('/admin/diaries/:id', controller.getAdminDiary);
-router.put('/admin/diaries/:id', diaryUpload, controller.updateDiary);
-router.patch('/admin/diaries/:id/status', controller.setDiaryStatus);
-router.delete('/admin/diaries/:id', controller.deleteDiary);
+router.get('/admin/diaries', requireAdmin, controller.listAdminDiaries);
+router.post('/admin/diaries', requireAdmin, diaryUpload, controller.createDiary);
+router.get('/admin/diaries/:id', requireAdmin, controller.getAdminDiary);
+router.put('/admin/diaries/:id', requireAdmin, diaryUpload, controller.updateDiary);
+router.patch('/admin/diaries/:id/status', requireAdmin, controller.setDiaryStatus);
+router.delete('/admin/diaries/:id', requireAdmin, controller.deleteDiary);
 module.exports = router;

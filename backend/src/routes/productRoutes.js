@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdmin } = require('../middleware/requireAdmin');
 const {
   getProducts,
   getAdminProducts,
@@ -17,7 +18,7 @@ const {
 } = require('../controllers/productController');
 
 // Admin listing with full stats
-router.get('/admin', getAdminProducts);
+router.get('/admin', requireAdmin, getAdminProducts);
 
 // Collection endpoints
 router.get('/collections/best-sellers', getBestSellers);
@@ -33,16 +34,16 @@ router.get('/slug/:slug', getProductBySlug);
 // Root routes
 router.route('/')
   .get(getProducts)
-  .post(createProduct);
+  .post(requireAdmin, createProduct);
 
 // Single product routes
 router.route('/:id')
   .get(getProductById)
-  .put(updateProduct)
-  .delete(deleteProduct);
+  .put(requireAdmin, updateProduct)
+  .delete(requireAdmin, deleteProduct);
 
 // Quick status toggle
-router.patch('/:id/status', patchProductStatus);
+router.patch('/:id/status', requireAdmin, patchProductStatus);
 
 // Related products
 router.get('/:id/related', getRelatedProducts);

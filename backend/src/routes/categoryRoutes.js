@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const { requireAdmin } = require('../middleware/requireAdmin');
 
 const {
   getCategories,
@@ -30,20 +31,20 @@ const upload = multer({
 // Public store categories (active only, sorted by displayOrder)
 router.route('/')
   .get(getCategories)
-  .post(upload.single('image'), createCategory);
+  .post(requireAdmin, upload.single('image'), createCategory);
 
 // Admin route (all categories including inactive)
 router.route('/admin')
-  .get(getAdminCategories);
+  .get(requireAdmin, getAdminCategories);
 
 // Single category operations
 router.route('/:id')
   .get(getCategoryByIdOrSlug)
-  .put(upload.single('image'), updateCategory)
-  .delete(deleteCategory);
+  .put(requireAdmin, upload.single('image'), updateCategory)
+  .delete(requireAdmin, deleteCategory);
 
 // Status toggle
 router.route('/:id/status')
-  .patch(patchCategoryStatus);
+  .patch(requireAdmin, patchCategoryStatus);
 
 module.exports = router;

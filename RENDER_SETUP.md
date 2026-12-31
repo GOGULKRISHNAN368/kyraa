@@ -23,6 +23,7 @@ Set secret values in Render's Environment page; do not put production values in 
 
 - `MONGODB_URI`
 - `JWT_SECRET`
+- `ADMIN_PASSWORD` (at least 12 characters; required for admin sign-in)
 - `GOOGLE_CLIENT_ID` (same OAuth client ID as the storefront)
 - `FRONTEND_URL`
 - `CORS_ORIGINS` (comma-separated storefront and admin origins)
