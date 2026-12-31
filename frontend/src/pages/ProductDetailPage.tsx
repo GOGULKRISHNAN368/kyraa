@@ -6,7 +6,6 @@ import {
   Star,
   Check,
   Truck,
-  RotateCcw,
   ShieldCheck,
   Banknote,
   Ruler,
@@ -201,11 +200,11 @@ export const ProductDetailPage: React.FC = () => {
   const handleCheckPincode = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPin = pincode.trim();
-    if (!/^\d{6}$/.test(cleanPin)) {
+    if (!/^6\d{5}$/.test(cleanPin)) {
       setPincodeStatus({
         checked: true,
         valid: false,
-        message: 'Please enter a valid 6-digit Indian delivery pincode.'
+        message: 'Please enter a valid 6-digit delivery pincode starting with 6.'
       });
       return;
     }
@@ -223,7 +222,7 @@ export const ProductDetailPage: React.FC = () => {
       checked: true,
       valid: true,
       date: dateStr,
-      message: `Delivery by ${dateStr} • Free Express Air Shipping`
+      message: `Expected delivery: ${dateStr}`
     });
   };
 
@@ -599,6 +598,8 @@ export const ProductDetailPage: React.FC = () => {
                 <form onSubmit={handleCheckPincode} className="flex gap-2">
                   <input
                     type="text"
+                    inputMode="numeric"
+                    pattern="6[0-9]{5}"
                     maxLength={6}
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
@@ -629,14 +630,6 @@ export const ProductDetailPage: React.FC = () => {
 
               {/* Service Benefits Ribbon */}
               <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs text-gray-700">
-                <div className="flex items-center gap-2 p-2.5 bg-gray-50 rounded-sm border border-gray-100">
-                  <Truck className="w-4 h-4 text-[#8c6b3e] flex-shrink-0" />
-                  <span className="font-light">Free Express Shipping</span>
-                </div>
-                <div className="flex items-center gap-2 p-2.5 bg-gray-50 rounded-sm border border-gray-100">
-                  <RotateCcw className="w-4 h-4 text-[#8c6b3e] flex-shrink-0" />
-                  <span className="font-light">7-Day Hassle-free Returns</span>
-                </div>
                 <div className="flex items-center gap-2 p-2.5 bg-gray-50 rounded-sm border border-gray-100">
                   <ShieldCheck className="w-4 h-4 text-[#8c6b3e] flex-shrink-0" />
                   <span className="font-light">Assured Handloom Quality</span>
