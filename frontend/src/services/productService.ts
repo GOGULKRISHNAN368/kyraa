@@ -1,5 +1,6 @@
 import { Product, CategoryMeta } from '../types/product';
 import { API_BASE_URL, apiUrl } from './apiConfig';
+import { apiFetch } from './apiClient';
 import PRODUCT_BADGES from '../../../shared/productBadges.json';
 
 export interface ProductFilterParams {
@@ -173,7 +174,7 @@ export const productService = {
         });
       }
 
-      const response = await fetch(url.toString(), {
+      const response = await apiFetch(url.toString(), {
         headers: { 'Accept': 'application/json' }, cache: 'no-store'
       });
 
@@ -202,7 +203,7 @@ export const productService = {
       }
       url.searchParams.append('limit', '20');
 
-      const response = await fetch(url.toString(), {
+      const response = await apiFetch(url.toString(), {
         headers: { 'Accept': 'application/json' }, cache: 'no-store'
       });
 
@@ -223,7 +224,7 @@ export const productService = {
    */
   async getNewArrivals(): Promise<Product[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/products/collections/new-arrivals?limit=20`, {
+      const response = await apiFetch(`${API_BASE_URL}/products/collections/new-arrivals?limit=20`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
@@ -245,7 +246,7 @@ export const productService = {
    */
   async getFeaturedProducts(): Promise<Product[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/products/collections/featured?limit=12`, {
+      const response = await apiFetch(`${API_BASE_URL}/products/collections/featured?limit=12`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
@@ -267,7 +268,7 @@ export const productService = {
    */
   async getProductBySlug(slug: string): Promise<Product | undefined> {
     try {
-      const response = await fetch(`${API_BASE_URL}/products/slug/${encodeURIComponent(slug)}`, {
+      const response = await apiFetch(`${API_BASE_URL}/products/slug/${encodeURIComponent(slug)}`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
@@ -289,7 +290,7 @@ export const productService = {
    */
   async getRelatedProducts(productId: string, limit = 8): Promise<Product[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(productId)}/related?limit=${limit}`, {
+      const response = await apiFetch(`${API_BASE_URL}/products/${encodeURIComponent(productId)}/related?limit=${limit}`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
@@ -311,7 +312,7 @@ export const productService = {
    */
   async getCategories(): Promise<CategoryMeta[]> {
     try {
-      const response = await fetch(`${API_BASE_URL}/categories`, {
+      const response = await apiFetch(`${API_BASE_URL}/categories`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });
@@ -342,7 +343,7 @@ export const productService = {
    */
   async getCategoryBySlug(slug: string): Promise<CategoryMeta | undefined> {
     try {
-      const response = await fetch(`${API_BASE_URL}/categories/${encodeURIComponent(slug)}`, {
+      const response = await apiFetch(`${API_BASE_URL}/categories/${encodeURIComponent(slug)}`, {
         cache: 'no-store',
         headers: { 'Accept': 'application/json' }
       });

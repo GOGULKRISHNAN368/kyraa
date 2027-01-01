@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useAuthModal } from '../context/AuthModalContext';
 import { apiUrl } from '../services/apiConfig';
+import { apiFetch } from '../services/apiClient';
 import { authApi } from '../services/checkoutService';
 
 declare global {
@@ -217,19 +218,15 @@ export const AuthModal: React.FC = () => {
     let setupStage: 'script' | 'status' | 'initialize' = 'script';
     let statusHttpCode = 0;
     const clientIdQuery = clientId ? `?clientId=${encodeURIComponent(clientId)}` : '';
-    const statusController = new AbortController();
-    const statusTimeout = window.setTimeout(() => statusController.abort(), 10_000);
-    const statusCheck = fetch(apiUrl(`/auth/google/status${clientIdQuery}`), {
-      headers: { Accept: 'application/json' },
-      signal: statusController.signal
-    })
+    const statusCheck = apiFetch(apiUrl(`/auth/google/status${clientIdQuery}`), {
+      headers: { Accept: 'application/json' }
+    }, { timeoutMs: 60_000, maxWaitMs: 120_000 })
       .then(async (response) => {
         statusHttpCode = response.status;
         if (!response.ok) throw new Error(`Google status request returned HTTP ${response.status}`);
         return { status: await response.json() };
       })
-      .catch((cause: unknown) => ({ error: cause }))
-      .finally(() => window.clearTimeout(statusTimeout));
+      .catch((cause: unknown) => ({ error: cause }));
     void Promise.all([
       loadGoogleScript(),
       statusCheck
