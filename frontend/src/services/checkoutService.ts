@@ -1,6 +1,7 @@
 import type { CartItem } from '../context/CartContext';
 import type { Product } from '../types/product';
 import { API_BASE_URL } from './apiConfig';
+import { apiFetch } from './apiClient';
 
 
 export interface AuthUser {
@@ -112,13 +113,20 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await apiFetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
       credentials: 'include'
     });
-  } catch {
-    throw new CheckoutApiError("Can't reach the server. Please try again.", 0);
+  } catch (error) {
+    const stillStarting = error instanceof Error && error.name === 'AbortError';
+    throw new CheckoutApiError(
+      stillStarting ? 'The store is still starting. Please try again in a moment.' : "Can't reach the server. Please try again.",
+      0
+    );
+  }
+  if ([502, 503, 504].includes(response.status)) {
+    throw new CheckoutApiError('The store is still starting. Please try again in a moment.', response.status);
   }
   const result = await response.json().catch(() => null);
   if (!response.ok || result?.success === false) {

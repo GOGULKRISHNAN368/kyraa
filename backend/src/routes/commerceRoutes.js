@@ -1,6 +1,8 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const { requireAuth } = require('../middleware/requireAuth');
+const { requireAdmin } = require('../middleware/requireAdmin');
 const bagController = require('../controllers/bagController');
 const addressController = require('../controllers/addressController');
 const orderController = require('../controllers/orderController');
@@ -9,7 +11,17 @@ const adminController = require('../controllers/adminController');
 const activityController = require('../controllers/activityController');
 const emailController = require('../controllers/emailController');
 
+const adminLoginRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Number(process.env.ADMIN_LOGIN_RATE_LIMIT) || 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many admin sign-in attempts. Please try again in 15 minutes.' }
+});
+
 router.get('/payments/options', paymentController.paymentOptions);
+router.post('/admin/login', adminLoginRateLimit, adminController.adminLogin);
+router.use('/admin', requireAdmin);
 router.get('/admin/orders', adminController.listAdminOrders);
 router.get('/admin/orders/:id', adminController.getAdminOrder);
 router.post('/admin/orders/:id/resend-email', adminController.resendOrderConfirmationEmail);

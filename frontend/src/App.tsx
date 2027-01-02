@@ -8,6 +8,7 @@ import { CartDrawer } from './components/cart/CartDrawer';
 import { ProtectedCheckoutRoute } from './components/checkout/ProtectedCheckoutRoute';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { StoreWakeNotice } from './components/StoreWakeNotice';
 import { HomePage } from './pages/HomePage';
 
 const CategoryPage = lazy(() =>
@@ -36,6 +37,7 @@ export const AppRoutes: React.FC = () => {
       <CartProvider>
         <AuthModalProvider>
         <ScrollToTop />
+        <StoreWakeNotice />
         <CartDrawer />
         <AuthModal />
         <Suspense fallback={<div className="min-h-screen bg-white" />}>

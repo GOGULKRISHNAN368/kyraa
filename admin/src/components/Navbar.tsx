@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Database, Cloud, ExternalLink, Menu } from 'lucide-react';
-import { API_BASE_URL } from '../services/adminApi';
+import { Database, Cloud, ExternalLink, Menu, LogOut } from 'lucide-react';
+import { ADMIN_TOKEN_KEY, API_BASE_URL } from '../services/adminApi';
 
 interface NavbarProps {
   title: string;
@@ -74,6 +74,15 @@ export const Navbar: React.FC<NavbarProps> = ({ title, subtitle, onToggleSidebar
           <span className="xs:hidden">Store</span>
           <ExternalLink className="w-3 h-3" />
         </a>
+
+        <button
+          type="button"
+          onClick={() => { localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.reload(); }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Sign out</span>
+        </button>
       </div>
     </header>
   );

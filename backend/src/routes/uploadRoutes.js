@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
+const { requireAdmin } = require('../middleware/requireAdmin');
 const { uploadImage, uploadMultipleImages, deleteImage } = require('../controllers/uploadController');
 
 // File filter (images only, max 10MB)
@@ -18,8 +19,8 @@ const upload = multer({
   fileFilter
 });
 
-router.post('/', upload.single('image'), uploadImage);
-router.post('/multiple', upload.array('images', 12), uploadMultipleImages);
-router.delete('/:publicId', deleteImage);
+router.post('/', requireAdmin, upload.single('image'), uploadImage);
+router.post('/multiple', requireAdmin, upload.array('images', 12), uploadMultipleImages);
+router.delete('/:publicId', requireAdmin, deleteImage);
 
 module.exports = router;

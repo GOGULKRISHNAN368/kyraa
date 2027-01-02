@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { apiUrl } from './apiConfig';
+import { apiFetch } from './apiClient';
 import { normalizeProduct } from './productService';
 import { CategoryMeta, Product } from '../types/product';
 
@@ -16,12 +17,10 @@ export interface HomepageCatalog {
 
 const EMPTY_CATALOG: HomepageCatalog = { products: [], categories: [], occasionImages: {}, banners: [], featuredProducts: [], diaries: [], loading: true };
 const STORAGE_KEY = 'kyraa-home-catalog-v2';
-const CATALOG_CACHE_MAX_AGE = 30 * 60 * 1000;
 let catalog = EMPTY_CATALOG;
 let requestInFlight: Promise<void> | null = null;
 let refreshTimer: number | null = null;
 let retryTimer: number | null = null;
-let initialRetryUsed = false;
 let restoredSessionCatalog = false;
 const listeners = new Set<() => void>();
 
@@ -33,7 +32,7 @@ const restoreSessionCatalog = () => {
     if (!stored) return;
     const cached = JSON.parse(stored) as { savedAt?: number; catalog?: HomepageCatalog };
     const parsed = cached.catalog;
-    if (parsed && Date.now() - Number(cached.savedAt || 0) <= CATALOG_CACHE_MAX_AGE && Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
+    if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
       catalog = { ...EMPTY_CATALOG, ...parsed, loading: false };
     }
   } catch {
@@ -105,14 +104,11 @@ export const refreshHomepageCatalog = () => {
     try {
       await Promise.allSettled(endpoints.map(async ({ key, url }) => {
         try {
-          const controller = new AbortController();
-          const timeout = window.setTimeout(() => controller.abort(), 12000);
-          let response: Response;
-          try {
-            response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
-          } finally {
-            window.clearTimeout(timeout);
-          }
+          const response = await apiFetch(
+            url,
+            { headers: { Accept: 'application/json' }, cache: 'no-store' },
+            { timeoutMs: 60_000, maxWaitMs: 120_000, retry: true }
+          );
           if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
           let payload: Payload;
           try { payload = { ...(await response.json() as Payload), httpStatus: response.status }; }
@@ -128,16 +124,19 @@ export const refreshHomepageCatalog = () => {
       }));
 
       const primaryFailed = !payloads.products || !payloads.categories;
-      if (primaryFailed && !initialRetryUsed && typeof window !== 'undefined') {
-        initialRetryUsed = true;
-        if (catalog.loading) publish(catalog);
-        retryTimer = window.setTimeout(() => {
-          retryTimer = null;
-          void refreshHomepageCatalog();
-        }, 8000);
+      if (primaryFailed) {
+        if (retryTimer === null && typeof window !== 'undefined') {
+          retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            void refreshHomepageCatalog();
+          }, 8000);
+        }
         return;
       }
-      if (!primaryFailed) initialRetryUsed = false;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
       publish(buildCatalog(catalog));
     } finally {
       requestInFlight = null;

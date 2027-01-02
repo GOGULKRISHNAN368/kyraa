@@ -6,6 +6,7 @@ const { restoreOrderStock, expirePendingReservations } = require('../services/si
 const { ORDER_STATUSES, normalizeStatus, statusFilterFor } = require('../services/orderStatus');
 const { sendOrderStatusUpdate } = require('../services/orderEmail');
 const { deliver: deliverOrderConfirmation } = require('../services/orderEmailDelivery');
+const { signAdminToken, verifyAdminPassword } = require('../middleware/requireAdmin');
 
 const milestoneByStatus = { pending: 'placed', confirmed: 'paymentVerified', packed: 'packed', shipped: 'shipped', out_for_delivery: 'outForDelivery', delivered: 'delivered' };
 const indiaDateToday = () => {
@@ -18,6 +19,15 @@ const parseIndiaDate = (value) => {
   if (value instanceof Date) return value;
   const text = String(value);
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00+05:30`) : new Date(text);
+};
+
+exports.adminLogin = (req, res, next) => {
+  try {
+    if (!verifyAdminPassword(req.body?.password)) {
+      return res.status(401).json({ success: false, error: 'Incorrect admin password.' });
+    }
+    return res.json({ success: true, data: { token: signAdminToken(), expiresIn: '12h' } });
+  } catch (error) { return next(error); }
 };
 
 exports.listAdminOrders = async (req, res, next) => {

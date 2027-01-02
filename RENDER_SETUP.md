@@ -23,6 +23,7 @@ Set secret values in Render's Environment page; do not put production values in 
 
 - `MONGODB_URI`
 - `JWT_SECRET`
+- `ADMIN_PASSWORD` (at least 12 characters; required for admin sign-in)
 - `GOOGLE_CLIENT_ID` (same OAuth client ID as the storefront)
 - `FRONTEND_URL`
 - `CORS_ORIGINS` (comma-separated storefront and admin origins)
@@ -43,3 +44,10 @@ Set these when the corresponding feature is enabled:
 - In MongoDB Atlas Network Access, allow the outbound IP addresses used by the Render service (or the appropriate approved network range for your deployment plan).
 - `/health` returns HTTP 200 when MongoDB is connected and HTTP 503 with a degraded status while the database is unavailable. Render should only report the service healthy after its database connection is established.
 - Render supplies `PORT`; the server listens on `process.env.PORT`.
+
+## Free-tier wake-up
+
+Render free web services spin down after about 15 minutes without traffic. The first request after a spin-down can take 30-60 seconds while the service wakes.
+
+- **Keep-alive monitor:** In UptimeRobot, cron-job.org, or a similar HTTP monitor, create a `GET` monitor for `https://kyraa-backend.onrender.com/api/health` every 10 minutes, timeout 60 seconds, expecting HTTP 200 and the response body `online`. This keeps the backend warm; Render's free 750 instance hours cover roughly a 31-day month, so little headroom remains for extra restarts.
+- **Storefront fallback:** The storefront shows the last cached homepage catalog immediately even when that cache is old, then refreshes in the background once the backend wakes. Product, cart, checkout, and sign-in API requests wait through a cold start and retry transient wake-up failures, and show a `Starting store...` notice while a request is still waiting.

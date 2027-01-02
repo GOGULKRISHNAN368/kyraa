@@ -13,6 +13,11 @@ const Coupon = require('../src/models/Coupon');
 const errorHandler = require('../src/middleware/errorHandler');
 const { normalizeStatus, statusFilterFor, ORDER_STATUSES } = require('../src/services/orderStatus');
 const { storeLocalImage, removeLocalImage } = require('../src/services/localImageStorage');
+const { signAdminToken } = require('../src/middleware/requireAdmin');
+
+process.env.JWT_SECRET = 'test-jwt-secret-0123456789abcdef';
+process.env.ADMIN_PASSWORD = 'test-admin-password-123';
+const adminHeaders = (extra = {}) => ({ Authorization: `Bearer ${signAdminToken()}`, ...extra });
 
 const routeSet = (router) => router.stack.filter(layer => layer.route).flatMap(layer => Object.keys(layer.route.methods).map(method => `${method.toUpperCase()} ${layer.route.path}`));
 
@@ -29,7 +34,9 @@ test('coupon HTTP routes respond at the mounted /api paths', async () => {
   const server = app.listen(0);
   try {
     await new Promise(resolve => server.once('listening', resolve)); const address = server.address(); const base = `http://127.0.0.1:${address.port}/api`;
-    const admin = await fetch(`${base}/admin/coupons`); const publicOffers = await fetch(`${base}/coupons/available?cartTotal=1000`); const featured = await fetch(`${base}/coupons/featured`); const invalidStatus = await fetch(`${base}/admin/coupons/example/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const unauthorized = await fetch(`${base}/admin/coupons`);
+    const admin = await fetch(`${base}/admin/coupons`, { headers: adminHeaders() }); const publicOffers = await fetch(`${base}/coupons/available?cartTotal=1000`); const featured = await fetch(`${base}/coupons/featured`); const invalidStatus = await fetch(`${base}/admin/coupons/example/status`, { method: 'PATCH', headers: adminHeaders({ 'Content-Type': 'application/json' }), body: '{}' });
+    assert.equal(unauthorized.status, 401);
     assert.equal(admin.status, 200); assert.deepEqual((await admin.json()).data, []);
     assert.equal(publicOffers.status, 200); assert.deepEqual((await publicOffers.json()).data, []);
     assert.equal(featured.status, 200); assert.equal((await featured.json()).data, null);
@@ -86,7 +93,7 @@ test('multipart POST /api/admin/diaries accepts four images and GET /api/diaries
       form.append(`slot${position}`, new Blob([image], { type: 'image/png' }), `slot-${position}.png`);
       form.append(`alt${position}`, `Photo ${position}`);
     }
-    const created = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: form });
+    const created = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: form, headers: adminHeaders() });
     const createdJson = await created.json();
     assert.equal(created.status, 201);
     assert.equal(createdJson.data.slots.length, 4);
@@ -96,14 +103,14 @@ test('multipart POST /api/admin/diaries accepts four images and GET /api/diaries
     assert.equal(listed.status, 200);
     assert.equal(listedJson.data.length, 1);
     assert.equal(listedJson.data[0].slots.length, 4);
-    const adminListed = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`);
+    const adminListed = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { headers: adminHeaders() });
     const adminJson = await adminListed.json();
     assert.equal(adminListed.status, 200);
     assert.equal(adminJson.data.length, 1);
     for (const url of storedUrls) await fs.access(path.resolve(__dirname, '../', `.${url}`));
     const invalidForm = new FormData();
     invalidForm.append('slot1', new Blob(['not an image'], { type: 'text/plain' }), 'bad.txt');
-    const invalid = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: invalidForm });
+    const invalid = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: invalidForm, headers: adminHeaders() });
     assert.equal(invalid.status, 415);
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -126,20 +133,20 @@ test('memory upload accepts four large images and replaces one without a temp-fi
     assert.ok(image.length >= 1024 * 1024 && image.length <= 5 * 1024 * 1024, `fixture is ${image.length} bytes`);
     const form = new FormData();
     for (let position = 1; position <= 4; position += 1) form.append(`slot${position}`, new Blob([image], { type: 'image/jpeg' }), `large-${position}.jpg`);
-    const created = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: form });
+    const created = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries`, { method: 'POST', body: form, headers: adminHeaders() });
     assert.equal(created.status, 201);
     const before = (await created.json()).data;
     const oldSlotTwo = before.slots.find(slot => slot.position === 2).image;
     for (const slot of before.slots) await fs.access(path.resolve(__dirname, '../', `.${slot.image}`));
 
     const replacement = new FormData(); replacement.append('slot2', new Blob([image], { type: 'image/jpeg' }), 'replacement.jpg');
-    const updated = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries/large-upload-test`, { method: 'PUT', body: replacement });
+    const updated = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries/large-upload-test`, { method: 'PUT', body: replacement, headers: adminHeaders() });
     assert.equal(updated.status, 200);
     const after = (await updated.json()).data;
     assert.notEqual(after.slots.find(slot => slot.position === 2).image, oldSlotTwo);
     await assert.rejects(fs.access(path.resolve(__dirname, '../', `.${oldSlotTwo}`)));
     for (const slot of after.slots) await fs.access(path.resolve(__dirname, '../', `.${slot.image}`));
-    const deleted = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries/large-upload-test`, { method: 'DELETE' });
+    const deleted = await fetch(`http://127.0.0.1:${address.port}/api/admin/diaries/large-upload-test`, { method: 'DELETE', headers: adminHeaders() });
     assert.equal(deleted.status, 200);
     assert.equal((await deleted.json()).data.isDeleted, true);
     for (const slot of after.slots) await assert.rejects(fs.access(path.resolve(__dirname, '../', `.${slot.image}`)));
